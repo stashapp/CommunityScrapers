@@ -110,7 +110,7 @@ def extract_id(string: str) -> str | None:
         return match.group(1)
 
     # Filenames are either 'Redgifs_identifier' or 'Title of Clip [identifier]'
-    filename = Path(string).stem
+    filename = Path(string).name
     if (match := re.search(r"Redgifs_(\w+)", filename)) or (
         match := re.search(r"\[(\w+)\]", filename)
     ):
@@ -125,16 +125,17 @@ def fragment_ids(fragment: dict[str, Any]) -> Iterator[str]:
     for url in fragment.get("urls") or []:
         if identifier := extract_id(url):
             yield identifier
-    paths = [f["path"] for f in fragment.get("files") or [] if f.get("path")]
+    names = [Path(f["path"]).stem for f in fragment.get("files") or [] if f.get("path")]
     if title := fragment.get("title"):
-        paths.append(title)
-    for path in paths:
-        if identifier := extract_id(path):
+        names.append(title)
+    for name in names:
+        if identifier := extract_id(name):
             yield identifier
-    # Media downloaded as-is is named after the ID, e.g. 'ColorfulCapitalGermanspaniel-silent.mp4'
-    for path in paths:
-        if re.fullmatch(r"[A-Za-z]+", stem := Path(path).stem.split("-")[0]):
-            yield stem
+    # IDs are three words run together, so usually the longest word in any other name:
+    # 'ColorfulCapitalGermanspaniel-silent', 'redgifs_identifier', '001_Identifier-mobile'
+    for name in names:
+        words = dict.fromkeys(re.findall(r"[A-Za-z]+", name))
+        yield from sorted(words, key=len, reverse=True)[:3]
 
 
 def data_from_fragment(fragment: dict[str, Any]) -> dict[str, Any] | None:
