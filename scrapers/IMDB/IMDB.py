@@ -343,9 +343,26 @@ def performer_from_url(url: str) -> ScrapedPerformer | None:
     return performer
 
 
+def to_search_result(item: dict) -> PerformerSearchResult:
+    result: PerformerSearchResult = {
+        "name": item["nameText"],
+        "url": f"{BASE_URL}/name/{item['nameId']}/",
+    }
+    # Same hints IMDB shows under each search result, e.g. "Actor, The French Connection (1971)"
+    known_for = dig(item, "knownFor", "titleText")
+    if known_for and (year := dig(item, "knownFor", "yearRange", "year")):
+        known_for = f"{known_for} ({year})"
+    profession = next(iter(item.get("primaryProfessions") or []), None)
+    if hints := [hint for hint in (profession, known_for) if hint]:
+        result["disambiguation"] = ", ".join(hints)
+    return result
+
+
 def performer_by_name(name: str) -> list[PerformerSearchResult]:
     query = urllib.parse.quote(name)
-    if (tree := get_tree(f"{BASE_URL}/search/name/?name={query}")) is None:
+    # IMDB leaves adult performers out of name searches unless asked
+    search_url = f"{BASE_URL}/search/name/?name={query}&adult=include"
+    if (tree := get_tree(search_url)) is None:
         return []
 
     # The search page is client-side rendered: the server HTML carries the
@@ -354,10 +371,7 @@ def performer_by_name(name: str) -> list[PerformerSearchResult]:
     items = dig(props, "searchResults", "nameResults", "nameListItems")
     if items is not None:
         return [
-            {
-                "name": item["nameText"],
-                "url": f"{BASE_URL}/name/{item['nameId']}/",
-            }
+            to_search_result(item)
             for item in items
             if item.get("nameId") and item.get("nameText")
         ]

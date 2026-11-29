@@ -204,6 +204,7 @@ class PerformerSearchResult(TypedDict, total=False):
     url: str
     "Deprecated: use urls"
     urls: list[str]
+    disambiguation: str
 
 
 # Technically we can return a full ScrapedScene but the current UI only
