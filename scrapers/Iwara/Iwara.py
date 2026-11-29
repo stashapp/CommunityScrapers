@@ -98,7 +98,7 @@ def to_scraped_scene(json_from_api: dict) -> ScrapedScene:
         "urls": [f"https://www.iwara.tv/video/{json_from_api['id']}"],
         "date": json_from_api["createdAt"][:10],
         "studio": {
-            "name": dig(json_from_api, "user", "name"),
+            "name": dig(json_from_api, "user", "name").strip(),
             "urls": [
                 f"https://www.iwara.tv/profile/{dig(json_from_api, 'user', 'username')}"
             ],
