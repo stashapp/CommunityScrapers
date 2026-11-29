@@ -144,7 +144,7 @@ def get_useragent() -> str:
   chrome_ua = requests.get("https://feederbox826.github.io/user-agents/user-agents.json").json()[3]
   return chrome_ua
 
-def flaresolverr_req(url, method="get", postData=None, proxy=None, cookies=None) -> requests.Response:
+def flaresolverr_req(url, method="get", postData=None, proxy=None, cookies=None, wait=0) -> requests.Response:
   if proxy and "@" in proxy:
     log.warning("[proxy] Ignoring unsupported proxy for FlareSolverr")
     proxy = None
@@ -155,6 +155,10 @@ def flaresolverr_req(url, method="get", postData=None, proxy=None, cookies=None)
   }
   if postData is not None:
     payload["postData"] = postData
+  # FlareSolverr only waits out challenges it recognises (Cloudflare, DDoS-Guard):
+  # any other one needs time for its script to run before the page is read back
+  if wait:
+    payload["waitInSeconds"] = wait
   # Same dict as requests' cookies= keyword, so callers can pass one value to every backend
   if cookies:
     payload["cookies"] = [{"name": name, "value": value} for name, value in cookies.items()]

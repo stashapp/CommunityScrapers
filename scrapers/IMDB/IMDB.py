@@ -22,6 +22,9 @@ scraper = proxy.StashRequests()
 
 BASE_URL = "https://www.imdb.com"
 
+# Without a stated language IMDB localises titles by the requesting IP
+COOKIES = {"lc-main": "en_US"}
+
 
 def is_waf_challenged(res) -> bool:
     # IMDB fronts with AWS WAF: non-browser clients get HTTP 202 with an
@@ -30,7 +33,9 @@ def is_waf_challenged(res) -> bool:
         return True
     if any(k.lower() == "x-amzn-waf-action" for k in res.headers):
         return True
-    return not res.text.strip()
+    # FlareSolverr cannot report status or headers: it hands back the interstitial
+    # as a 200, so only the body tells it apart from a real (Next.js) page
+    return "__NEXT_DATA__" not in res.text
 
 
 def send(request, url: str, **kwargs):
@@ -45,14 +50,16 @@ def get_tree(url: str) -> html.HtmlElement | None:
     # Plain request first: py_common's cookie cache replays the
     # aws-waf-token cookie + user agent from a previous FlareSolverr
     # solve, so most requests never need the browser
-    res = send(scraper.get, url, timeout=15)
+    res = send(scraper.get, url, timeout=15, cookies=COOKIES)
     if res is None or is_waf_challenged(res):
         log.info(f"AWS WAF challenge on {url}, solving via FlareSolverr")
-        res = send(proxy.flaresolverr_req, url, proxy=proxy.PROXY_URL)
+        res = send(
+            proxy.flaresolverr_req, url, proxy=proxy.PROXY_URL, cookies=COOKIES, wait=5
+        )
         if res is not None and is_waf_challenged(res):
             # byparr hands back the interstitial it loaded, but its browser did earn the
             # aws-waf-token, which py_common replays on the next plain request
-            res = send(scraper.get, url, timeout=15)
+            res = send(scraper.get, url, timeout=15, cookies=COOKIES)
     if res is None or is_waf_challenged(res):
         log.error(f"AWS WAF challenge unsolved for {url}")
         return None
