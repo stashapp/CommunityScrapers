@@ -1,4 +1,4 @@
-import py_common.log as log
+from py_common import log
 from py_common.config import get_config
 from py_common.deps import ensure_requirements
 from py_common.util import dig
@@ -62,7 +62,7 @@ def callGraphQL(query: str, variables: dict | None = None):
         )
         return None
 
-    raise ConnectionError(
+    raise requests.ConnectionError(
         f"[GraphQL] Unexpected error: {response.status_code} - {response.content}"
     )
 
