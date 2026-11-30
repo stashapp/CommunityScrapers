@@ -145,15 +145,17 @@ def format_date(raw: int | str) -> str:
 
 def upgrade_image(image_url: str) -> str:
     log.debug(f"Attempting to upgrade image: {image_url}")
-    # members/full - 1600x900
-    # bio_big - 1500x844
-    # shared/hi - 1280x720
-    # shared/med - 765x430
-    for replacement in ["members/full", "bio_big", "shared/hi"]:
+    # Which variants exist depends on network and era, so they are tried best first
+    # bio_big - MYLF 2021-2025 only: 1500x844, 1600x900 from 2023
+    # members/full - 1280x720, 1600x900 from 2023, missing from 2026
+    # shared/hi - 912x516, 1280x720 from 2021, 1600x900 from 2023, up to 3000x1688 from 2026
+    # shared/med - 765x430, same file as shared/hi from 2026
+    for replacement in ["bio_big", "members/full", "shared/hi"]:
         newurl = image_url.replace("shared/med", replacement)
         try:
             log.debug(f"Trying {newurl}")
-            if scraper.head(newurl, timeout=2.5).ok:
+            # the CDN redirects every path, existing or not, and HEAD doesn't follow by default
+            if scraper.head(newurl, timeout=2.5, allow_redirects=True).ok:
                 log.debug(f"Found better image at {newurl}")
                 return newurl
         except Exception as e:  # noqa: BLE001 any failure means no better image here
@@ -170,7 +172,7 @@ def upgrade_image(image_url: str) -> str:
 
     try:
         log.debug(f"Trying {tourHi}")
-        if scraper.head(tourHi, timeout=1).ok:
+        if scraper.head(tourHi, timeout=1, allow_redirects=True).ok:
             log.debug(f"Found better image at {tourHi}")
             return tourHi
     except Exception as e:  # noqa: BLE001 any failure means no better image here
