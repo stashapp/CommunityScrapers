@@ -6,7 +6,7 @@ Scraper has been tested on 2026-10-13
 | Falcon Studios          | https://www.ragingstallion.com/en/video/ragingstallion/Come-Get-It/283041                            |
 | Fetish Force            | https://www.ragingstallion.com/en/video/ragingstallion/Giving-In/249326                              |
 | High Octane             | https://www.ragingstallion.com/en/video/ragingstallion/Glory-Holes/40753                             |
-| Hot House Entertainment | https://www.ragingstallion.com/en/video/ragingstallion/Fuego/256071                                  |
+| Hot House Entertainment | https://www.ragingstallion.com/en/video/ragingstallion/SCRUM-Go-Big-Or-Go-Home/209127                |
 | Live Shows              | https://www.ragingstallion.com/en/video/ragingstallion/Men-Live-Jay-Roberts-And-Angelo-Marconi/43885 |
 | Monster Bang            | https://www.ragingstallion.com/en/video/ragingstallion/Dick-Moves/80703                              |
 | NakedSword              | https://www.ragingstallion.com/en/video/ragingstallion/Most-Wanted/261232                            |
