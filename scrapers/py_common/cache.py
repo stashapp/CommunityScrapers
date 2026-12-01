@@ -3,6 +3,7 @@ from functools import wraps
 import hashlib
 from pathlib import Path
 import json
+import os
 import threading
 import py_common.log as log
 from py_common.util import caller_path
@@ -25,6 +26,22 @@ def _read_cache(cache_file: Path) -> dict:
     except (json.JSONDecodeError, UnicodeDecodeError):
         log.error(f"Failed to parse cache file '{cache_file}'")
         return {}
+
+
+def _write_cache(cache_file: Path, data: dict):
+    # Stash runs scrapers as separate processes, so the file is swapped in whole:
+    # a reader never sees a half-written one
+    # shortcut: two processes writing at once still lose one entry, add a file lock if that ever matters
+    temp_file = cache_file.with_name(f"cache.{os.getpid()}.tmp")
+    try:
+        temp_file.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        temp_file.replace(cache_file)
+    except OSError as e:
+        # Windows refuses the swap while another process has the file open
+        log.debug(f"Failed to write cache file '{cache_file}': {e}")
+        temp_file.unlink(missing_ok=True)
 
 
 def cache_to_disk(ttl: int):
@@ -67,13 +84,17 @@ def cache_to_disk(ttl: int):
                 # re-read rather than reusing the copy from above: another
                 # thread may have written its own entry to this same file
                 # while this thread's call was in flight
-                data = _read_cache(cache_file)
+                now = datetime.now()
+                data = {
+                    key: entry
+                    for key, entry in _read_cache(cache_file).items()
+                    if datetime.fromisoformat(entry["expires"]) > now
+                }
                 data[synthetic_key] = {
-                    "expires": (datetime.now() + timedelta(seconds=ttl)).isoformat(),
+                    "expires": (now + timedelta(seconds=ttl)).isoformat(),
                     "data": result,
                 }
-                json_data = json.dumps(data, ensure_ascii=False, indent=2)
-                cache_file.write_text(json_data, encoding="utf-8")
+                _write_cache(cache_file, data)
             return result
 
         return wrapper
