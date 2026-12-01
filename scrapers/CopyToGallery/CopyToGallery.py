@@ -108,11 +108,50 @@ def find_galleries(scene_id, scene_path):
     ]
 
 
+def find_scene(scene_id):
+    query = """
+    query FindScene($id: ID!) {
+      findScene(id: $id) {
+        title
+        code
+        details
+        date
+        urls
+        files { path }
+        galleries { id }
+        studio { id }
+        tags { id }
+        performers { id }
+      }
+    }
+    """
+    return dig(graphql.callGraphQL(query, {"id": scene_id}) or {}, "findScene")
+
+
+def find_gallery(gallery_id):
+    query = """
+    query FindGallery($id: ID!) {
+      findGallery(id: $id) {
+        title
+        code
+        details
+        photographer
+        date
+        urls
+        studio { id }
+        tags { id }
+        performers { id gender }
+      }
+    }
+    """
+    return dig(graphql.callGraphQL(query, {"id": gallery_id}) or {}, "findGallery")
+
+
 FRAGMENT = json.loads(sys.stdin.read())
 log.debug("FRAGMENT " + str(FRAGMENT))
 SCENE_ID = FRAGMENT.get("id")
 
-scene = graphql.getScene(SCENE_ID)
+scene = find_scene(SCENE_ID)
 if not scene:
     log.error(f"Scene with id '{SCENE_ID}' not found")
     sys.exit(1)
@@ -187,7 +226,7 @@ def find_images(input):
 
 GALLERY_ID = gallery_ids[0]
 
-gallery = graphql.getGallery(GALLERY_ID)
+gallery = find_gallery(GALLERY_ID)
 log.debug(gallery)
 if not gallery:
     log.error(f"Gallery with id '{GALLERY_ID}' not found")
