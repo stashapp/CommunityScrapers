@@ -66,7 +66,7 @@ def callGraphQL(query: str, variables: dict | None = None):
     )
 
 
-def getGalleryPath(gallery_id: str | int) -> str | None:
+def get_gallery_path(gallery_id: str | int) -> str | None:
     query = """
     query FindGallery($id: ID!) {
         findGallery(id: $id) {

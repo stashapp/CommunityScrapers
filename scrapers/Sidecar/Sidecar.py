@@ -914,9 +914,9 @@ def gallery_paths(args: dict[str, Any]) -> list[Path]:
     if not (gallery_id := args.get("id")):
         return []
 
-    from py_common.graphql import getGalleryPath
+    from py_common.graphql import get_gallery_path
 
-    if not (path := getGalleryPath(gallery_id)):
+    if not (path := get_gallery_path(gallery_id)):
         log.error(
             f"Could not determine the path of gallery {gallery_id}. Folder-based"
             " galleries have to be looked up in Stash, which needs the URL and"
