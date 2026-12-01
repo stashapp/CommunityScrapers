@@ -42,9 +42,8 @@ def callGraphQL(query: str, variables: dict | None = None):
     response = requests.post(stash_url, json=json, headers=headers)
     if response.status_code == 200:
         result = response.json()
-        if errors := result.get("error"):
-            errors = "\n".join(errors)
-            log.error(f"[GraphQL] {errors}")
+        for error in result.get("errors") or []:
+            log.error(f"[GraphQL] {error.get('message')}")
         return result.get("data")
     elif response.status_code == 401:
         if not api_key:
