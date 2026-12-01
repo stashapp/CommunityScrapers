@@ -7,7 +7,6 @@ from collections.abc import Callable, Mapping, Sequence
 from functools import cache, reduce
 from pathlib import Path
 from typing import Any, Literal, TypeVar, cast, overload
-from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 _MISSING = object()
@@ -277,12 +276,16 @@ def image_data_url(response: Any) -> str | None:
 def is_valid_url(url):
     """
     Checks if an URL is valid by making a HEAD request and ensuring the response code is 2xx
+
+    >>> is_valid_url("not a url")
+    False
     """
     try:
         req = Request(url, method="HEAD")
-        with urlopen(req) as response:
+        with urlopen(req, timeout=10) as response:
             return 200 <= response.getcode() < 300
-    except URLError:
+    # OSError covers URLError and timeouts, ValueError a malformed URL
+    except (OSError, ValueError):
         return False
 
 
