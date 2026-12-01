@@ -144,8 +144,6 @@ class FlareSolverrBackend(RequestBackend):
         raise Exception("FlareSolverr backend failed")
 
 
-## END REWRITE
-
 FLARESOLVERR_URL = os.environ.get("FLARESOLVERR_URL", "http://localhost:8191/v1")
 
 
@@ -170,7 +168,8 @@ def check_flaresolverr(url) -> bool:
 
 PROXY_URL = os.environ.get("HTTP_PROXY") or os.environ.get("HTTPS_PROXY")
 if PROXY_URL:
-    log.debug(f"[proxy] Proxy detected: {PROXY_URL}")
+    # The URL can carry credentials, which don't belong in the log
+    log.debug(f"[proxy] Proxy detected: {urllib.parse.urlparse(PROXY_URL).hostname}")
 
 
 def flaresolverr_req(
@@ -265,30 +264,14 @@ cookie_cache = CookieCache()
 
 
 class BackendManager:
-    def __init__(self, backends=None):
+    def __init__(self):
         proxies = {"http": PROXY_URL, "https": PROXY_URL} if PROXY_URL else {}
-        self.backends: list[RequestBackend]
-        if not backends:
-            self.backends = [
-                RequestsBackend(proxies=proxies),
-                CloudscraperBackend(proxies=proxies),
-            ]
-            if check_flaresolverr(FLARESOLVERR_URL):
-                self.backends.append(FlareSolverrBackend(proxies=proxies))
-        else:
-            # populate backends based on name
-            backend_classes = {
-                "requests": RequestsBackend,
-                "cloudscraper": CloudscraperBackend,
-                "flaresolverr": FlareSolverrBackend,
-            }
-            self.backends = []
-            for name in backends:
-                cls = backend_classes.get(name)
-                if cls:
-                    self.backends.append(cls(proxies=proxies))
-                else:
-                    log.warning(f"[proxy] Unknown backend specified: {name}")
+        # FlareSolverr is only probed once a request actually falls through to it
+        self.backends: list[RequestBackend] = [
+            RequestsBackend(proxies=proxies),
+            CloudscraperBackend(proxies=proxies),
+            FlareSolverrBackend(proxies=proxies),
+        ]
 
     def request(self, method, url, **kwargs):
         for backend in self.backends:
@@ -300,10 +283,7 @@ class BackendManager:
 
 
 class StashRequests:
-    def __init__(self, cloudflare=False, useragent=USER_AGENT):
-        self.proxies = {"http": PROXY_URL, "https": PROXY_URL} if PROXY_URL else {}
-        self.cloudflare = cloudflare
-        self.useragent = useragent
+    def __init__(self):
         self.manager = BackendManager()
 
     def get(self, url, **kwargs):

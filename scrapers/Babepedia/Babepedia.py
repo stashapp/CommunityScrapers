@@ -22,7 +22,7 @@ from lxml import html
 
 BASE_URL = "https://www.babepedia.com"
 
-scraper = StashRequests(cloudflare=True)
+scraper = StashRequests()
 
 ETHNICITIES: dict[str, Ethnicity] = {
     "caucasian": "Caucasian",
