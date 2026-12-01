@@ -468,9 +468,19 @@ def guess_nationality(country: str) -> str:
     Tries to guess the country from a string
 
     Returns the original string if no match is found
+
+    >>> guess_nationality("Los Angeles, CA")
+    'USA'
+    >>> guess_nationality("CA")
+    'CA'
+    >>> guess_nationality("Dominican")
+    'Dominican Republic'
     """
-    for c in country.split(","):
+    for i, c in enumerate(country.split(",")):
         c = c.strip().lower()
+        # A lone two-letter code is as likely an ISO country code (CA, DE, IN) as a state
+        if i and c in _US_state_codes:
+            return "USA"
         if c in demonyms:
             return demonyms[c]
     return country
@@ -580,6 +590,8 @@ US_states = [
     "Wyoming",
 ]
 
+_US_state_codes = {s.lower() for s in US_states if len(s) == 2}
+
 demonyms = {
     # https://en.wikipedia.org/wiki/List_of_adjectival_and_demonymic_forms_for_countries_and_nations
     "abkhaz": "Abkhazia",
@@ -659,7 +671,7 @@ demonyms = {
     "czech": "Czech Republic",
     "danish": "Denmark",
     "djiboutian": "Djibouti",
-    "dominican": "Dominica",
+    "dominican": "Dominican Republic",
     "dutch": "Netherlands",
     "ecuadorian": "Ecuador",
     "egyptian": "Egypt",
@@ -878,5 +890,5 @@ demonyms = {
     "zimbabwean": "Zimbabwe",
     "åland island": "Åland Islands",
     "united states": "USA",
-    **{s.lower(): "USA" for s in US_states},
+    **{s.lower(): "USA" for s in US_states if len(s) > 2},
 }
