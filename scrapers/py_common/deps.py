@@ -1,3 +1,4 @@
+import importlib
 import re
 import subprocess
 import sys
@@ -7,26 +8,25 @@ from pathlib import Path
 from py_common import log
 
 
-def _parse_package(specifier: str) -> tuple[str, str, str] | None:
+def _parse_package(specifier: str) -> tuple[str, str] | None:
     """
-    Parses a package specifier in the format "import_name:package_name==version"
-    and returns a tuple of (package_name, version, import_name)
+    Parses a package specifier in the format "import_name:package_name"
+    and returns a tuple of (package_name, import_name)
 
-    >>> parse_package("requests==2.26.0")
-    ('requests', '2.26.0', 'requests')
-    >>> parse_package("bs4:beautifulsoup4")
-    ('beautifulsoup4', '', 'bs4')
+    >>> _parse_package("requests")
+    ('requests', 'requests')
+    >>> _parse_package("bs4:beautifulsoup4")
+    ('beautifulsoup4', 'bs4')
+    >>> _parse_package("requests==2.26.0")
     """
     match = re.match(
-        r"^(?:(?P<import_name>[^:]+):)?(?P<package_name>[^=]+)(?:==(?P<version>.+))?$",
-        specifier,
+        r"^(?:(?P<import_name>[^:]+):)?(?P<package_name>[\w.-]+)$", specifier
     )
     if not match:
         return None
 
     return (
         match.group("package_name"),
-        match.group("version") or "",
         match.group("import_name") or match.group("package_name"),
     )
 
@@ -37,9 +37,6 @@ def ensure_requirements(*deps: str):
 
     For packages that have different import names than their package names, you can specify
     the import name and package name separated by a colon, e.g. "bs4:beautifulsoup4"
-
-    To install a package with a specific version, you can specify the version
-    after the package name, e.g. "requests==2.26.0"
     """
     paths = [frame.filename for frame in stack() if not frame.filename.startswith("<")]
     if len(paths) < 2:
@@ -63,19 +60,11 @@ def ensure_requirements(*deps: str):
     sys.path.insert(0, str(deps_folder))
 
     try:
-        import importlib
-
         for specifier, parsed in parsed_deps.items():
             if not parsed:
                 log.warning(f"Ignoring invalid package specifier: {specifier}")
                 continue
-            _, version, import_name = parsed
-            module = importlib.import_module(import_name)
-            if version and module.__version__ != version:
-                log.warning(
-                    f"'{import_name}' {module.__version__} != {version}, bailing out"
-                )
-                return
+            importlib.import_module(parsed[1])
         # All deps found, no need to reinstall
         return
     except ImportError as e:
