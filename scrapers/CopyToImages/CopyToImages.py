@@ -65,11 +65,30 @@ def find_images(input):
     return result
 
 
+def find_gallery(gallery_id):
+    query = """
+        query FindGallery($id: ID!) {
+            findGallery(id: $id) {
+                title
+                code
+                details
+                photographer
+                date
+                urls
+                studio { id }
+                tags { id }
+                performers { id }
+            }
+        }
+        """
+    return dig(graphql.callGraphQL(query, {"id": gallery_id}) or {}, "findGallery")
+
+
 FRAGMENT = json.loads(sys.stdin.read())
 log.debug("FRAGMENT " + str(FRAGMENT))
 GALLERY_ID = FRAGMENT.get("id")
 
-gallery = graphql.getGallery(GALLERY_ID)
+gallery = find_gallery(GALLERY_ID)
 log.debug(gallery)
 if not gallery:
     log.error(f"Gallery with id '{GALLERY_ID}' not found")
