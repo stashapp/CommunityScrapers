@@ -1,7 +1,7 @@
-from inspect import stack
 from pathlib import Path
 
 import py_common.log as log
+from py_common.util import caller_path
 
 
 def get_config(default: str | None = None) -> "CustomConfig":
@@ -19,32 +19,15 @@ def get_config(default: str | None = None) -> "CustomConfig":
         log.warning("No config specified")
         return config
 
-    # Note: chained configs were removed until we find a use case for them
-
-    # The paths of every script in the callstack: in the above example this would be:
-    # this script                    the api script              the site script
-    # "/scrapers/py_common/util.py", "/scrapers/api/scraper.py", "/scrapers/site/site.py"
-    # In a single script scraper this would just be:
-    # this script                    the site script
-    # "/scrapers/py_common/util.py", "/scrapers/site/site.py"
-    paths = [frame.filename for frame in stack() if not frame.filename.startswith("<")]
-    if len(paths) < 2:
-        log.warning(
-            "Expected at least 2 paths in the stack: "
-            "the current file and the script that called it"
-        )
-        log.warning("Not persisting config")
+    if not (current_path := caller_path()):
+        log.warning("No calling script to keep a config next to, not persisting config")
         return config
 
     # We can output the path of the script that called this function
     # to help with debugging config issues
-    current_path = Path(paths[1]).absolute()
     prefix = str(Path(current_path.parent.name, current_path.name))
 
-    configs = [Path(p).parent / ("config.ini") for p in paths][1:]
-
-    # See git history if you want the chained configs version
-    config_path = configs[0]
+    config_path = current_path.with_name("config.ini")
     if not config_path.exists():
         log.debug(f"[{prefix}] First run, creating default config at {config_path}")
         config_path.write_text(str(config), encoding="utf-8")

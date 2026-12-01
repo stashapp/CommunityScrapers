@@ -5,6 +5,7 @@ import sys
 from argparse import ArgumentParser
 from collections.abc import Callable, Mapping, Sequence
 from functools import cache, reduce
+from inspect import currentframe
 from pathlib import Path
 from typing import Any, Literal, TypeVar, cast, overload
 from urllib.request import Request, urlopen
@@ -287,6 +288,21 @@ def is_valid_url(url):
     # OSError covers URLError and timeouts, ValueError a malformed URL
     except (OSError, ValueError):
         return False
+
+
+def caller_path() -> Path | None:
+    """
+    The file that called the function calling this one: how py_common helpers find the
+    scraper they are working for, so its config and cache can be kept next to it
+
+    Returns None when there is no such file, as in an interactive session
+    """
+    frame = currentframe()
+    for _ in range(2):
+        frame = frame and frame.f_back
+    if not frame or (filename := frame.f_code.co_filename).startswith("<"):
+        return None
+    return Path(filename).absolute()
 
 
 @cache

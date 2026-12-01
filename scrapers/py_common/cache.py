@@ -1,11 +1,11 @@
 from datetime import datetime, timedelta
 from functools import wraps
 import hashlib
-from inspect import stack
 from pathlib import Path
 import json
 import threading
 import py_common.log as log
+from py_common.util import caller_path
 
 _locks: dict[Path, threading.Lock] = {}
 _locks_guard = threading.Lock()
@@ -31,14 +31,11 @@ def cache_to_disk(ttl: int):
     """
     Caches the result of the decorated function for ttl seconds
     """
-    paths = [frame.filename for frame in stack() if not frame.filename.startswith("<")]
-    if len(paths) < 2:
-        log.warning(
-            "Expected at least 2 paths in the stack: "
-            "the current file and the script that called it"
-        )
+    if not (caller := caller_path()):
+        log.warning("No calling script to keep a cache next to, not caching")
+        return lambda func: func
 
-    cache_file = Path(paths[1]).absolute().with_name("cache.json")
+    cache_file = caller.with_name("cache.json")
     lock = _lock_for(cache_file)
 
     def decorator(func):

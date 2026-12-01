@@ -2,10 +2,9 @@ import importlib
 import re
 import subprocess
 import sys
-from inspect import stack
-from pathlib import Path
 
 from py_common import log
+from py_common.util import caller_path
 
 
 def _parse_package(specifier: str) -> tuple[str, str] | None:
@@ -38,16 +37,9 @@ def ensure_requirements(*deps: str):
     For packages that have different import names than their package names, you can specify
     the import name and package name separated by a colon, e.g. "bs4:beautifulsoup4"
     """
-    paths = [frame.filename for frame in stack() if not frame.filename.startswith("<")]
-    if len(paths) < 2:
-        log.warning(
-            "Expected at least 2 paths in the stack: "
-            "the current file and the script that called it"
-        )
-        log.warning("Not installing dependencies")
+    if not (current_path := caller_path()):
+        log.warning("No calling script to install dependencies for")
         return
-
-    current_path = Path(paths[1]).absolute()
 
     parsed_deps = {dep: _parse_package(dep) for dep in deps}
 
