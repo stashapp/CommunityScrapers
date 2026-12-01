@@ -23,6 +23,9 @@ ensure_requirements("requests", "cloudscraper")
 import requests
 import cloudscraper
 
+# Sites block the literal default python-requests User-Agent
+USER_AGENT = "stash-scraper/1.0"
+
 class RequestBackend:
   name = "backend"
 
@@ -42,15 +45,11 @@ class RequestBackend:
 class RequestsBackend(RequestBackend):
   name = "requests"
 
-  def __init__(self, proxies=None, useragent=None):
+  def __init__(self, proxies=None, useragent=USER_AGENT):
     self.session = requests.Session()
     if proxies:
       self.session.proxies = proxies
-    if useragent == "inherit":
-      ua = get_useragent()
-      self.session.headers.update({"User-Agent": ua})
-    elif useragent:
-      self.session.headers.update({"User-Agent": useragent})
+    self.session.headers.update({"User-Agent": useragent})
 
   def _apply_cache(self, url):
     cache_entry = cookie_cache.get(url)
@@ -139,11 +138,6 @@ PROXY_URL = os.environ.get("HTTP_PROXY") or os.environ.get("HTTPS_PROXY")
 if PROXY_URL:
   log.debug(f"[proxy] Proxy detected: {PROXY_URL}")
 
-@cache_to_disk(ttl=86400)
-def get_useragent() -> str:
-  chrome_ua = requests.get("https://feederbox826.github.io/user-agents/user-agents.json").json()[3]
-  return chrome_ua
-
 def flaresolverr_req(url, method="get", postData=None, proxy=None, cookies=None, wait=0) -> requests.Response:
   if proxy and "@" in proxy:
     log.warning("[proxy] Ignoring unsupported proxy for FlareSolverr")
@@ -219,7 +213,7 @@ class BackendManager:
     self.backends: list[RequestBackend]
     if not backends:
       self.backends = [
-        RequestsBackend(proxies=proxies, useragent="inherit"),
+        RequestsBackend(proxies=proxies),
         CloudscraperBackend(proxies=proxies),
       ]
       if check_flaresolverr(FLARESOLVERR_URL):
@@ -248,7 +242,7 @@ class BackendManager:
     raise Exception("All backends failed")
 
 class StashRequests:
-  def __init__ (self, cloudflare=False, useragent="inherit"):
+  def __init__ (self, cloudflare=False, useragent=USER_AGENT):
     self.proxies = { "http": PROXY_URL, "https": PROXY_URL } if PROXY_URL else {}
     self.cloudflare = cloudflare
     self.useragent = useragent
