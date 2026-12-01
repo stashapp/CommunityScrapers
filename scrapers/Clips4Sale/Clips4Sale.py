@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 from py_common import cache, log
 from py_common.deps import ensure_requirements
-from py_common.graphql import configuration
+from py_common.graphql import callGraphQL
 from py_common.types import (
     PerformerSearchResult,
     ScrapedPerformer,
@@ -99,10 +99,12 @@ def first_json_line(response: requests.Response) -> dict | None:
 def get_user_agent() -> str:
     default_ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
     try:
-        config = configuration() or {}
+        result = callGraphQL("{ configuration { scraping { scraperUserAgent } } }")
     except (requests.RequestException, ValueError):
         return default_ua
-    return dig(config, "scraping", "scraperUserAgent") or default_ua
+    return (
+        dig(result or {}, "configuration", "scraping", "scraperUserAgent") or default_ua
+    )
 
 
 scraper = requests.Session()
