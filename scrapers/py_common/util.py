@@ -1,3 +1,4 @@
+import base64
 import json
 import re
 import sys
@@ -252,6 +253,25 @@ def lb_to_kg(value: str) -> str:
     weight *= LB_IN_KG
     rounded = round(weight)
     return str(rounded) if rounded > 0 else ""
+
+
+def image_data_url(response: Any) -> str | None:
+    """
+    Converts a fetched image response (requests, curl_cffi, ...) into a data URL,
+    which Stash accepts anywhere it takes an image URL: use this for images that
+    Stash can't download itself, like ones behind Cloudflare or a member cookie
+
+    Returns None if the response is not an image, e.g. a challenge page
+
+    >>> from types import SimpleNamespace
+    >>> image_data_url(SimpleNamespace(headers={"Content-Type": "image/png; x=y"}, content=b"abc"))
+    'data:image/png;base64,YWJj'
+    >>> image_data_url(SimpleNamespace(headers={"Content-Type": "text/html"}, content=b"abc"))
+    """
+    mime = response.headers.get("Content-Type", "image/jpeg").split(";")[0].strip()
+    if not mime.startswith("image/"):
+        return None
+    return f"data:{mime};base64,{base64.b64encode(response.content).decode()}"
 
 
 def is_valid_url(url):

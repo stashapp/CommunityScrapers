@@ -1,4 +1,3 @@
-import base64
 import json
 import re
 import sys
@@ -7,7 +6,7 @@ from datetime import datetime
 from py_common import log
 from py_common.deps import ensure_requirements
 from py_common.types import ScrapedPerformer
-from py_common.util import guess_nationality, scraper_args
+from py_common.util import guess_nationality, image_data_url, scraper_args
 
 ensure_requirements("lxml", "curl_cffi")
 
@@ -81,8 +80,7 @@ def headshot(url: str) -> str | None:
     if not (response := client.get(url)).ok:
         log.warning(f"Unable to fetch headshot {url}: HTTP {response.status_code}")
         return None
-    mime = response.headers.get("content-type", "image/jpeg")
-    return f"data:{mime};base64,{base64.b64encode(response.content).decode()}"
+    return image_data_url(response)
 
 
 def to_scraped_performer(tree) -> ScrapedPerformer:

@@ -1,4 +1,3 @@
-import base64
 import json
 import re
 import sys
@@ -15,7 +14,7 @@ from py_common.types import (
     PerformerSearchResult,
     ScrapedPerformer,
 )
-from py_common.util import scraper_args
+from py_common.util import image_data_url, scraper_args
 
 ensure_requirements("lxml")
 from lxml import html
@@ -100,8 +99,8 @@ def to_ethnicity(value: str) -> Ethnicity | None:
 def image_data_uri(url: str) -> str | None:
     # Stash can't get past Babepedia's Cloudflare on its own, so images are fetched here
     res = scraper.get(url)
-    if res.ok and (mime := res.headers.get("Content-Type", "")).startswith("image/"):
-        return f"data:{mime};base64,{base64.b64encode(res.content).decode()}"
+    if res.ok and (data := image_data_url(res)):
+        return data
     log.warning(f"Image did not load, skipped: {url}")
     return None
 

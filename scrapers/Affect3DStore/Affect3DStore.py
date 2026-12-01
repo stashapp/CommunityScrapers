@@ -1,4 +1,3 @@
-import base64
 import json
 import sys
 from typing import Any
@@ -8,7 +7,7 @@ from py_common import log
 from py_common.deps import ensure_requirements
 from py_common.proxy import stash_requests
 from py_common.types import ScrapedScene, ScrapedStudio
-from py_common.util import is_own_url, scraper_args
+from py_common.util import image_data_url, is_own_url, scraper_args
 
 ensure_requirements("lxml")
 from lxml import html  # noqa: E402
@@ -45,11 +44,9 @@ def image_data(url: str) -> str | None:
     # clearance py_common.proxy got for the page works for the image too
     if not (response := fetch(url)):
         return None
-    mime = response.headers.get("Content-Type", "").split(";")[0]
-    if not mime.startswith("image/"):
-        log.warning(f"{url} is not an image ({mime})")
-        return None
-    return f"data:{mime};base64,{base64.b64encode(response.content).decode()}"
+    if not (data := image_data_url(response)):
+        log.warning(f"{url} is not an image")
+    return data
 
 
 def studio(artist: str) -> ScrapedStudio:
