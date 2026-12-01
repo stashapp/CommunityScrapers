@@ -4,9 +4,9 @@ import sqlite3
 import sys
 
 try:
-    import py_common.graphql as graphql
     import py_common.log as log
     from py_common.deps import ensure_requirements
+    from py_common.util import dig
 except ModuleNotFoundError:
     print("You need to download the folder 'py_common' from the community repo! (CommunityScrapers/tree/master/scrapers/py_common)", file=sys.stderr)
     sys.exit()
@@ -112,8 +112,7 @@ def query_api(filename):
 if XBVR_HOST is not None:
     if sys.argv[1] == "query":
         fragment = json.loads(sys.stdin.read())
-        response=graphql.getScene(fragment['id'])
-        filename = os.path.basename(response['path'])
+        filename = os.path.basename(dig(fragment, "files", 0, "path", default=""))
         query_api(filename)
 
     exit(0)
@@ -129,9 +128,9 @@ conn = sqlite3.connect('xbvr.db',detect_types=sqlite3.PARSE_DECLTYPES|sqlite3.PA
 if sys.argv[1] == "query":
     fragment = json.loads(sys.stdin.read())
     print(json.dumps(fragment),file=sys.stderr)
-    response=graphql.getScene(fragment['id'])
-    filename = os.path.basename(response['path'])
-    scene_id=find_scene_id(filename)
+    filename = os.path.basename(dig(fragment, "files", 0, "path", default=""))
+    # An empty filename would match every scene in the title lookup
+    scene_id = find_scene_id(filename) if filename else None
     if scene_id:
         result=lookup_scene(scene_id)
         print(json.dumps(result))
