@@ -207,7 +207,6 @@ class Parser:
         return scraped_tags
 
     def get_performers(self):
-        split_performers_pattern = re.compile(r"[,&](?=[^()]*(?:\(|$))")
         post_bs = self.data.find_all('span', class_='post-b')
         for post_b in post_bs:
             performers = self.get_field_text(post_b, ["В ролях"])
@@ -337,7 +336,7 @@ def scene_from_url(url: str) -> ScrapedScene | None:
                     scene["movies"] = [movie]
             return scene
         else:
-            log.warning(f"Page format is invalid. Please check your URL.")
+            log.warning("Page format is invalid. Please check your URL.")
             return None
     else:
         log.warning(f"Response: {scrape.status_code}. Please check your URL.")
@@ -369,7 +368,7 @@ def movie_from_url(url: str) -> ScrapedScene | None:
             movie["url"] = url
             return movie
         else:
-            log.warning(f"Page format is invalid. Please check your URL.")
+            log.warning("Page format is invalid. Please check your URL.")
             return None
     else:
         log.warning(f"Response: {scrape.status_code}. Please check your URL.")
