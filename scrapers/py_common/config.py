@@ -33,7 +33,19 @@ def get_config(default: str | None = None) -> "CustomConfig":
         config_path.write_text(str(config), encoding="utf-8")
     else:
         log.debug(f"[{prefix}] Reading config from {config_path}")
-        config.update(config_path.read_text(encoding="utf-8"))
+        text = config_path.read_text(encoding="utf-8")
+        defaults = list(reversed(config.config_dict))
+        found = config.update(text)
+        if missing := [key for key in defaults if key not in found]:
+            log.info(f"[{prefix}] Adding new options to config: {', '.join(missing)}")
+            additions = "\n".join(
+                line
+                for key in missing
+                for line in [*config.comments[key], f"{key} = {config[key]}"]
+            )
+            config_path.write_text(
+                f"{text.rstrip()}\n\n{additions.strip()}\n", encoding="utf-8"
+            )
 
     return config
 
@@ -105,7 +117,8 @@ class CustomConfig:
         self.comments = {chunk.key: chunk.comments for chunk in chunks}
         self.trailing_comments = trailing_comments
 
-    def update(self, config_string: str):
+    def update(self, config_string: str) -> set[str]:
+        "Applies the given config on top of this one and returns the keys it set"
         new_chunks, new_trailing_comments = chunkify(config_string)
         for chunk in new_chunks:
             if chunk.key not in self.config_dict:
@@ -114,6 +127,7 @@ class CustomConfig:
         for line in new_trailing_comments:
             if line not in self.trailing_comments:
                 self.trailing_comments.append(line)
+        return {chunk.key for chunk in new_chunks}
 
     def __getattr__(self, name):
         if name in self.config_dict:
