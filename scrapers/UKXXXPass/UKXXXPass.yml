@@ -13,7 +13,12 @@ xPathScrapers:
     common:
       $movieMeta: //div[contains(@class, "movieMeta")]
     scene:
-      Title: //div[contains(@class, "movieTitle")]
+      Title:
+        selector: //title
+        postProcess:
+          - replace:
+              - regex: \s\|[^|]+$
+                with: ""
       Details:
         selector: $movieMeta/div[1]/text()
         postProcess:
@@ -40,4 +45,17 @@ xPathScrapers:
               - regex: https?:\/\/?([^\/|]+)[^|]*\|(.+)
                 with: https://${1}${2}
       Tags:
-        Name: $movieMeta//a[contains(@href, "/category/")]
+        Name:
+          selector: >-
+            $movieMeta//a[contains(@href, "/category/") and not(contains(., "*"))] |
+            $movieMeta//a[contains(@href, "/category/") and contains(., "*")]/@href
+          postProcess:
+            - javascript: |
+                if (value.indexOf("/category/") < 0) return value;
+                return value
+                  .split("/")
+                  .pop()
+                  .replace(/-/g, " ")
+                  .replace(/\b[a-z]/g, function (c) {
+                    return c.toUpperCase();
+                  });
