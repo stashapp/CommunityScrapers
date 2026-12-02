@@ -46,3 +46,6 @@ xPathScrapers:
                   with: " "
           split: ","
       Code: //div[@id="caseContainer"]/@data-lid
+
+driver:
+  useSurf: true
