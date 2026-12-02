@@ -17,7 +17,7 @@ sceneByURL:
   - action: scrapeXPath
     url:
       - dpdiva.com/trailers/
-    scraper: dpdivaScraper
+    scraper: sceneScraper
 
 xPathScrapers:
   sceneScraper:
@@ -26,25 +26,19 @@ xPathScrapers:
       $image: //img[contains(@class,'posterimg')]
     scene:
       Title: //h1[@class="scene-title"]
-      Code: &code
-        selector: //meta[@property="og:image"]/@content
+      Code:
+        selector: //script[@type="application/ld+json"]
         postProcess:
-          - replace:
-              - regex: https.+/content/(\w+\-\d{4})\-.*/\d.+?$
-                with: $1
-      Studio: &studio
+          - javascript: |
+              var match = /\/trailers\/(\w+-\d{4})/.exec(JSON.parse(value).contentUrl || "");
+              return match ? match[1] : "";
+      Studio:
         Name:
-          selector: //meta[@property="og:image"]/@content
+          selector: //script[@type="application/ld+json"]
           postProcess:
-            - replace:
-                - regex: https.+/content/(\w+\-\d{4})\-.*/\d.+?$
-                  with: $1
-                - regex: (?:-.+)
-                  with:
             - javascript: |
-                if (value && value.length) {
-                  return value.toUpperCase()
-                }
+                var match = /\/trailers\/([a-z]+)-\d{4}/i.exec(JSON.parse(value).contentUrl || "");
+                return match ? match[1].toUpperCase() : "";
             - map:
                 AO: Anal Overdose
                 BAM: PervCity
@@ -55,13 +49,14 @@ xPathScrapers:
                 LISC: PervCity
                 OO: Oral Overdose
                 SOLO: PervCity
+                TL: PervCity
                 UHA: Up Her Asshole
       Performers:
         Name: //div[@class="scene-featuring"]//span[@class="tour_update_models"]/a
       Tags:
         Name: $sceneinfo//div[@class="tagcats"]/a
       Details: $sceneinfo//div[@class="scene-desc"]
-      Image: &sceneimage
+      Image:
         selector: //head/base/@href | $image/@src0_1x
         concat: __SEP__
         postProcess:
@@ -73,33 +68,3 @@ xPathScrapers:
         postProcess:
           - parseDate: 01-02-2006
       URLs: //link[@rel="canonical"]/@href
-
-  dpdivaScraper:
-    common:
-      $sceneinfo: //div[@class="videoInfo"]
-      $image: //img[contains(@class,'posterimg')]
-    scene:
-      Title: $sceneinfo/div[@class="infoHeader"]
-      Image: *sceneimage
-      Tags:
-        Name: $sceneinfo//div[@class="tagcats"]/a
-      Studio: *studio
-      Details: $sceneinfo//h3[@class="description"]/text()|$sceneinfo//p/text()
-      Performers:
-        Name: $sceneinfo//span[@class="tour_update_models"]/a
-      Code: *code
-      URLs: //link[@rel="canonical"]/@href
-      Date:
-        selector: $sceneinfo/div[@class="infoHeader"]
-        postProcess:
-          - replace:
-              - regex: \s|-|\'|’|,
-                with: "_"
-              - regex: "&"
-                with: "%26"
-              - regex: ^
-                with: https://dpdiva.com/search.php?query=
-          - subScraper:
-              selector: //div[@class="category_listing_block"]//div[@class="date"]
-              postProcess:
-                - parseDate: 01-02-2006
