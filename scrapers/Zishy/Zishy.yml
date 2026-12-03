@@ -1,30 +1,35 @@
+# requires: py_common
 name: Zishy
+# Everything goes through the script: the site lists performers in lowercase
+# and the script restores their names' case from the album title
+
 sceneByURL:
-  - action: scrapeXPath
+  - action: script
     url:
-      - www.zishy.com/albums
-    scraper: sceneScraper
+      - zishy.com/albums
+      - zishy.com/videos
+    script:
+      - python
+      - Zishy.py
+      - scene-by-url
 
 galleryByURL:
-  - action: scrapeXPath
+  - action: script
     url:
-      - www.zishy.com/albums
-    scraper: galleryScraper
+      - zishy.com/albums
+    script:
+      - python
+      - Zishy.py
+      - gallery-by-url
 
 # Downloaded zips are named like 700882454-agos-firenze-waking-up-es-hard.zip;
 # the leading number is not the album ID, so search the site by the slug instead
 galleryByFragment:
-  action: scrapeXPath
-  queryURL: https://www.zishy.com/albums?q={filename}
-  queryURLReplace:
-    filename:
-      - regex: \.\w+$
-        with: ""
-      - regex: ^\d+-
-        with: ""
-      - regex: "[-_\\s]+"
-        with: "+"
-  scraper: gallerySearchScraper
+  action: script
+  script:
+    - python
+    - Zishy.py
+    - gallery-by-fragment
 
 # Scene files are named like vonnie_bean_finale.mp4: the performer plus a word
 # that often has nothing to do with the album title. The script searches for the
@@ -43,93 +48,8 @@ sceneByName:
     - Zishy.py
     - scene-by-name
 sceneByQueryFragment:
-  action: scrapeXPath
-  queryURL: "{url}"
-  scraper: sceneScraper
-xPathScrapers:
-  sceneScraper:
-    scene:
-      Title: &title
-        selector: //head/title
-        postProcess:
-          - replace:
-              - regex: ([\w ]*) - Zishy
-                with: $1
-      Details: &details //div[@id='descrip']
-      Date: &date
-        selector: //div[@id='headline']/span[last()]
-        postProcess:
-          - replace:
-              - regex: added on (\w{3}) (\d{2}). (\d{4})
-                with: $3-$1-$2
-          - parseDate: 2006-Jan-02
-      Image:
-        selector: //div[@class="player"]//@style[contains(.,"background")]
-        postProcess:
-          - replace:
-              - regex: .+url\((/uploads/.+)\);.+
-                with: https://www.zishy.com$1
-      Studio: &studio
-        Name:
-          fixed: Zishy
-      Performers: &performers
-        Name:
-          selector: //span[@class='moreof']/a[not(starts-with(., "##"))]
-          postProcess:
-            - replace:
-                - regex: \#([\w\s]+)
-                  with: $1
-  galleryScraper:
-    gallery:
-      Title: *title
-      Details: *details
-      Date: *date
-      Studio: *studio
-      Performers: *performers
-  gallerySearchScraper:
-    common:
-      $album: (//div[@class='albumcover']/a/@href)[1]
-    gallery:
-      URLs:
-        selector: $album
-        postProcess:
-          - replace:
-              - regex: ^
-                with: https://www.zishy.com
-      Title:
-        selector: $album
-        postProcess:
-          - replace:
-              - regex: ^
-                with: https://www.zishy.com
-          - subScraper: *title
-      Details:
-        selector: $album
-        postProcess:
-          - replace:
-              - regex: ^
-                with: https://www.zishy.com
-          - subScraper: *details
-      Date:
-        selector: $album
-        postProcess:
-          - replace:
-              - regex: ^
-                with: https://www.zishy.com
-          - subScraper: *date
-      Studio: *studio
-      Performers:
-        Name:
-          selector: $album
-          postProcess:
-            - replace:
-                - regex: ^
-                  with: https://www.zishy.com
-            - subScraper:
-                selector: //span[@class='moreof']/a[not(starts-with(., "##"))]
-                concat: ","
-                postProcess:
-                  - replace:
-                      - regex: \#([\w\s]+)
-                        with: $1
-          split: ","
+  action: script
+  script:
+    - python
+    - Zishy.py
+    - scene-by-query-fragment
