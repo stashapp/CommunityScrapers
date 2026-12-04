@@ -51,8 +51,13 @@ def bio(tree, *headings: str) -> str | None:
 
 
 def parse_date(value: str) -> str | None:
+    stripped = value.strip()
+    if "?" in stripped:
+        if m := re.match(r"^\?\?/\?\?/(\d{4})$", stripped):
+            return m.group(1)
+        return None
     # "August 8, 1944 (would be 82 years old)", "March 13, 1988 (details)"
-    if date := re.match(r"\w+ \d{1,2}, \d{4}", value):
+    if date := re.match(r"\w+ \d{1,2}, \d{4}", stripped):
         for date_format in ("%B %d, %Y", "%b %d, %Y"):
             try:
                 return datetime.strptime(date.group(), date_format).strftime("%Y-%m-%d")
