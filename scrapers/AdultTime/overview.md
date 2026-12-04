@@ -3,6 +3,7 @@ Scraper has been tested on 2026-09-30
 |                   Network | Studio                 | URL                                                                                                                                        |
 | ------------------------: | :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
 |                           | Adam & Eve Pictures    | https://adulttime.com/en/video/adamandevepictures/Love-Sex-and-Hollywood-XXX-4/233163                                                      |
+|                           | Forbidden              | https://www.forbvr.com/en/video/forbvr/Natural-Huge-Tits-Stepmom-Shares-Bed/288692                                                         |
 |                           | Girlfriends Films      | https://alettaoceanempire.com/en/video/ATLGirlfriendsFilms-channel/Lesbian-Neighbor-Affairs-03---Scene-3/292325                            |
 |                           | Girlfriends Films      | https://bigfatcreampie.com/en/video/ATLGirlfriendsFilms-channel/Lesbian-Neighbor-Affairs-03---Scene-3/292325                               |
 |                           | Girlfriends Films      | https://cumshotoasis.com/en/video/ATLGirlfriendsFilms-channel/Lesbian-Neighbor-Affairs-03---Scene-3/292325                                 |
