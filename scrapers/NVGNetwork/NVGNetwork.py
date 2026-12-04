@@ -1,11 +1,9 @@
 import base64
 import json
 import re
-import sys
 from datetime import datetime
 
-import py_common.log as log
-from py_common import graphql
+from py_common import graphql, log
 from py_common.config import get_config
 from py_common.proxy import StashRequests
 from py_common.types import ScrapedPerformer, ScrapedScene, ScrapedTag
@@ -27,7 +25,7 @@ CREATE_MISSING_TAGS = false
 )
 
 
-requests = StashRequests()
+stash_requests = StashRequests()
 
 
 def get_cookies_dict() -> dict[str, str]:
@@ -66,11 +64,20 @@ def fetch_scene_json(scene_id: str) -> dict | None:
     api_url = f"https://vip.netvideogirls.com/api/video/{scene_id}"
     log.debug(f"Fetching scene API: {api_url}")
     try:
-        response = requests.get(api_url, cookies=cookies, timeout=15)
-        response.raise_for_status()
-        return response.json()
-    except Exception as e:
+        response = stash_requests.get(api_url, cookies=cookies, timeout=15)
+    # py_common.proxy raises a bare Exception once every backend has failed
+    except Exception as e:  # noqa: BLE001
         log.error(f"Failed to fetch scene {scene_id} from API: {e}")
+        return None
+    if not response.ok:
+        log.error(
+            f"Failed to fetch scene {scene_id} from API: HTTP {response.status_code} {response.reason}"
+        )
+        return None
+    try:
+        return response.json()
+    except ValueError as e:
+        log.error(f"Failed to parse API JSON for scene {scene_id}: {e}")
         return None
 
 
@@ -202,12 +209,17 @@ def get_cover_image(scene_data: dict) -> str | None:
     # doesn't need cookies to load the image.
     log.debug(f"Found image URL: {image_url}")
     try:
-        response = requests.get(
+        response = stash_requests.get(
             image_url, cookies=get_cookies_dict(), timeout=15
         )
-        response.raise_for_status()
-    except Exception as e:
+    # py_common.proxy raises a bare Exception once every backend has failed
+    except Exception as e:  # noqa: BLE001
         log.error(f"Failed to fetch image URL '{image_url}': {e}")
+        return None
+    if not response.ok:
+        log.error(
+            f"Failed to fetch image URL '{image_url}': HTTP {response.status_code} {response.reason}"
+        )
         return None
 
     base64_string = base64.b64encode(response.content).decode("utf-8")
