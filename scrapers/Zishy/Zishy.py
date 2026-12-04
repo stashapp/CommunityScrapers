@@ -89,14 +89,14 @@ def search_cards(tree) -> list[dict]:
 
 
 def find_candidates(
-    tokens: list[str], videos: bool = False
+    tokens: list[str], videos: bool = False, min_words: int = 1
 ) -> tuple[list[dict], list[str]]:
     """
     Search with as many leading filename words as the site will match:
     "vonnie bean finale" finds nothing, "vonnie bean" finds her albums.
     Returns the albums and the leftover words, which hint at the album title
     """
-    for n in range(len(tokens), 0, -1):
+    for n in range(len(tokens), min_words - 1, -1):
         if albums := search(tokens[:n], videos):
             log.debug(f"Searched for {tokens[:n]}, {len(albums)} albums")
             return albums, tokens[n:]
@@ -131,16 +131,12 @@ def performer_name(name: str, title: str) -> str:
     return re.sub(r"(^|[\s\-'])(\w)", lambda m: m.group(1) + m.group(2).upper(), name)
 
 
-def scrape_album(url: str, tree=None, gallery: bool = False) -> dict:
+def scrape_album(url: str, tree=None, gallery: bool = False) -> dict | None:
     if tree is None:
         url, tree = album_tree(url)
         if tree is None:
-            return {}
-    result: dict = {"studio": {"name": "Zishy"}}
-    if gallery:
-        result["urls"] = [url]
-    else:
-        result["url"] = url
+            return None
+    result: dict = {"studio": {"name": "Zishy"}, "urls": [url]}
 
     title = tree.xpath("normalize-space(//header[@class='album-heading']/h1)")
     title = title or tree.xpath("normalize-space(//main//h1)")
@@ -207,9 +203,11 @@ def hint_score(hints: list[str], album: dict) -> int:
     return score
 
 
-def ranked_candidates(tokens: list[str], videos: bool) -> list[dict]:
+def ranked_candidates(
+    tokens: list[str], videos: bool, min_words: int = 1
+) -> list[dict]:
     """Albums matching the filename (only those with a video if asked), best first"""
-    albums, hints = find_candidates(tokens, videos)
+    albums, hints = find_candidates(tokens, videos, min_words)
     for album in albums:
         album["score"] = hint_score(hints, album)
     albums.sort(key=lambda a: a["score"], reverse=True)
@@ -244,7 +242,7 @@ def fragment_name(fragment: dict) -> str:
     return name or fragment.get("title") or ""
 
 
-def scene_from_fragment(fragment: dict) -> dict:
+def scene_from_fragment(fragment: dict) -> dict | None:
     if url := existing_url(fragment):
         log.debug(f"Scene already has a Zishy URL: {url}")
         return scrape_album(url)
@@ -254,12 +252,13 @@ def scene_from_fragment(fragment: dict) -> dict:
     name = fragment_name(fragment)
     if not (tokens := filename_tokens(name)):
         log.error("No filename or title to search with")
-        return {}
+        return None
 
-    videos = ranked_candidates(tokens, videos=True)
+    # A one-word search matches unrelated files: "big" finds 48 albums
+    videos = ranked_candidates(tokens, videos=True, min_words=2)
     if not videos:
         log.info(f"No Zishy album with a video matches '{name}'")
-        return {}
+        return None
     if best := pick(videos):
         log.info(f"Matched '{name}' to {best['url']}")
         return scrape_album(best["url"])
@@ -268,10 +267,10 @@ def scene_from_fragment(fragment: dict) -> dict:
         f"'{name}' could be any of {len(videos)} albums; "
         "use Zishy's search in the scrape dialog to pick one"
     )
-    return {}
+    return None
 
 
-def gallery_from_fragment(fragment: dict) -> dict:
+def gallery_from_fragment(fragment: dict) -> dict | None:
     if url := existing_url(fragment):
         log.debug(f"Gallery already has a Zishy URL: {url}")
         return scrape_album(url, gallery=True)
@@ -282,7 +281,7 @@ def gallery_from_fragment(fragment: dict) -> dict:
     name = fragment_name(fragment)
     if not (tokens := filename_tokens(name)):
         log.error("No filename or title to search with")
-        return {}
+        return None
     slugs = [tokens]
     if len(tokens) > 1 and re.fullmatch(r"\d{3,5}", tokens[-1]):
         slugs.insert(0, tokens[:-1])
@@ -297,7 +296,7 @@ def gallery_from_fragment(fragment: dict) -> dict:
 
     albums, best = [], None
     for slug in slugs:
-        albums = ranked_candidates(slug, videos=False)
+        albums = ranked_candidates(slug, videos=False, min_words=2)
         exact = [a for a in albums if slug_words(a["url"]) == slug]
         if best := (exact[0] if len(exact) == 1 else pick(albums)):
             break
@@ -306,7 +305,7 @@ def gallery_from_fragment(fragment: dict) -> dict:
         return scrape_album(best["url"], gallery=True)
 
     log.info(f"No single Zishy album matches '{name}'")
-    return {}
+    return None
 
 
 def search_scenes(name: str) -> list[dict]:
