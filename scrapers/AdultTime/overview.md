@@ -3,6 +3,7 @@ Scraper has been tested on 2026-09-30
 |                   Network | Studio                 | URL                                                                                                                                        |
 | ------------------------: | :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
 |                           | Adam & Eve Pictures    | https://adulttime.com/en/video/adamandevepictures/Love-Sex-and-Hollywood-XXX-4/233163                                                      |
+|                           | 3dGspot                | https://www.3dgspot.com/en/video/3dgspot/GIO-Wrestling---Portentia-vs-Keena/289302                                                         |
 |                           | Forbidden              | https://www.forbvr.com/en/video/forbvr/Natural-Huge-Tits-Stepmom-Shares-Bed/288692                                                         |
 |                           | Girlfriends Films      | https://alettaoceanempire.com/en/video/ATLGirlfriendsFilms-channel/Lesbian-Neighbor-Affairs-03---Scene-3/292325                            |
 |                           | Girlfriends Films      | https://bigfatcreampie.com/en/video/ATLGirlfriendsFilms-channel/Lesbian-Neighbor-Affairs-03---Scene-3/292325                               |
@@ -12,6 +13,7 @@ Scraper has been tested on 2026-09-30
 |                           | Girlfriends Films      | https://silviasaint.com/en/video/ATLGirlfriendsFilms-channel/Lesbian-Neighbor-Affairs-03---Scene-3/292325                                  |
 |                           | How Women Orgasm       | https://www.getupclose.com/en/video/howwomenorgasm-channel/How-Women-Orgasm---Romi-Rain/286746                                             |
 |                           | Is This Real?!         | https://www.isthisreal.com/en/video/isthisreal/Fucked-Up-Therapy-Sessions/169739                                                           |
+|                           | Taboo VR Porn          | https://www.taboovrporn.com/en/video/taboovrporn/Taboo-Blowjob-Compilation/288020                                                          |
 |                           | Up Close VR            | https://www.upclosevr.com/en/video/upclosevr/Up-Close-VR-with-Tessa-Thomas/285317                                                          |
 |                           | Vivid                  | https://vivid.com/en/video/vivid/My-Next-Door-Crush--The-Girl-Next-Door-Parody/144845                                                      |
 |                     Vivid | 65 Inch Huge Asses     | https://65inchhugeasses.com/en/video/65inchhugeasses/BBW-Sinful-Samia-Sodomized/142449                                                     |
@@ -26,6 +28,7 @@ Scraper has been tested on 2026-09-30
 |              Fame Digital | Bushy Bushy            | https://www.bushybushy.com/en/video/bushybushy/Cum-On-My-Bushy-Beaver-05/59526                                                             |
 |              Fame Digital | Cumshot Oasis          | https://silverstonedvd.com/en/Pick-up-lines-52-Scene-06/scene/516                                                                          |
 |              Fame Digital | Granny Ghetto          | https://www.grannyghetto.com/en/video/grannyghetto/I-Was-18-50-Years-Ago-02/12041                                                          |
+|              Fame Digital | Low Art Films          | https://www.lowartfilms.com/en/video/lowartfilms/Yuri-Luv-And-Charmane-Star/28410                                                          |
 |              Fame Digital | Motherfucker XXX       | https://motherfuckerxxx.com/en/video/motherfuckerxxx/40-More-Fucking-MILFs/58018                                                           |
 |              Fame Digital | My Teen Oasis          | https://myteenoasis.com/en/video/myteenoasis/After-School-Glazing/23316                                                                    |
 |              Fame Digital | Peter North            | https://peternorth.com/en/video/peternorth/Tight-Teen-Brats/132162                                                                         |
@@ -36,6 +39,7 @@ Scraper has been tested on 2026-09-30
 |        Girlsway (Network) | Girlsway               | https://girlsway.com/en/video/girlsway/Making-New-Memories/288811                                                                          |
 |        Girlsway (Network) | Girlsway               | https://squirtinglesbian.com/en/video/girlsway/Compromising-Positions/249906                                                               |
 |        Girlsway (Network) | Mommy's Girl           | https://mommysgirl.com/en/video/mommysgirl/Attire-Backfire/290773                                                                          |
+|        Girlsway (Network) | Sex Tape Lesbians      | https://www.sextapelesbians.com/en/video/sextapelesbians/-Epic-DARE-Wheel-Challenge-3-Girls-x-3-Spins--9-Dares/169806                      |
 |        Girlsway (Network) | Web Young              | https://webyoung.com/en/video/webyoung/Shes-So-Cool/216317                                                                                 |
 |      21 Sextury (Network) | 21 Sextury             | https://www.21sextury.com/en/video/Tina-Kay/148053                                                                                         |
 |      21 Sextury (Network) | Anal Teen Angels       | https://analteenangels.com/en/video/analteenangels/Treats-to-My-Handyman/181607                                                            |
@@ -51,10 +55,13 @@ Scraper has been tested on 2026-09-30
 |      Adult Time Originals | ASMR Fantasy           | https://asmrfantasy.com/en/video/asmrfantasy/Fixing-You---Sexbot-Repair-Diagnostic/202732                                                  |
 |      Adult Time Originals | Accidental Gangbang    | https://www.accidentalgangbang.com/en/video/accidentalgangbang/At-Her-Beck-And-Call/285915                                                 |
 |      Adult Time Originals | Age and Beauty         | https://ageandbeauty.com/en/video/ageandbeauty/Sorry-For-Your-Loss/258899                                                                  |
+|      Adult Time Originals | Be the Cuck            | https://www.bethecuck.com/en/video/bethecuck/Youre-Under-Arrest/143829                                                                     |
 |      Adult Time Originals | Caught Fapping         | https://caughtfapping.com/en/video/caughtfapping/Reading-Between-The-Lines/285470                                                          |
+|      Adult Time Originals | F.U.T.A Sentai Squad   | https://www.futasentaisquad.com/en/video/futasentaisquad/FUTA-Sentai-Squad-Episode-4--Old-Wounds/197003                                    |
 |      Adult Time Originals | Female Submission      | https://femalesubmission.com/en/video/femalesubmission/The-Kindness-Of-Strangers/147026                                                    |
 |      Adult Time Originals | Femboyish              | https://femboyish.com/en/video/femboyish/Bowling-Alley-Femboys-Get-Their-Hands-On-Some-Big-Balls/289725                                    |
 |      Adult Time Originals | Futa World             | https://www.futaworld.com/en/video/futaworld-at/Pixie-Tricks/286504                                                                        |
+|      Adult Time Originals | Girlcore               | https://www.girlcore.com/en/video/girlcore/Escape-From-Camp-Conversion---Chapter-1/256673                                                  |
 |      Adult Time Originals | Girls Under Arrest     | https://girlsunderarrest.com/en/video/girlsunderarrest/Family-Dispatch-Unit-Foster-Freaks/168540                                           |
 |      Adult Time Originals | Hentai Sex School      | https://hentaisexschool.com/en/video/hentaisexschool/2nd-Semester-Episode-8-Blitzs-Break/193178                                            |
 |      Adult Time Originals | HeteroFlexible         | https://heteroflexible.com/en/video/heteroflexible/Heteroflexible---Par-For-The-Course/229958                                              |
@@ -69,6 +76,7 @@ Scraper has been tested on 2026-09-30
 |      Adult Time Originals | Oopsie! Animated       | https://www.oopsieanimated.com/en/video/oopsieanimated/The-Big-Screen/287131                                                               |
 |      Adult Time Originals | Pretty Dirty           | https://prettydirty.com/en/video/prettydirty/Not-Wearing-A-Wire/123030                                                                     |
 |      Adult Time Originals | Pure Taboo             | https://puretaboo.com/en/video/puretaboo/A-Messy-Detention/289773                                                                          |
+|      Adult Time Originals | Shape of Beauty        | https://www.shapeofbeauty.com/en/video/shapeofbeauty/More-To-Love/259280                                                                   |
 |      Adult Time Originals | Sister Trick           | https://www.sistertrick.com/en/video/sistertrick/Hiding-My-Step-Sisters-Glasses/246107                                                     |
 |      Adult Time Originals | Super Horny Fun Time   | https://superhornyfuntime.com/en/video/superhornyfuntime/Veronica-Valentine---Super-Horny-Fun-Time/182451                                  |
 |      Adult Time Originals | Tomboyish              | https://adulttimepilots.com/en/video/adulttimepilots/Tomboyish---Sporty-Tomboy-Strap-Fucks-GF-In-All-Three-Holes/256287                    |
@@ -84,6 +92,7 @@ Scraper has been tested on 2026-09-30
 |    Devil's Film (Network) | Out Of The Family      | https://outofthefamily.com/en/video/outofthefamily/My-Stepsis-Wants-A-Facial---Summer-Kline--Seth-Gamble/290780                            |
 |    Devil's Film (Network) | Squirtalicious         | https://squirtalicious.com/en/video/squirtalicious/Neighborhood-Swingers-20---Scene-2/128938                                               |
 | Fantasy Massage (Network) | All Girl Massage       | https://allgirlmassage.com/en/video/allgirlmassage/A-Lucky-Delay/289775                                                                    |
+| Fantasy Massage (Network) | All Girl Massage       | https://www.clubfantasymassage.com/en/video/allgirlmassage/Yoga-Emergency/64015                                                            |
 | Fantasy Massage (Network) | Massage Parlor         | https://massage-parlor.com/en/video/massage-parlor/Polish-Massage/65010                                                                    |
 | Fantasy Massage (Network) | Milking Table          | https://milkingtable.com/en/video/milkingtable/The-Kinky-Wife-Part-Two/79259                                                               |
 | Fantasy Massage (Network) | Nuru Massage           | https://nurumassage.com/en/video/nurumassage/Persuading-The-Professor/290929                                                               |
