@@ -107,11 +107,16 @@ def image_data_uri(url: str) -> str | None:
 
 def performer_from_url(url: str) -> ScrapedPerformer:
     res = scraper.get(url)
-    res.raise_for_status()
+    if res.status_code != 200:
+        return {}
     tree = html.fromstring(res.text)
 
+    name_nodes = tree.xpath('//h1[@id="babename"]')
+    if not name_nodes or not name_nodes[0].text:
+        return {}
+
     performer: ScrapedPerformer = {
-        "name": tree.xpath('//h1[@id="babename"]')[0].text.strip(),
+        "name": name_nodes[0].text.strip(),
         "urls": [url],
         "gender": "FEMALE",
     }
