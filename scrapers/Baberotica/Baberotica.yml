@@ -25,10 +25,9 @@ performerByURL:
 xPathScrapers:
   sceneScraper:
     scene:
-      Title:
-        selector: //h5/a | //h1[@itemprop="name"] | //div[@class="rel"]/img/@alt
+      Title: //h5/a | //h1[@itemprop="name"] | //div[@class="rel"]/img/@alt
       Performers:
-        Name: //p/span[@itemprop="actor"]/a/span | //div[@class="cat"][1]/a/text()
+        Name: //p/span[@itemprop="actor"]/a/span | //div[@class="cat"][1]/a
         URLs: //div[@class="cat"][1]/a/@href | //span[@itemprop="actor"]/a/@href
       Date:
         &Date # vrpornpass.com does not currently provide the scene published date on the non-paid site
@@ -64,7 +63,7 @@ xPathScrapers:
               - regex: ^//
                 with: https://
       URLs: &URL
-        selector: //link[@rel="canonical"][1]/@href | //link[@rel="alternate"][1]/@href | //div[@class="title"]/h5/a/@href
+        selector: //link[@rel="canonical"][1]/@href | //link[@rel="alternate"][contains(@href, "://")][1]/@href | //div[@class="title"]/h5/a/@href
         postProcess:
           - replace:
               - regex: \s*(.*)\s*feed/$
@@ -89,7 +88,7 @@ xPathScrapers:
     scene:
       Title: //h1
       Performers:
-        Name: //div[@class="model-thumb"]//h5/a/text()
+        Name: //div[@class="model-thumb"]//h5/a
         URLs: //div[@class="model-thumb"]//h5/a/@href
       Tags:
         Name: //div[@class="cat"]/a
@@ -106,7 +105,7 @@ xPathScrapers:
       $profilePP: //div[@class="pure-u-1-4 pure-u-sm-1-2 pure-u-xs-1-3"]
     performer:
       Name:
-        selector: $profileBE[contains(strong, "Name:")]//text() | //meta[@itemprop="title"]/@content | //div[@class="model-info"]//h1[@itemprop="name"]/text()
+        selector: $profileBE[contains(strong, "Name:")]//text() | //meta[@itemprop="title"]/@content | //div[@class="model-info"]//h1[@itemprop="name"]
         postProcess:
           - replace:
               - regex: .*Name:\s*(.*)\s*$
@@ -125,7 +124,7 @@ xPathScrapers:
         # These sites only have profiles for female performers, so using fixed: Female
         fixed: Female
       Birthdate:
-        selector: $profileBE[contains(strong, "Birth date:")]//text() | $profilePP[contains(strong, "Birth date:")]/following-sibling::*[1]/text()
+        selector: $profileBE[contains(strong, "Birth date:")]//text() | $profilePP[contains(strong, "Birth date:")]/following-sibling::*[1]
         postProcess:
           - replace:
               - regex: .*Birth date:\s*(.*)\s*$
@@ -133,7 +132,7 @@ xPathScrapers:
           - parseDate: January 2, 2006
           - parseDate: 2006-01-02
       Country:
-        selector: $profileBE[contains(strong, "Country:")]//text() | $profileTT[contains(strong, "Ethnicity:")]/following-sibling::*[1]/text() | $profilePP[contains(strong, "Country:")]/following-sibling::*[1]/text() | //div[@class="video-info"]/meta[@content="Japanese idol"]/@content
+        selector: $profileBE[contains(strong, "Country:")]//text() | $profileTT[contains(strong, "Ethnicity:")]/following-sibling::*[1] | $profilePP[contains(strong, "Country:")]/following-sibling::*[1] | //div[@class="video-info"]/meta[@content="Japanese idol"]/@content
         postProcess:
           - replace:
               - regex: .*Country:\s*(.*)\s*$
@@ -145,7 +144,7 @@ xPathScrapers:
               - regex: ^Japanese idol$
                 with: Japan
       Ethnicity:
-        selector: $profileBE[contains(strong, "Ethnicity:")]//text() | $profilePP[contains(strong, "Ethnicity:")]/following-sibling::*[1]/text() | $profileTT[contains(strong, "Ethnicity:")]/following-sibling::*[1]/text() | //div[@class="video-info"]/meta[@content="Japanese idol"]/@content
+        selector: $profileBE[contains(strong, "Ethnicity:")]//text() | $profilePP[contains(strong, "Ethnicity:")]/following-sibling::*[1] | $profileTT[contains(strong, "Ethnicity:")]/following-sibling::*[1] | //div[@class="video-info"]/meta[@content="Japanese idol"]/@content
         postProcess:
           - replace:
               - regex: .*Ethnicity:\s*(.*)\s*$
@@ -167,7 +166,7 @@ xPathScrapers:
               - regex: None
                 with:
       Height:
-        selector: $profileBE[contains(strong, "Height:")]//text() | $profileTT[contains(strong, "Height:")]/following-sibling::*[1]/text()
+        selector: $profileBE[contains(strong, "Height:")]//text() | $profileTT[contains(strong, "Height:")]/following-sibling::*[1]
         postProcess:
           - replace:
               - regex: .*Height:\s*(.*)\s*$
@@ -179,7 +178,7 @@ xPathScrapers:
               - regex: None
                 with:
       HairColor:
-        selector: $profileBE[contains(strong, "Hair color:")]//text() | $profileTT[contains(strong, "Hair color:")]/following-sibling::*[1]/text()  | $profilePP[contains(strong, "Hair color:")]/following-sibling::*[1]/text()
+        selector: $profileBE[contains(strong, "Hair color:")]//text() | $profileTT[contains(strong, "Hair color:")]/following-sibling::*[1]  | $profilePP[contains(strong, "Hair color:")]/following-sibling::*[1]
         postProcess:
           - replace:
               - regex: (?i).*hair color:?\s*(.*)\s*$
@@ -187,7 +186,7 @@ xPathScrapers:
               - regex: None|N/A
                 with:
       EyeColor:
-        selector: $profileBE[contains(strong, "Eye color:")]//text() | $profileTT[contains(strong, "Eye color:")]/following-sibling::*[1]/text() | $profilePP[contains(strong, "Eye Color:")]/following-sibling::*[1]/text()
+        selector: $profileBE[contains(strong, "Eye color:")]//text() | $profileTT[contains(strong, "Eye color:")]/following-sibling::*[1] | $profilePP[contains(strong, "Eye Color:")]/following-sibling::*[1]
         postProcess:
           - replace:
               - regex: (?i).*eye color:?\s*(.*)\s*$
@@ -195,7 +194,7 @@ xPathScrapers:
               - regex: None|N/A
                 with:
       Piercings:
-        selector: $profileBE[contains(strong, "Piercings:")]//text() | $profilePP[contains(strong, "Piercings:")]/following-sibling::*[1]/text()
+        selector: $profileBE[contains(strong, "Piercings:")]//text() | $profilePP[contains(strong, "Piercings:")]/following-sibling::*[1]
         postProcess:
           - replace:
               - regex: .*Piercings:\s*(.*)\s*$
@@ -203,7 +202,7 @@ xPathScrapers:
               - regex: "None|No Piercings|^No$"
                 with:
       Tattoos:
-        selector: $profileBE[contains(strong, "Tattoo:")]//text() | $profilePP[contains(strong, "Tattoos:")]/following-sibling::*[1]/text()
+        selector: $profileBE[contains(strong, "Tattoo:")]//text() | $profilePP[contains(strong, "Tattoos:")]/following-sibling::*[1]
         postProcess:
           - replace:
               - regex: .*Tattoo:\s*(.*)\s*$
