@@ -51,6 +51,9 @@ def bio(tree, *headings: str) -> str | None:
 
 
 def parse_date(value: str) -> str | None:
+    # "??/??/1997" still gives a year; "05/27/????" and "07/18/19??" give nothing usable
+    if "?" in value:
+        return m.group(1) if (m := re.fullmatch(r"\?\?/\?\?/(\d{4})", value)) else None
     # "August 8, 1944 (would be 82 years old)", "March 13, 1988 (details)"
     if date := re.match(r"\w+ \d{1,2}, \d{4}", value):
         for date_format in ("%B %d, %Y", "%b %d, %Y"):

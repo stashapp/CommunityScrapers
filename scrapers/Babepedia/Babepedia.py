@@ -85,7 +85,12 @@ def bio_field(tree, label: str, selector: str = "") -> str | None:
 def parse_date(text: str) -> str | None:
     # "9th of July 1991"
     if m := re.search(r"(\d+)(?:st|nd|rd|th) of (\w+) (\d{4})", text):
-        return datetime.strptime(" ".join(m.groups()), "%d %B %Y").date().isoformat()
+        try:
+            return (
+                datetime.strptime(" ".join(m.groups()), "%d %B %Y").date().isoformat()
+            )
+        except ValueError:
+            pass
     log.warning(f"Unrecognised date skipped: {text}")
     return None
 
@@ -105,14 +110,20 @@ def image_data_uri(url: str) -> str | None:
     return None
 
 
-def performer_from_url(url: str) -> ScrapedPerformer:
+def performer_from_url(url: str) -> ScrapedPerformer | None:
     res = scraper.get(url)
     res.raise_for_status()
     tree = html.fromstring(res.text)
 
+    # An unknown profile redirects to the search page with a 200
+    if not (name := tree.xpath('string(//h1[@id="babename"])').strip()):
+        log.error(f"No performer profile at {url} (ended up at {res.url})")
+        return None
+
     performer: ScrapedPerformer = {
-        "name": tree.xpath('//h1[@id="babename"]')[0].text.strip(),
-        "urls": [url],
+        "name": name,
+        # Spelling variants redirect to the canonical profile; res.url would percent-encode "Zoé"
+        "urls": tree.xpath('//link[@rel="canonical"]/@href')[:1] or [res.url],
         "gender": "FEMALE",
     }
     if aliases := tree.xpath('//h2[@id="aka"][1]/text()'):
