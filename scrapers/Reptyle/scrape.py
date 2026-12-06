@@ -247,48 +247,77 @@ def guess_extra_tags(scene: ScrapedScene) -> Generator[str, None, None]:
     if "Compilation" in studio_tags:
         return
 
-    genders = sorted(
-        [dig(p, "gender", default="") for p in dig(scene, "performers", default=[])],
-        reverse=True,
-    )
+    genders = [
+        dig(p, "gender", default="") for p in dig(scene, "performers", default=[])
+    ]
+    if guess := group_makeup(
+        genders.count("MALE"), genders.count("FEMALE"), len(genders)
+    ):
+        log.trace(f"Adding '{guess}' tag based on scene performer makeup")
+        yield guess
 
-    # currently only accounts for MALE and FEMALE because PSM doesn't
-    # seem to feature anything outside of the binary on their sites
-    guess = None
-    match genders:
-        case ["MALE", "FEMALE"]:
-            guess = "Twosome (Straight)"
-        case ["FEMALE", "FEMALE"]:
-            guess = "Twosome (Lesbian)"
-        case ["MALE", "MALE"]:
-            guess = "Twosome (Gay)"
 
-        case ["MALE", "FEMALE", "FEMALE"]:
-            guess = "Threesome (BGG)"
-        case ["MALE", "MALE", "FEMALE"]:
-            guess = "Threesome (BBG)"
-        case ["FEMALE", "FEMALE", "FEMALE"]:
-            guess = "Threesome (Lesbian)"
-        case ["MALE", "MALE", "MALE"]:
-            guess = "Threesome (Gay)"
+GROUP_SIZES = {
+    2: "Twosome",
+    3: "Threesome",
+    4: "Foursome",
+    5: "Fivesome",
+    6: "Sixsome",
+    7: "Sevensome",
+    8: "Eightsome",
+}
 
-        case ["MALE", "MALE", "FEMALE", "FEMALE"]:
-            guess = "Foursome (BBGG)"
-        case ["MALE", "MALE", "MALE", "FEMALE"]:
-            guess = "Foursome (BBBG)"
-        case ["MALE", "FEMALE", "FEMALE", "FEMALE"]:
-            guess = "Foursome (BGGG)"
-        case ["MALE", "MALE", "FEMALE", "FEMALE"]:
-            guess = "Foursome (BBGG)"
-        case ["FEMALE", "FEMALE", "FEMALE", "FEMALE"]:
-            guess = "Foursome (Lesbian)"
-        case ["MALE", "MALE", "MALE", "MALE"]:
-            guess = "Foursome (Gay)"
+# StashDB's "Group Makeup" tags for an exact headcount: anything else falls back to a broader tag
+EXACT_MAKEUPS = {
+    "Twosome (Straight)",
+    "Twosome (Gay)",
+    "Twosome (Lesbian)",
+    "Threesome (BBG)",
+    "Threesome (BGG)",
+    "Threesome (Gay)",
+    "Threesome (Lesbian)",
+    "Foursome (BBBG)",
+    "Foursome (BBGG)",
+    "Foursome (BGGG)",
+    "Foursome (Gay)",
+    "Foursome (Lesbian)",
+    "Fivesome (BBBBG)",
+    "Fivesome (BBBGG)",
+    "Fivesome (BBGGG)",
+    "Fivesome (BGGGG)",
+    "Fivesome (Gay)",
+    "Fivesome (Lesbian)",
+    "Sixsome (BBBBBG)",
+    "Sixsome (BBBBGG)",
+    "Sixsome (BBBGGG)",
+    "Sixsome (Lesbian)",
+    "Sevensome (BBBBBBG)",
+    "Sevensome (BBBBBGG)",
+    "Eightsome (BBBBBBGG)",
+}
 
-    if not guess:
-        return
-    log.trace(f"Adding '{guess}' tag based on scene performer makeup")
-    yield guess
+
+def group_makeup(boys: int, girls: int, total: int) -> str | None:
+    # PSM doesn't seem to feature anything outside of the binary on their sites,
+    # and a lone credit is as likely an uncredited partner as a solo scene
+    if total < 2 or boys + girls != total:
+        return None
+    match boys, girls:
+        case (1, 1):
+            mix = "Straight"
+        case (_, 0):
+            mix = "Gay"
+        case (0, _):
+            mix = "Lesbian"
+        case _:
+            mix = "B" * boys + "G" * girls
+    if (exact := f"{GROUP_SIZES.get(total)} ({mix})") in EXACT_MAKEUPS:
+        return exact
+    if girls == 1 and boys >= 4:
+        return "Gangbang"
+    if boys == 1 and girls >= 4:
+        return "Reverse Gangbang"
+    return f"Orgy ({mix if mix in ('Gay', 'Lesbian') else 'Mixed'})"
 
 
 def to_scraped_performer(performer_from_api: dict[str, Any]) -> ScrapedPerformer:
