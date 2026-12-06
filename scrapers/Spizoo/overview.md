@@ -15,4 +15,4 @@ Scraper has been tested on 2026-11-09
 | Real Sensual        | https://www.realsensual.com/updates/Sweet-Blonde-with-fantastic-sex-appeal.html                           |
 | Spizoo              | https://www.spizoo.com/updates/Summer-Kline-Enticing-Her-Gym-Instructor-For-A-Good-Fuck.html              |
 | Tag Team POV        | https://www.tagteampov.com/updates/A-Fantastic-DVP-Threesome-For-Stephanie-Silveira.html                  |
-| Vlog XXX            | https://www.vlogxxx.com/updates/Annabelle-Blue-Slurps-On-Coffee-and-Dick.html                             |
+| Vlog XXX            | https://www.vlogxxx.com/updates/Blonde-MILF-Alix-Lynx-BTS-Scene-With-Alex-Legend.html                     |
