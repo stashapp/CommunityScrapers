@@ -39,8 +39,11 @@ xPathScrapers:
         postProcess:
           - parseDate: 2006-01-02
       Details: &details
-        selector: //div[contains(@class, "text-mob-more")]//text()[not(parent::span[contains(@class, "dots")])]
-        concat: " "
+        selector: //meta[@name="description"]/@content
+        postProcess:
+          - replace:
+              - regex: <br\s*/?>
+                with: "\n"
       Code: &code
         selector: $title
         postProcess:
