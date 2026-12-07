@@ -579,7 +579,9 @@ def to_scraped_scene_from_video(raw_scene: dict, page_url: str) -> ScrapedScene:
         scene["details"] = details
     if scene_id := dig(raw_scene, ("id", "_id")):
         scene["code"] = str(scene_id)
-    if duration := to_seconds(raw_scene.get("duration")):
+    if duration := to_seconds(raw_scene.get("duration")) or to_seconds(
+        dig(raw_scene, "video", "duration")
+    ):
         scene["duration"] = duration
     if models := raw_scene.get("performers"):
         scene["performers"] = [
