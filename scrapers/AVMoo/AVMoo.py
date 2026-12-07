@@ -11,7 +11,10 @@ ensure_requirements("requests")
 import requests  # noqa: E402
 
 # The three sibling sites share one API, each under its own path prefix
-SITES = {"avmoo.shop": "jav", "avsox.click": "javu", "avheat.shop": "wav"}
+SITES = {"avmoo.shop": "jav", "avsox.shop": "javu", "avheat.shop": "wav"}
+
+# Retired domains only redirect to an announcement page, but the IDs carry over
+MOVED = {"avsox.click": "avsox.shop"}
 
 # URL language segment -> the suffix the API uses for that locale
 LOCALES = {"en": "en", "ja": "ja", "zh": "cn", "cn": "cn", "tw": "tw"}
@@ -25,7 +28,7 @@ def _parse(url: str, kind: str) -> tuple[str, str, str] | None:
     if not (m := URL.match(url)) or m["kind"] != kind:
         log.error(f"Not a {kind} URL: {url}")
         return None
-    return m["host"], LOCALES.get(m["lang"], "en"), m["id"]
+    return MOVED.get(m["host"], m["host"]), LOCALES.get(m["lang"], "en"), m["id"]
 
 
 def _api(host: str, method: str, **params) -> dict | None:
@@ -33,8 +36,14 @@ def _api(host: str, method: str, **params) -> dict | None:
         log.error(f"No API prefix known for {host}")
         return None
     res = requests.post(
-        f"https://{host}/{prefix}/data/api/{method}", json=params, timeout=30
+        f"https://{host}/{prefix}/data/api/{method}",
+        json=params,
+        timeout=30,
+        allow_redirects=False,
     )
+    if res.is_redirect:
+        log.error(f"{host} has moved: it redirects to {res.headers.get('location')}")
+        return None
     if (body := res.json()).get("code") != 200:
         log.error(f"{method} failed: {body.get('message')}")
         return None
