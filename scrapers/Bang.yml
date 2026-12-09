@@ -2,7 +2,8 @@ name: Bang
 sceneByURL:
   - action: scrapeXPath
     url:
-      - bang.com/video
+      - /bang.com/video
+      - .bang.com/video
       - bangpremium.com/video
       - yngr.com/video
     scraper: sceneScraper
@@ -17,7 +18,8 @@ sceneByQueryFragment:
 groupByURL:
   - action: scrapeXPath
     url:
-      - bang.com/dvd
+      - /bang.com/dvd
+      - .bang.com/dvd
       - bangpremium.com/dvd
       - yngr.com/dvd
     scraper: movieScraper
@@ -28,14 +30,16 @@ performerByName:
 performerByURL:
   - action: scrapeXPath
     url:
-      - bang.com/pornstar
+      - /bang.com/pornstar
+      - .bang.com/pornstar
       - bangpremium.com/pornstar
       - yngr.com/pornstar
     scraper: performerScraper
 galleryByURL:
   - action: scrapeXPath
     url:
-      - bang.com/photos/
+      - /bang.com/photos/
+      - .bang.com/photos/
       - bangpremium.com/photos/
       - yngr.com/photos/
     scraper: sceneScraper
