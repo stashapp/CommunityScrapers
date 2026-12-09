@@ -36,7 +36,7 @@ xPathScrapers:
         URLs: $creator/@href
       Tags:
         Name:
-          selector: //a[contains(@href, "/vids?tag")]
+          selector: //a[contains(@href, "/vids/tag/")]
           postProcess:
             - replace:
                 - regex: ^#
@@ -67,7 +67,7 @@ xPathScrapers:
       Images: (//div[contains(@class, "skeleton-avatar")]/img/@src)[1]
       Tags:
         Name:
-          selector: $bio//a[contains(@href, "/creators?tag")]
+          selector: $bio//a[contains(@href, "/creators/tag/")]
           postProcess:
             - replace:
                 - regex: ^#
