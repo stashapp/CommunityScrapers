@@ -32,10 +32,8 @@ jsonScrapers:
           - replace:
               - regex: ^\s+(.+)\s+$
                 with: $1
-      Date:
-        selector: Release
-        postProcess:
-          - parseDate: 2006-01-02
+      Date: Release
+      Code: MovieID
       Image: ThumbHigh
       Performers:
         Name: ActressesEn
@@ -44,7 +42,7 @@ jsonScrapers:
           fixed: 1Pondo
       Tags:
         Name: UCNAMEEn
-      URL:
+      URLs:
         selector: MovieID
         postProcess:
           - replace:
@@ -52,4 +50,3 @@ jsonScrapers:
                 with: "https://en.1pondo.tv/movies/"
               - regex: $
                 with: "/"
-# Last Updated April 30, 2021
