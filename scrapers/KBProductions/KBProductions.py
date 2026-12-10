@@ -238,7 +238,7 @@ def fix_url(url: str) -> str:
     return tour_url(url)
 
 
-def strip_tags(html: str) -> str:
+def strip_tags(markup: str) -> str:
     class ToPlainText(HTMLParser):
         def __init__(self):
             super().__init__()
@@ -254,7 +254,9 @@ def strip_tags(html: str) -> str:
             return "".join(self.text)
 
     s = ToPlainText()
-    s.feed(html)
+    # Some sites escape their markup, which would otherwise come out as visible tags
+    s.feed(html.unescape(markup))
+    s.close()
     return normalize("NFKD", s.get_data()).strip()
 
 
