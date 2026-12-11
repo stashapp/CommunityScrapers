@@ -1,0 +1,253 @@
+name: NewSensations
+sceneByURL:
+  - action: scrapeXPath
+    url:
+      - newsensations.com/tour_ns/updates
+      - newsensations.com/updates
+    scraper: mainSceneScraper
+  - action: scrapeXPath
+    url:
+      - vod.newsensations.com/scenes
+    scraper: vodSceneScraper
+  - action: scrapeXPath
+    url:
+      - network.newsensations.com/tour_
+      - familyxxx.com/tour_famxxx/
+      - fourfingerclub.com/tour_ffc/
+      - girlgirlxxx.com/tour_ffc/
+      - girlgirlxxx.com/tour_girlgirlxxx/
+      # freshouttahighschool.com is the canonical spelling: the other one redirects to it
+      - freshoutofhighschool.com/tour_fohs/
+      - freshouttahighschool.com/tour_fohs/
+      - hotwifexxx.com/tour_hwxxx/
+      - newsensations.com/tour_rs/
+      - parodypass.com/tour_pp/
+      - shanedieselxxx.com/tour_sdxxx/
+      # Retired: every path under these now redirects to a join funnel with no
+      # scene permalinks, so they are kept only to match already-stored URLs
+      - ashlynnbrooke.com/tour_ab/
+      - heavyhandfuls.com/tour_hh/
+      - jizzbomb.com/tour_jb/
+      - shanedieselsbanginbabes.com/tour_sdbb/
+      - thelesbianexperience.com/tour_tle/
+      - thetabutales.com/tour_tt/
+      - unlimitedmilfs.com/tour_um/
+    scraper: sceneScraper
+groupByURL:
+  - action: scrapeXPath
+    url:
+      - vod.newsensations.com/dvds
+    scraper: vodGroupScraper
+  - action: scrapeXPath
+    url:
+      - newsensations.com/tour_ns/dvds
+      # Necessary because otherwise we'd match vod.newsensations.com/dvds
+      # which belongs to a different scraper
+      - //newsensations.com/dvds
+      - www.newsensations.com/dvds
+    scraper: mainGroupScraper
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - vod.newsensations.com/models
+    scraper: vodPerformerScraper
+xPathScrapers:
+  sceneScraper:
+    scene:
+      # Many different versions of the same tour pages
+      # selectors must work across all of them
+      URLs: //link[@rel="canonical"][contains(@href, "/updates/")]/@href
+      Title: >-
+        //div[@class="update_title"]
+        | //div[@class="indScene"]/h1
+        | //div[@class="indScene"]/h2
+        | //div[@class="trailerMInfo"]/h2
+        | //span[@class="title_bar_hilite"]
+      Date:
+        selector: >-
+          //div[@class="cell update_date"]
+          | //div[@class="sceneDateP"]/span[1]
+          | //div[contains(@class,"released2")]
+        postProcess:
+          - replace:
+              - regex: Released:\s
+                with:
+              - regex: ^(\d{2}/\d{2}/\d{4}).+
+                with: $1
+          - parseDate: 01/02/2006
+      Details:
+        selector: >-
+          //span[@class="update_description"]
+          | //div[@class="description"]/p[contains(span,"Description:")]
+          | //div[@class="description"]/h2
+          | //div[@class="videoDetails"]/p
+        postProcess:
+          - replace:
+              - regex: ^Description:\s*
+                with: ""
+      Tags:
+        Name: //span[@class="update_tags"]/a
+      Performers:
+        Name: >-
+          //span[@class="update_models"]/a
+          | //div[@class="sceneTextLink"]/p/span[@class="tour_update_models"]/a
+          | //div[@class="trailerMInfo"]//div[contains(@class,"textLink")]/p/span[@class="tour_update_models"]/a
+      Image: >-
+        //video[@id]/@poster
+        | //img[@alt="Join Today!" and not(//video[@id]/@poster)]/@src
+      Studio:
+        Name:
+          selector: //base/@href
+          postProcess:
+            - replace:
+                - regex: .*/(tour_[a-z0-9]+)/?$
+                  with: $1
+                # Retired tours redirect to a join funnel with no tour_ segment:
+                # blank it so Stash is not offered a URL as a studio name
+                - regex: ^https?://.*
+                  with: ""
+            - map:
+                tour_ab: Ashlynn Brooke
+                tour_famxxx: FamilyXXX
+                tour_ffc: Four Finger Club
+                tour_fohs: Fresh Outta High School
+                tour_girlgirlxxx: Girl Girl XXX
+                tour_hh: Heavy Handfuls
+                tour_hwxxx: Hot Wife XXX
+                tour_jb: Jizz Bomb
+                tour_pp: Parody Pass
+                tour_rs: The Romance Series
+                tour_sdbb: Shane Diesel's Bangin' Babes
+                tour_sdxxx: Shane Diesel XXX
+                tour_sos: Stretched Out Snatch!
+                tour_tle: The Lesbian Experience
+                tour_tt: Tabu Tales
+                tour_ttfte: Tales From The Edge
+                tour_um: Unlimited MILFs
+  mainSceneScraper:
+    scene:
+      Title: //div[@class="indScene"]/h1
+      Date:
+        selector: //div[@class="sceneDateP"]/span[1]
+        postProcess:
+          - replace:
+              - regex: ^(\d{2}/\d{2}/\d{4}).+
+                with: $1
+          - parseDate: 01/02/2006
+      Details: //div[@class="description"]/h2
+      Performers:
+        Name: //div[@class="sceneTextLink"]/p/span[@class="tour_update_models"]/a
+      Image: //span[@id="trailer_thumb"]//img[not(@alt)]/@src
+      Studio:
+        Name:
+          fixed: New Sensations
+      URLs: //link[@rel="canonical"]/@href
+  mainGroupScraper:
+    group:
+      Name:
+        selector: //div[@class="indSceneDVD"]/h1 | //div[@class="indSceneDVD"]/h2
+        postProcess:
+          - replace:
+              - regex: DVDS\s\/\s(.+)
+                with: $1
+      Date:
+        selector: //div[@class="datePhotos"]/span
+        postProcess:
+          - replace:
+              - regex: Released:\s
+                with:
+              - regex: (\d{2})\/(\d{2})\/(\d{2})
+                with: 20$3-$1-$2
+          - parseDate: 2006-01-02
+      Studio:
+        Name:
+          fixed: New Sensations
+      Synopsis: //div[@class="description"]//h2
+      Tags:
+        Name: //div[@class="textLink"]/p/a
+      URLs: //link[@rel="canonical"]/@href
+      FrontImage: //span[@id="trailer_thumb"]//img/@src
+  vodSceneScraper:
+    scene:
+      Title: //div[@class="title_bar"]/span
+      Date:
+        selector: //div[@class="cell update_date"][1]
+        postProcess:
+          - parseDate: 01/02/2006
+      Details: //span[@class="update_description"]
+      Performers:
+        Name: //div[@class="gallery_info"]/span[@class="update_models"]/a
+      Tags:
+        Name: //div[@class="gallery_info"]/span[@class="update_tags"]/a
+      Image:
+        selector: //meta[@property="og:image"]/@content
+        postProcess:
+          - replace:
+              - regex: "-2x"
+                with: "-4x"
+      Studio:
+        Name:
+          fixed: New Sensations
+  vodGroupScraper:
+    group:
+      Name: /html/head/title
+      Date:
+        selector: //div[@class="cell dvd_info"]/span[@class="update_date"]
+        postProcess:
+          - parseDate: 01/02/2006
+      Studio:
+        Name: //div[@class="dvd_details_overview"]/span[@class="update_date"]/a
+      Synopsis: //div[@class="dvd_description dvd_info"]/text()
+      URLs: //div[@class="cell_top cell_thumb"]/a/@href
+      FrontImage: //div[@class="cell_top cell_thumb"]/a/img/@src0_3x
+      Director:
+        selector: //div[@class="dvd_extra_fields"]/div[contains(text(), "Director")]/text()
+        postProcess:
+          - replace:
+              - regex: "Director:"
+                with: ""
+      Tags:
+        Name: //div[@class="update_tags dvd_info"]/a
+  vodPerformerScraper:
+    performer:
+      Name: //span[@class="title_bar_hilite"]
+      Height:
+        selector: //div[@class="model_bio"]/text()[contains(.,"Height:")]
+        postProcess:
+          - replace:
+              - regex: ^[^:]*:[\s\xA0]*
+                with: ""
+          - feetToCm: true
+      Measurements:
+        selector: //div[@class="model_bio"]/text()[contains(.,"Measurements:")]
+        postProcess:
+          - replace: &stripLabel
+              - regex: ^[^:]*:[\s\xA0]*
+                with: ""
+              - regex: ^Unknown$
+                with: ""
+      Birthdate:
+        selector: //div[@class="model_bio"]/text()[contains(.,"Birthday:")]
+        postProcess:
+          - replace: *stripLabel
+          - parseDate: January 2, 2006
+      Aliases:
+        selector: //div[@class="model_bio"]/text()[contains(.,"Aliases:")]
+        postProcess:
+          - replace: *stripLabel
+      Tattoos:
+        selector: //div[@class="model_bio"]/text()[contains(.,"Tattoos:")]
+        postProcess:
+          - replace: *stripLabel
+      Piercings:
+        selector: //div[@class="model_bio"]/text()[contains(.,"Piercings:")]
+        postProcess:
+          - replace: *stripLabel
+      URLs:
+        selector: //div[@class="model_bio"]/text()[contains(.,"Twitter:")]
+        postProcess:
+          - replace:
+              - regex: ^[^:]*:[\s\xA0]*@?(\S+)\s*$
+                with: https://twitter.com/$1
+              - regex: ^[^:]*:[\s\xA0]*$
+                with: ""
