@@ -21,6 +21,7 @@ Scraper has been tested on 2026-09-14
 | ChocolatePOV             | https://chocolatepov.com/updates/WillTileXXXSoles-SHLU1119.html                                                              | oldStyle                       |
 | Cum Perfection           | https://www.cumperfection.com/scenes/a-please_vids.html                                                                      | proSceneScraper                |
 | Dallas Diamondz          | https://www.dallasdiamondz.com/tour/updates/AFUN3WAY.html                                                                    | oldStyle                       |
+| Darkko TV                | https://darkkotv.com/scenes/connie-perignon-blowbang-2026_vids.html                                                          | newStyle                       |
 | Dating App Hook Ups      | https://datingapphookup.com/updates/TeeReelKara.html                                                                         | oldStyle                       |
 | Dirt Road Warriors       | https://dirtroadwarriors.com/updates/SofieMarieXXXFrenchCuisineOlivaSpike.html                                               | oldStyle                       |
 | Dixie's Trailer Park     | https://www.dixiestrailerpark.com/tour/updates/test2.html                                                                    | oldStyle                       |
@@ -64,7 +65,7 @@ Scraper has been tested on 2026-09-14
 | Sean Michaels            | https://seanmichaelsxxx.com/updates/Athena-and-Sean.html                                                                     | oldStyle                       |
 | Secret Susan             | https://secretsusan.com/updates/YummygirlzSecretsusan32.html                                                                 | oldStyle                       |
 | She Seduced Me           | https://sheseducedme.com/updates/Seduced-By-The-Best-Friend.html                                                             | oldStyle                       |
-| Sofie Marie XXX          | https://sofiemariexxx.com/scenes/SofieMarieXXXSMWhiteSheerBandeau457_highres.html                                            | newStyle                       |
+| Sofie Marie XXX          | https://sofiemariexxx.com/scenes/SofieMarieXXXAMomentCandeeandSofie_vids.html                                                | newStyle                       |
 | Spik Irons' YummySexClub | https://yummysexclub.com/updates/SofieMarieXXXFrenchCuisineOlivaSpike.html                                                   | oldStyle                       |
 | Suburban Taboo           | https://www.suburbantaboo.com/tour/updates/GrannyturnsbikerintoBISLUT.html                                                   | oldStyle                       |
 | TMFetish                 | https://tmfetish.com/scenes/Nose-Deep-in-Starfish_vids.html                                                                  | newStyle                       |
@@ -82,7 +83,7 @@ Scraper has been tested on 2026-09-14
 | XXXcellentAdventures     | https://xxxcellentadventures.com/updates/Tropicgals-Shower-Scene-Special-Edition.html                                        | oldStyle                       |
 | Xev Unleashed            | https://xevunleashed.com/updates/Homecumming.html                                                                            | oldStyle                       |
 | YoungGunsXXX             | https://younggunsxxx.com/updates/Raven-And-Her-Cub.html                                                                      | oldStyle                       |
-| Yum Sofie                | https://yummysofie.com/scenes/SofieMarieXXXSMWhiteSheerBandeau457_highres.html                                               | newStyle                       |
+| Yum Sofie                | https://yummysofie.com/scenes/SofieMarieXXXAMomentCandeeandSofie_vids.html                                                   | newStyle                       |
 | YummyBikini              | https://yummybikinimodel.com/updates/SofieMarieXXXRWBOilBodyscapes.html                                                      | oldStyle                       |
 | YummyPornClub            | https://yummypornclub.com/updates/YummyPornClubKATIEKOX-HCPBM0526.html                                                       | oldStyle                       |
 | Yummygirl                | https://yummygirl.com/updates/Honey-Birdette-Turquoise-Python-Bra-G-String-Black.html                                        | oldStyle                       |

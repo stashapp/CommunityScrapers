@@ -1,5 +1,5 @@
 name: "Andomark"
-# scrapes: Amateur CFNM, Ariel Lynn, Behind The Porno, Big Boobies Club, Big Bouncy Babes, Big Toy XXX, Bondage Legend, Brad Sterling, Brit Studio, Calisa Bliss, CFNM Games, Charlie Forde, Charm Models, ChocolatePOV, Cum Perfection, Dallas Diamondz, Dating App Hook Ups, Dirt Road Warriors, Dixie's Trailer Park, DomingoView, Drea Morgan, DreamGirls Clips, Evolved Fights, Evolved Fights Lez, FeelMeVR, Furry Chicks, Girls Abuse Guys, Gloss Tights Glamour, GoonMuse, Got Cuffs, Granny Cums Here, HollyHotWife, Hot Wife Rio, International Nudes, Johnny Goodluck, JustGoodSex, Lady Voyeurs, Lauren Phillips, Let's Try Hard, Little Dick Club, Meana Wolf, Melanie Hicks XXX, Monger In Asia, Ms Paris and Friends, OldSexyGrannies, Only BBC, PAWG Next Door, PAWGED, PlaypetVictoria, Pure CFNM, Raven Swallows, Red Hot Straight Boys, Rion King, Sean Michaels, Secret Susan, Sexy Karen XXX, She Seduced Me, Sofie Marie XXX, Spik Irons' YummySexClub, Suburban Taboo, Taboo Adventures, Tampa Housewives, Terra Patrick, Test Shoots, TexasPattiUSA, TMFetish, VanillaPOV, WhoreBaitHals, Will Tile XXX, X Rated Wife, Xev Unleashed, XXXcellentAdventures, YoungGunsXXX, Yum Sofie, YummyBikini, Yummygirl, Yummygirlz, YummyPornClub, Yummywomen
+# scrapes: Amateur CFNM, Ariel Lynn, Behind The Porno, Big Boobies Club, Big Bouncy Babes, Big Toy XXX, Bondage Legend, Brad Sterling, Brit Studio, Calisa Bliss, CFNM Games, Charlie Forde, Charm Models, ChocolatePOV, Cum Perfection, Dallas Diamondz, Darkko TV, Dating App Hook Ups,Dirt Road Warriors, Dixie's Trailer Park, DomingoView, Drea Morgan, DreamGirls Clips, Evolved Fights, Evolved Fights Lez, FeelMeVR, Furry Chicks, Girls Abuse Guys, Gloss Tights Glamour, GoonMuse, Got Cuffs, Granny Cums Here, HollyHotWife, Hot Wife Rio, International Nudes, Johnny Goodluck, JustGoodSex, Lady Voyeurs, Lauren Phillips, Let's Try Hard, Little Dick Club, Meana Wolf, Melanie Hicks XXX, Monger In Asia, Ms Paris and Friends, OldSexyGrannies, Only BBC, PAWG Next Door, PAWGED, PlaypetVictoria, Pure CFNM, Raven Swallows, Red Hot Straight Boys, Rion King, Ripped Digital, Sean Michaels,Secret Susan, Sexy Karen XXX, She Seduced Me, Sofie Marie XXX, Spik Irons' YummySexClub, Suburban Taboo, Taboo Adventures, TadPoleXStudio, Tampa Housewives,Terra Patrick, Test Shoots, TexasPattiUSA, TMFetish, VanillaPOV, WhoreBaitHals, Will Tile XXX, X Rated Wife, Xev Unleashed, XXXcellentAdventures, YoungGunsXXX, Yum Sofie, YummyBikini, Yummygirl, Yummygirlz, YummyPornClub, Yummywomen
 sceneByURL:
   - action: scrapeXPath
     url:
@@ -91,6 +91,7 @@ sceneByURL:
       - britstudio.xxx/scenes/
       - cannonprod.com/scenes/
       - charlieforde.com/scenes/
+      - darkkotv.com/scenes/
       - evolvedfights.com/scenes/
       - goonmuse.com/scenes/
       - justgoodsex.com/scenes/
@@ -184,6 +185,11 @@ sceneByURL:
     url:
       - meanawolf.com/scenes/
     scraper: vidsStyle
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - darkkotv.com/models/
+    scraper: newStylePerformer
 
 xPathScrapers:
   oldStyle:
@@ -240,6 +246,7 @@ xPathScrapers:
                 claradeevids: Clara Dee
                 cumperfection: Cum Perfection
                 dallasdiamondz: Dallas Diamondz
+                darkkotv: Darkko TV
                 datingapphookup: Dating App Hook Ups
                 dirtroadwarriors: Dirt Road Warriors
                 dixiestrailerpark: Dixie's Trailer Park
@@ -349,7 +356,7 @@ xPathScrapers:
       $scene: //div[@class="vidImidWrap"]
     scene:
       Title:
-        selector: $scene//h4/text()[last()]
+        selector: $scene//h4/text()[last()] | $scene//h1[@class="ygp-scene-h1"]
         postProcess:
           - replace:
               - regex: ^/\s*
@@ -359,6 +366,7 @@ xPathScrapers:
         selector: $scene//ul[contains(@class, "videoInfo")]/li[comment()]/text()
         postProcess:
           - parseDate: 01/02/2006
+          - parseDate: 01-02-2006
           - parseDate: Jan 2, 2006
       Tags:
         Name: $scene//div[@class="blogTags"]//a
@@ -544,6 +552,93 @@ xPathScrapers:
           - replace:
               - regex: ^(https?)//
                 with: ${1}://
+  newStylePerformer:
+    common:
+      $stat: //div[@class="vitalStats"]/ul/li
+    performer:
+      Name:
+        selector: //h1[@class="text_light"]
+        postProcess:
+          - replace:
+              - regex: \s+Videos & Bio on .+$
+                with: ""
+      Aliases:
+        selector: $stat[contains(text(), "Aliases")]/text()
+        postProcess:
+          - replace:
+              - regex: Aliases:[^\w]+
+                with: ""
+      Birthdate:
+        selector: $stat[contains(text(), "Date of Birth")]/text()
+        postProcess:
+          - replace:
+              - regex: Date of Birth:[^\w]+
+                with: ""
+          - parseDate: January 2, 2006
+      Country:
+        selector: $stat[contains(text(), "Birthplace")]/text()
+        postProcess:
+          - replace:
+              - regex: Birthplace:[^\w]+
+                with: ""
+              - regex: .+,\s*
+                with: ""
+      Ethnicity:
+        selector: $stat[contains(text(), "Ethnicity")]/text()
+        postProcess:
+          - replace:
+              - regex: Ethnicity:[^\w]+
+                with: ""
+      Height:
+        selector: $stat[contains(text(), "Height")]/text()
+        postProcess:
+          - replace:
+              - regex: Height:[^\w]+
+                with: ""
+              - regex: cm -.+
+                with: ""
+      Weight:
+        selector: $stat[contains(text(), "Weight")]/text()
+        postProcess:
+          - replace:
+              - regex: Weight:[^\w]+
+                with: ""
+              - regex: kg.+
+                with: ""
+      Measurements:
+        selector: $stat[contains(text(), "Measurements")]/text()
+        postProcess:
+          - replace:
+              - regex: Measurements:[^\w]+
+                with: ""
+      FakeTits:
+        selector: $stat[contains(text(), "Natural Breasts")]/text()
+        postProcess:
+          - replace:
+              - regex: Natural Breasts:[^\w]+
+                with: ""
+          - map:
+              "Yes": Natural
+              "No": Fake
+      Tattoos:
+        selector: $stat[contains(text(), "Tattoos")]/text()
+        postProcess:
+          - replace:
+              - regex: Tattoos:[^\w]+
+                with: ""
+      Piercings:
+        selector: $stat[contains(text(), "Piercings")]/text()
+        postProcess:
+          - replace:
+              - regex: Piercings:[^\w]+
+                with: ""
+      URLs: $stat/a/@href
+      Images:
+        selector: //meta[@name="twitter:image"]/@content
+        postProcess:
+          - replace:
+              - regex: (-[1-4]x)?\.jpg
+                with: -full.jpg
 driver:
   headers:
     - Key: "User-Agent"
