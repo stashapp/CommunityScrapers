@@ -98,6 +98,8 @@ sceneByURL:
       - ravenswallowzxxx.com/scenes/
       - ripped.digital/scenes/
       - sofiemariexxx.com/scenes/
+      - tadpolexstudio.com/scenes/
+      - tadpolexstudio.com/trailers/
       - thatfetishgirl.com/scenes/
       - tmfetish.com/scenes/
       - xbrats.com/scenes/
@@ -287,6 +289,7 @@ xPathScrapers:
                 suburbantaboo: Suburban Taboo
                 swingingbicouples: Swinging Bi Couples
                 tabooadventures: Taboo Adventures
+                tadpolexstudio: TadPoleXStudio
                 tampahousewives: Tampa Housewives
                 terapatrick: Terra Patrick
                 test-shoots: Test Shoots
@@ -361,6 +364,7 @@ xPathScrapers:
         Name: $scene//div[@class="blogTags"]//a
       Performers:
         Name: $scene//a[contains(@class, "infolink")]
+        URLs: $scene//a[contains(@class, "infolink")]/@href
       Details: $scene//div[contains(@class, "vidImgContent")]
       Image:
         selector: //meta[@name="twitter:image"]/@content

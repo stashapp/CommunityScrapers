@@ -69,6 +69,7 @@ Scraper has been tested on 2026-09-14
 | Suburban Taboo           | https://www.suburbantaboo.com/tour/updates/GrannyturnsbikerintoBISLUT.html                                                   | oldStyle                       |
 | TMFetish                 | https://tmfetish.com/scenes/Nose-Deep-in-Starfish_vids.html                                                                  | newStyle                       |
 | Taboo Adventures         | https://tabooadventures.elxcomplete.com/updates/Raven-And-Her-Cub.html                                                       | oldStyle                       |
+| TadPoleXStudio           | https://tadpolexstudio.com/trailers/Rebel-Rhyder-Gangbang-with-Lana-Analise-Fluffing.html                                    | newStyle                       |
 | Tampa Housewives         | https://www.tampahousewives.com/tour/updates/The-Census-Taker.html                                                           | oldStyle                       |
 | Terra Patrick            | https://terapatrick.com/access/scenes/Naked-Naughty-In-The-Shower_highres.html?buy=1                                         | proSceneWithImgFallbackScraper |
 | Test Shoots              | https://test-shoots.com/updates/Adorable-babe-Francheska-nude-casting-photo-session.html                                     | setpreviewStyle                |
