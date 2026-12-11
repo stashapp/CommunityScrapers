@@ -60,6 +60,7 @@ Scraper has been tested on 2026-09-14
 | Raven Swallows           | https://ravenswallowzxxx.com/scenes/RavenswallowsFunGirl_vids.html                                                           | newStyle                       |
 | Red Hot Straight Boys    | https://redhotstraightboys.com/tour/updates/Tyler-Davis-Interview.html                                                       | oldStyle                       |
 | Rion King                | https://rionkingxxx.com/updates/RionKingSolo2.html                                                                           | oldStyle                       |
+| Ripped Digital           | https://ripped.digital/scenes/A-Bimbos-First-Fisting_vids.html                                                               | newStyle                       |
 | Sean Michaels            | https://seanmichaelsxxx.com/updates/Athena-and-Sean.html                                                                     | oldStyle                       |
 | Secret Susan             | https://secretsusan.com/updates/YummygirlzSecretsusan32.html                                                                 | oldStyle                       |
 | She Seduced Me           | https://sheseducedme.com/updates/Seduced-By-The-Best-Friend.html                                                             | oldStyle                       |
