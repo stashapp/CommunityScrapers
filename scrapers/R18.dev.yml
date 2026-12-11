@@ -50,12 +50,38 @@ groupByURL:
 jsonScrapers:
   sceneScraper:
     scene:
-      Title: dvd_id
+      Title: &code
+        selector: "{dvd_id,content_id,service_code}"
+        postProcess:
+          - javascript: |
+              const { dvd_id, content_id, service_code } = JSON.parse(value);
+              if (dvd_id) return dvd_id;
+              // r18.dev lacks the DVD code for many newer releases, but FANZA builds its
+              // content id from it: digital pads the number to five digits, mono does not
+              const m =
+                service_code === "digital"
+                  ? /^(?:[a-z]_)?(\d*?)([a-z][a-z\d]*?)(\d{5})$/.exec(content_id)
+                  : /^(?:[a-z]_)?(\d*)([a-z]+)(\d{1,4})$/.exec(content_id);
+              if (!m) return "";
+              const [, prefix, label, number] = m;
+              // A label ending in 0 means the number ran past five digits, and 13dsvr
+              // can be either DSVR or 3DSVR: leave those blank rather than guess
+              if (label.endsWith("0") || (label === "dsvr" && prefix.endsWith("3"))) return "";
+              return label.toUpperCase() + "-" + String(parseInt(number, 10)).padStart(3, "0");
       Date: release_date
       Performers:
         Name: actresses.#.name_romaji
         Aliases: actresses.#.name_kanji
-      Image: jacket_full_url
+      Image:
+        selector: jacket_full_url
+        postProcess: &ppJacket
+          - replace:
+              # Physical releases only list the thumbnail-sized front cover
+              - regex: ps\.jpg$
+                with: pl.jpg
+              # awsimgsrc serves the same jacket at up to 2184px and never smaller than pics does
+              - regex: ^https?://pics\.dmm\.co\.jp/(?:(mono/movie/)adult/)?
+                with: https://awsimgsrc.dmm.com/dig/$1
       Director: directors.#.name_romaji
       Details:
         selector: "{title_en_uncensored,title_en,comment_en}"
@@ -212,7 +238,7 @@ jsonScrapers:
             - javascript: |
                 const { label_name_en, maker_name_en } = JSON.parse(value);
                 return (label_name_en || maker_name_en || "").trim();
-      Code: dvd_id
+      Code: *code
       Groups:
         Name:
           # Only the search knows what a series is called
@@ -244,7 +270,7 @@ jsonScrapers:
 
   movieScraper:
     group:
-      Name: dvd_id
+      Name: *code
       Aliases: title_ja
       Duration:
         selector: runtime_mins
@@ -253,7 +279,9 @@ jsonScrapers:
               - regex: $
                 with: ":00"
       Date: release_date
-      FrontImage: jacket_full_url
+      FrontImage:
+        selector: jacket_full_url
+        postProcess: *ppJacket
       Director: directors.#.name_romaji
       Synopsis:
         selector: "{title_en_uncensored,title_en,comment_en}"
@@ -283,8 +311,7 @@ jsonScrapers:
           - replace:
               - regex: (.+)
                 with: https://r18.dev/videos/vod/movies/detail/-/combined=$1/json
-          - subScraper:
-              selector: dvd_id
+          - subScraper: *code
       # Code not on this page, so we need to fetch another page to get it. It's the same as title. Surely there must be a way to only query once?
       Code:
         selector: content_id
@@ -292,12 +319,13 @@ jsonScrapers:
           - replace:
               - regex: (.+)
                 with: https://r18.dev/videos/vod/movies/detail/-/combined=$1/json
-          - subScraper:
-              selector: dvd_id
+          - subScraper: *code
       Details:
         selector: title
         postProcess: *ppUncensor
-      Image: images.jacket_image.large2
+      Image:
+        selector: images.jacket_image.large2
+        postProcess: *ppJacket
       Director: director
       Date: release_date
       Groups:
@@ -325,7 +353,9 @@ jsonScrapers:
   sceneSearch:
     scene:
       Title: title
-      Image: images.jacket_image.large2
+      Image:
+        selector: images.jacket_image.large2
+        postProcess: *ppJacket
       Date: release_date
       URLs:
         selector: content_id
