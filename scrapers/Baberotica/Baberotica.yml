@@ -1,42 +1,28 @@
 name: Baberotica
 sceneByURL:
   - action: scrapeXPath
-    url:
-      - teenthais.com
-    scraper: teenThaisSceneScraper
-  - action: scrapeXPath
     url: &urls
       - avidolz.com
       - baberotica.com
       - baberoticavr.com
+      - hamezo.com
       - nucosplay.com
       - suckmevr.com
+      - teenthais.com
       - vrpornpass.com
     scraper: sceneScraper
-  - action: scrapeXPath
-    url:
-      - hamezo.com
-    scraper: altSceneScraper
 performerByURL:
   - action: scrapeXPath
-    url:
-      - teenthais.com
-    scraper: teenThaisPerformerScraper
-  - action: scrapeXPath
     url: *urls
-    scraper: performerScraper
-  - action: scrapeXPath
-    url:
-      - hamezo.com
     scraper: performerScraper
 xPathScrapers:
   sceneScraper:
     scene:
-      Title: //h5/a | //h1[@itemprop="name"] | //div[@class="rel"]/img/@alt
+      Title: //div[@class="scene-head"]/h1
       Performers:
-        Name: //p/span[@itemprop="actor"]/a/span | //div[@class="cat"][1]/a
-        URLs: //div[@class="cat"][1]/a/@href | //span[@itemprop="actor"]/a/@href
-      Date: &Date
+        Name: //div[@class="scene-head"]//li[@class="g"]/a
+        URLs: //div[@class="scene-head"]//li[@class="g"]/a/@href
+      Date:
         selector: //script[@type="application/ld+json"][contains(., "uploadDate")]
         postProcess:
           - replace:
@@ -44,33 +30,21 @@ xPathScrapers:
                 with: $1
           - parseDate: 2006-01-02
       Tags:
-        Name: //a[@itemprop="genre"] | //div[@class="cat"][2]/a
-      Details: &Details
-        selector: //div[@itemprop="description"] | //p[span[@class="readmore"]]
-        postProcess:
+        Name: //p[@class="tags"]/a
+      Details:
+        selector: //div[@class="desc"]/p | //div[@class="desc"][not(p)]
+        concat: "\n\n"
+      Image:
+        selector: //button[@class="player"]/img/@src | //a[@class="still"]/img/@src
+        # The image cache serves the uncropped original for any size it does not know
+        postProcess: &original
           - replace:
-              - regex: ... Read More
-                with:
-      Image: &Image
-        selector: >-
-          //div[contains(@class,"pure-u-1")]/meta[@itemprop="thumbnailUrl"]/@content
-          | //div[@id="videohtml5tour"]//img[@class="pure-img"]/@src
-          | //div[@id="videohtml5tour"]/video/@poster
-          | //div[@class="rel"]//img/@src
-          | //div[contains(@class,"rel")]/video/@poster
-        postProcess:
-          - replace:
-              - regex: ^//
-                with: https://
-      URLs: &URL
-        selector: //link[@rel="canonical"][1]/@href | //link[@rel="alternate"][contains(@href, "://")][1]/@href | //div[@class="title"]/h5/a/@href
-        postProcess:
-          - replace:
-              - regex: \s*(.*)\s*feed/$
-                with: $1
+              - regex: /cache/[^/]+/\d+/
+                with: /cache/1280x720/
+      URLs: //link[@rel="canonical"]/@href
       Studio:
         Name:
-          selector: //meta[@itemprop="url"]/@content | //link[@rel="canonical"]/@href
+          selector: //link[@rel="canonical"]/@href
           postProcess:
             - replace:
                 - regex: "^(https?://[^/]+/).*"
@@ -82,192 +56,44 @@ xPathScrapers:
                 https://hamezo.com/: Hamezo
                 https://nucosplay.com/: Nu Cosplay
                 https://suckmevr.com/: SuckMeVR
+                https://teenthais.com/: TeenThais
                 https://vrpornpass.com/: VR PornPass
-  altSceneScraper:
-    scene:
-      Title: //h1
-      Performers:
-        Name: //div[@class="model-thumb"]//h5/a
-        URLs: //div[@class="model-thumb"]//h5/a/@href
-      Tags:
-        Name: //div[@class="cat"]/a
-      Studio:
-        Name: //symbol[@id="logosvg"]/title
-      Details: *Details
-      Date: *Date
-      Image: *Image
-      URLs: *URL
-  teenThaisSceneScraper:
-    scene:
-      Title: //div[@class="scene-head"]/h1
-      Performers:
-        Name: //div[@class="scene-head"]//li[@class="g"]/a
-        URLs: //div[@class="scene-head"]//li[@class="g"]/a/@href
-      Date: *Date
-      Tags:
-        Name: //p[@class="tags"]/a
-      Details:
-        selector: //div[@class="desc"]/p
-        concat: "\n\n"
-      Image:
-        selector: //button[@class="player"]/img/@src
-        postProcess:
-          - replace:
-              - regex: /cache/[^/]+/\d+/
-                with: /cache/1280x720/
-      URLs: //link[@rel="canonical"]/@href
-      Studio:
-        Name:
-          fixed: TeenThais
-  teenThaisPerformerScraper:
+  performerScraper:
+    common:
+      $profile: //dl[@class="profile"]/dt
     performer:
       Name: //div[@class="mhead"]/h1
+      Aliases: $profile[.="Japanese name"]/following-sibling::dd[1]
       Gender:
+        # These sites only have profiles for female performers, so using fixed: Female
         fixed: Female
+      Country: $profile[.="From"]/following-sibling::dd[1]
+      Height:
+        selector: $profile[.="Height"]/following-sibling::dd[1]
+        postProcess:
+          - replace:
+              - regex: (\d+) ?cm.*
+                with: $1
+      Weight:
+        selector: $profile[.="Weight"]/following-sibling::dd[1]
+        postProcess:
+          - replace:
+              - regex: (\d+) ?kg.*
+                with: $1
+      Measurements:
+        selector: $profile[.="Measurements" or .="Cup"]/following-sibling::dd[1]
+        concat: "-"
+        postProcess:
+          - replace:
+              - regex: ^B(\d+) W(\d+) H(\d+)-?(\D*)$
+                with: ${1}${4}-${2}-${3}
+              - regex: ^\D*$
+                with:
+      HairColor: $profile[.="Hair"]/following-sibling::dd[1]
       Details:
         selector: //div[@class="bio"]/p
         concat: "\n\n"
       URLs: //link[@rel="canonical"]/@href
-      Images: //div[@class="pic"]/img/@src
-  performerScraper:
-    common:
-      $profileBE: //div[@class="model-profile"]
-      $profilePP: //div[@class="pure-u-1-4 pure-u-sm-1-2 pure-u-xs-1-3"]
-    performer:
-      Name:
-        selector: $profileBE[contains(strong, "Name:")]//text() | //meta[@itemprop="title"]/@content | //div[@class="model-info"]//h1[@itemprop="name"]
-        postProcess:
-          - replace:
-              - regex: .*Name:\s*(.*)\s*$
-                with: $1
-              - regex: None
-                with:
-      Aliases:
-        selector: $profileBE[contains(strong, "Alias name:")]//text() | $profileBE[contains(strong, "Japanese name:")]//text()
-        postProcess:
-          - replace:
-              - regex: .*(Alias|Japanese) name:\s*(.*)\s*$
-                with: $2
-              - regex: None
-                with:
-      Gender:
-        # These sites only have profiles for female performers, so using fixed: Female
-        fixed: Female
-      Birthdate:
-        selector: $profileBE[contains(strong, "Birth date:")]//text() | $profilePP[contains(strong, "Birth date:")]/following-sibling::*[1]
-        postProcess:
-          - replace:
-              - regex: .*Birth date:\s*(.*)\s*$
-                with: $1
-          - parseDate: January 2, 2006
-          - parseDate: 2006-01-02
-      Country:
-        selector: $profileBE[contains(strong, "Country:")]//text() | $profilePP[contains(strong, "Country:")]/following-sibling::*[1] | //div[@class="video-info"]/meta[@content="Japanese idol"]/@content
-        postProcess:
-          - replace:
-              - regex: .*Country:\s*(.*)\s*$
-                with: $1
-              - regex: "None|Other Country"
-                with:
-              - regex: ^Japanese idol$
-                with: Japan
-      Ethnicity:
-        selector: $profileBE[contains(strong, "Ethnicity:")]//text() | $profilePP[contains(strong, "Ethnicity:")]/following-sibling::*[1] | //div[@class="video-info"]/meta[@content="Japanese idol"]/@content
-        postProcess:
-          - replace:
-              - regex: .*Ethnicity:\s*(.*)\s*$
-                with: $1
-              - regex: None
-                with:
-              - regex: ^Thai$
-                with: Asian
-              - regex: ^Japanese idol$
-                with: Asian
-      Weight:
-        selector: $profileBE[contains(strong, "Weight:")]//text()
-        postProcess:
-          - replace:
-              - regex: .*Weight:\s*(.*)\s*$
-                with: $1
-              - regex: (\d+)kg
-                with: $1
-              - regex: None|^kg$
-                with:
-      Height:
-        selector: $profileBE[contains(strong, "Height:")]//text()
-        postProcess:
-          - replace:
-              - regex: .*Height:\s*(.*)\s*$
-                with: $1
-              - regex: ^cm$
-                with:
-              - regex: (\d+)cm.*
-                with: $1
-              - regex: None
-                with:
-      HairColor:
-        selector: $profileBE[contains(strong, "Hair color:")]//text() | $profilePP[contains(strong, "Hair color:")]/following-sibling::*[1]
-        postProcess:
-          - replace:
-              - regex: (?i).*hair color:?\s*(.*)\s*$
-                with: $1
-              - regex: None|N/A
-                with:
-      EyeColor:
-        selector: $profileBE[contains(strong, "Eye color:")]//text() | $profilePP[contains(strong, "Eye Color:")]/following-sibling::*[1]
-        postProcess:
-          - replace:
-              - regex: (?i).*eye color:?\s*(.*)\s*$
-                with: $1
-              - regex: None|N/A
-                with:
-      Piercings:
-        selector: $profileBE[contains(strong, "Piercings:")]//text() | $profilePP[contains(strong, "Piercings:")]/following-sibling::*[1]
-        postProcess:
-          - replace:
-              - regex: .*Piercings:\s*(.*)\s*$
-                with: $1
-              - regex: "None|No Piercings|^No$|^Yes$"
-                with:
-      Tattoos:
-        selector: $profileBE[contains(strong, "Tattoo:")]//text() | $profilePP[contains(strong, "Tattoos:")]/following-sibling::*[1]
-        postProcess:
-          - replace:
-              - regex: .*Tattoo:\s*(.*)\s*$
-                with: $1
-              - regex: "None$|^No$|^Yes$|(?i)^No tattoo$"
-                with:
-      Measurements:
-        selector: $profileBE[contains(strong, "Body:")]//text()
-        postProcess:
-          - replace:
-              - regex: .*Body:\s*(.*)\s*$
-                with: $1
-              - regex: ^B-W-H$
-                with:
-      Details:
-        selector: //p[@itemprop="description"]//text() | //p[span[@class="readmore"]]
-        postProcess:
-          - replace:
-              - regex: ... Read More
-                with:
-      URLs:
-        selector: //link[@rel="canonical"][1]/@href | //div[@class="model-info"]/a/@href | $profileBE[contains(strong, "Instagram:")]/a/@href | $profileBE[contains(strong, "Twitter:")]/a/@href
-        postProcess:
-          - replace:
-              - regex: \s*(.*)\s*feed/$
-                with: $1
-              - regex: \s+
-                with:
       Images:
-        selector: //div[@class="model-photo"]/img[@class="rounded"]/@src | //div[@class="pure-u-1-4 pure-u-sm-1-3 pure-u-xs-1-2"]//img/@src | //div[@class="pure-u-1-4 pure-u-sm-1-3 pure-u-xs-1"]//img/@src | //img[@class="smallroundedthumbs"]/@src
-        postProcess:
-          - replace:
-              - regex: ^//
-                with: https://
-              - regex: 460x640
-                with: 690x960
-              - regex: 160x160/75
-                with: 690x960/70
-              - regex: 270x480
-                with: 405x720
+        selector: //div[@class="pic"]/img/@src
+        postProcess: *original
