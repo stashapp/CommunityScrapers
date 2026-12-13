@@ -13,14 +13,16 @@ xPathScrapers:
   sceneScraper:
     scene:
       # the title div also holds an empty favourite-star span
-      Title: //div[@class="title"]/text()
+      Title: //div[@class="title form"]/text()
       Performers:
-        Name: //a[contains(@href, "/models/")]
+        Name: //div[@class="selected_video_details"]/a[contains(@href, "/models/")]
       Details:
-        selector: //div[@class="title"]/following-sibling::p
+        selector: //div[@class="title form"]/following-sibling::p
         concat: "\n\n"
       Tags:
-        Name: //a[contains(@href, "/keywords/")]
+        Name:
+          selector: //div[@class="keywords"]
+          split: ", "
       Image:
         # the cover src is relative; borrow the host from the site's own footer links
         selector: //a[contains(@href, "/contact.php")]/@href | //img[@class="photo"]/@src
@@ -47,8 +49,7 @@ xPathScrapers:
                 Jerkoff Instructions: Jerk Off Instructions
                 TabooPOV: Taboo POV
       Date:
-        selector: //td[contains(., "Date Added:")]/text()
-        concat: " "
+        selector: //div[@class="selected_video_details"]
         postProcess:
           - replace:
               - regex: .*Date Added:\s(\d{2}/\d{2}/\d{4}).*
