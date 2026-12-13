@@ -41,11 +41,16 @@ xPathScrapers:
       Details: &details
         selector: //meta[@name="description"]/@content
         postProcess:
-          - replace:
-              - regex: <br\s*/?>
-                with: "\n"
-              - regex: </?[a-zA-Z][^>]*>
-                with: ""
+          - javascript: |
+              const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+              return value
+                .replace(/<br\s*\/?>/gi, "\n")
+                .replace(/<\/?[a-z][^>]*>/gi, "")
+                .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, name) => {
+                  if (name[0] !== "#") return entities[name.toLowerCase()] ?? match;
+                  const hex = name[1].toLowerCase() === "x";
+                  return String.fromCodePoint(parseInt(name.slice(hex ? 2 : 1), hex ? 16 : 10));
+                });
       Code: &code
         selector: $title
         postProcess:
