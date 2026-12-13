@@ -24,7 +24,6 @@ Scraper has been tested on 2026-11-12
 | All in the Step-Family    | https://allinthestepfamily.com/220-261005-aitsfs3e16-stepmom-wont-stop-fucking-my-friends                                                |
 | Allinsinxxx               | https://allinsinxxx.com/251-hotwife-sadieandrews69-visits-vegas-sex-club                                                                 |
 | Allmiya                   | https://mymember.site/allmiya/186-ass                                                                                                    |
-| AltPorn4U                 | https://vault.altporn4u.com/215-sesion-privada                                                                                           |
 | AlterEgoRey               | https://alteregorey.com/177-the-christmas-gift-special-2025-fatima                                                                       |
 | Altered Nexus             | https://alterednexus.com/22-tormented-and-mummified-at-black-thorn-teaser                                                                |
 | Alterpic and FetishClinic | https://alterpic.com/570-examination                                                                                                     |
@@ -188,7 +187,6 @@ Scraper has been tested on 2026-11-12
 | Exclusive Emma L          | https://mymember.site/exclusive-emma-l/221-pumpkin-carving                                                                               |
 | ExclusivelyGiannina       | https://mymember.site/exclusivelygiannina/15-thirst-quencher                                                                             |
 | Extreme Smother Queenz    | https://mymember.site/extremesmotherqueenz/268-mz-inkredible-buried-alive                                                                |
-| FBombVR                   | https://fbombvr.com/191-willing-to-share                                                                                                 |
 | FFEPlus                   | https://mymember.site/ffeplus/411-275-juicy-vs-roshan-1                                                                                  |
 | FaeandCheta               | https://mymember.site/faeandcheta/54-tiny-but-recoil                                                                                     |
 | Fanbangs                  | https://fanbangs.com/70-aubry-babcock-lilibet-saunders-wild-fanbang-threesome                                                            |
