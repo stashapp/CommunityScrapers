@@ -44,6 +44,8 @@ xPathScrapers:
           - replace:
               - regex: <br\s*/?>
                 with: "\n"
+              - regex: </?[a-zA-Z][^>]*>
+                with: ""
       Code: &code
         selector: $title
         postProcess:
