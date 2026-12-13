@@ -5,11 +5,19 @@ sceneByURL:
       - mydirtyhobby.com/profil/
       - mydirtyhobby.de/profil/
     scraper: sceneScraper
+    # A video URL without its slug shows the profile's video list instead,
+    # any slug at all redirects to the real one
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: (/videos/\d+)/?(\?.*)?$
+          with: ${1}-
 xPathScrapers:
   sceneScraper:
     common:
-      $script: //script[contains(text(),"profile_page")]/text()
+      $script: //script[contains(text(),"ActiveViews.ProfileVideo,")]
     scene:
+      URLs: //meta[@name="og:url"]/@content
       Image:
         selector: //meta[@name="og:image"]/@content
         postProcess:
@@ -36,9 +44,12 @@ xPathScrapers:
                 Oktober: "Oct",
                 November: "Nov",
                 Dezember: "Dec",
+                Okt: "Oct",
+                Dez: "Dec",
               };
-              return value.replace(
-                /Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember/,
+              // The page's JSON escapes the umlaut
+              return value.replace("M\\u00e4rz", "März").replace(
+                /Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Okt|Dez/,
                 function (m) {
                   return months[m];
                 }
@@ -56,9 +67,11 @@ xPathScrapers:
                   with: $1
             - &decodeUnicodeEscapes
               javascript: |
-                return value.replace(/\\u([0-9a-fA-F]{4})/g, function (m, hex) {
-                  return String.fromCharCode(parseInt(hex, 16));
-                });
+                return value
+                  .replace(/\\u([0-9a-fA-F]{4})/g, function (m, hex) {
+                    return String.fromCharCode(parseInt(hex, 16));
+                  })
+                  .replace(/\\\//g, "/");
             - &decodeEntities
               javascript: |
                 var named = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
