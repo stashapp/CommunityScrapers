@@ -502,6 +502,46 @@ def scraper_args(**kwargs: Any) -> tuple[ScraperOperation, dict[str, Any]]:
     return args.pop("operation"), args
 
 
+def find_country(place: str) -> str | None:
+    """
+    Finds the country in a free-text place such as a birthplace or a nationality
+
+    Understands country names, demonyms and US states, with or without commas
+
+    >>> find_country("Berlin, Germany")
+    'Germany'
+    >>> find_country("Prague Czech Republic")
+    'Czech Republic'
+    >>> find_country("Albuquerque New Mexico")
+    'USA'
+    >>> find_country("Bexley, U.K.")
+    'United Kingdom'
+    >>> find_country("Chicago IL")
+    'USA'
+    >>> find_country("Mexico, MO")
+    'USA'
+    >>> find_country("Rio de Janeiro")
+    """
+    parts = [part.strip() for part in place.replace(".", "").split(",")]
+    # Places go from specific to general, so the country is at the end
+    for i, part in reversed(list(enumerate(parts))):
+        # A lone two-letter code is as likely an ISO country code (CA, DE, IN) as a state
+        if i and part.lower() in _US_state_codes:
+            return "USA"
+        words = part.split()
+        # Lowercase state codes are ordinary words: "de", "la", "in"
+        if (
+            len(words) > 1
+            and words[-1].isupper()
+            and words[-1].lower() in _US_state_codes
+        ):
+            return "USA"
+        # Longest first so that "New Mexico" is not mistaken for Mexico
+        for start in range(len(words)):
+            if (tail := " ".join(words[start:]).lower()) in _countries:
+                return _countries[tail]
+
+
 def guess_nationality(country: str) -> str:
     """
     Tries to guess the country from a string
@@ -514,15 +554,12 @@ def guess_nationality(country: str) -> str:
     'CA'
     >>> guess_nationality("Dominican")
     'Dominican Republic'
+    >>> guess_nationality("Riga Latvia")
+    'Latvia'
+    >>> guess_nationality("Sevastopol Crimea")
+    'Sevastopol Crimea'
     """
-    for i, c in enumerate(country.split(",")):
-        c = c.strip().lower()
-        # A lone two-letter code is as likely an ISO country code (CA, DE, IN) as a state
-        if i and c in _US_state_codes:
-            return "USA"
-        if c in demonyms:
-            return demonyms[c]
-    return country
+    return find_country(country) or country
 
 
 US_states = [
@@ -930,4 +967,18 @@ demonyms = {
     "åland island": "Åland Islands",
     "united states": "USA",
     **{s.lower(): "USA" for s in US_states if len(s) > 2},
+}
+
+_countries = {
+    # Demonyms go last so that Georgia stays the US state
+    **{name.lower(): name for name in demonyms.values()},
+    "czechia": "Czech Republic",
+    "great britain": "United Kingdom",
+    "holland": "Netherlands",
+    "korea": "South Korea",
+    "the netherlands": "Netherlands",
+    "uk": "United Kingdom",
+    "united states of america": "USA",
+    "us": "USA",
+    **demonyms,
 }

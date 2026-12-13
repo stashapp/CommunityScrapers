@@ -14,15 +14,13 @@ from py_common.types import (
     ScrapedStudio,
     ScrapedTag,
 )
-from py_common.util import dig, scraper_args
+from py_common.util import dig, find_country, scraper_args
 
-ensure_requirements("requests", "pycountry")
-import pycountry  # noqa: E402
+ensure_requirements("requests")
 import requests  # noqa: E402
 
-"""why pycountry?
-"home" seems to be a free-field text box with multiple formats without commas, which means we can't use py_common/util/guess_nationality
-nor does a static lookup table make sense
+"""
+"home" seems to be a free-field text box with multiple formats, with and without commas
 
 Formats found so far:
 - "City Country"
@@ -154,25 +152,6 @@ def director_names(res: dict[str, Any]) -> str:
     )
 
 
-def country_lookup(home):
-    # if there is a comma, get last part
-    if "," in home:
-        comma_guess = home.split(",")[-1].strip()
-        if country := pycountry.countries.get(name=comma_guess):
-            return country.alpha_2
-    else:
-        # split and try RTL search
-        parts = home.split()
-        for i in range(len(parts)):
-            guess = " ".join(parts[i:]).strip()
-            try:
-                if result := pycountry.countries.search_fuzzy(guess):
-                    return result[0].alpha_2
-            except LookupError:
-                continue
-    return None
-
-
 def to_scraped_performer(res: dict[str, Any]) -> ScrapedPerformer:
     performer: ScrapedPerformer = {
         "name": res["name"],
@@ -218,12 +197,11 @@ def to_scraped_performer(res: dict[str, Any]) -> ScrapedPerformer:
         # Weight is in lbs
         performer["weight"] = str(round(float(weight) * 0.453))
 
-    if home := dig(res, "attributes", "home"):
-        home = home.strip()
-        if home and home != "N/A":
-            guess = country_lookup(home)
-            if guess:
-                performer["country"] = guess
+    # Unknown parts are filled in as "N/A", anywhere in the text
+    if (home := dig(res, "attributes", "home")) and (
+        country := find_country(re.sub(r"(?i)\bn/a\b", "", home))
+    ):
+        performer["country"] = country
 
     return performer
 
