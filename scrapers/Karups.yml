@@ -3,27 +3,39 @@ sceneByURL:
   - action: scrapeXPath
     url:
       - karups.com/video/
+      - karupsha.com/video/
+      - karupsow.com/video/
+      - karupspc.com/video/
     scraper: sceneScraper
     queryURL: "{url}"
-    queryURLReplace: &membersToPublic
+    queryURLReplace: &toMainSite
       url:
-        - regex: ^https?://members\.karups\.com/
+        - regex: ^https?://(?:(?:www|members)\.)?karups(?:ha|ow|pc)?\.com/
           with: https://www.karups.com/
 galleryByURL:
   - action: scrapeXPath
     url:
       - karups.com/gallery/
+      - karupsha.com/gallery/
+      - karupsow.com/gallery/
+      - karupspc.com/gallery/
     scraper: galleryScraper
     queryURL: "{url}"
-    queryURLReplace: *membersToPublic
+    queryURLReplace: *toMainSite
 performerByURL:
   - action: scrapeXPath
     url:
       - karups.com/model/
       - karups.com/models/
+      - karupsha.com/model/
+      - karupsha.com/models/
+      - karupsow.com/model/
+      - karupsow.com/models/
+      - karupspc.com/model/
+      - karupspc.com/models/
     scraper: performerScraper
     queryURL: "{url}"
-    queryURLReplace: *membersToPublic
+    queryURLReplace: *toMainSite
 
 xPathScrapers:
   sceneScraper:
