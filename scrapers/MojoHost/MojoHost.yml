@@ -1,44 +1,45 @@
 name: MojoHost
-# scrapes: Babe Archives, Ballet Flats Fetish, Barbara Feet, Bathroom Creepers, Black Payback, Black PH, BlowBang Girls, Brand New Amateurs, Breed It Raw, Brick Yates, Cosplay Feet, Diana Feet, Dick Drainers, Dreamnet, Emily Addison, Fantasy Flip Flop, Femdom Empire, Feminized, Filthy Femdom, Foot Fetish Beauties, HookUp Hotshot, Hot and Tatted, Hot Legs and Feet, Hussie Pass, Interracial POVs, Nylon Feet Love, Nylon Up, POV Pornstars, Radical Jizzlam, Rave Bunnys, Red Polish Feet, See Him Fuck, See Him Solo, Selfie Suck, Sweet Carla, The-Female-Orgasm, Trans Feet
+# scrapes: Babe Archives, Ballet Flats Fetish, Barbara Feet, Bathroom Creepers, Black Payback, Black PH, BlowBang Girls, Brand New Amateurs, Breed It Raw, Brick Yates, Cosplay Feet, Diana Feet, Dick Drainers, Dreamnet, Emily Addison, Fantasy Flip Flop, Femdom Empire, Feminized, Filthy Femdom, Foot Fetish Beauties, HookUp Hotshot, Hot and Tatted, Hot Legs and Feet, Hussie Pass, Interracial POVs, Nylon Feet Love, Nylon Up, POV Pornstars, Radical Jizzlam, Rave Bunnys, Red Polish Feet, See Him Fuck, See Him Solo, Selfie Suck, Skinz Contrast, Sweet Carla, The-Female-Orgasm, Trans Feet
 sceneByURL:
   - action: scrapeXPath
     url:
+      - babearchives.com/trailers/
       - balletflatsfetish.com/tour/
       - barbarafeet.com/tour/
+      - bathroomcreepers.com/creeper/trailers/
+      - blackpayback.com/tour/
       - blackph.com/tour/
+      - blowbanggirls.com/v3/trailers/
+      - brandnewamateurs.com/trailers/
+      - breeditraw.net/tour/trailers/
+      - brickyates.com/tour/
       - cosplayfeet.com/tour/
       - dianafeet.com/tour/
-      - fantasyflipflop.com/tour/
-      - footfetishbeauties.com/tour/
-      - nylonfeetlove.com/tour/
-      - nylonup.com/tour/
-      - redpolishfeet.com/tour/
-      - sweetcarla.com/tour/
-      - transfeet.com/tour/
       - dickdrainers.com/tour/
-      - hotlegsandfeet.fans/tour/
-      - blackpayback.com/tour/
-      - radicaljizzlam.com/tour/
-      - interracialpovs.com/trailers/
-      - brickyates.com/tour/
-      - breeditraw.net/tour/trailers/
-      - the-female-orgasm.com/explore/trailers/
-      - girls.dreamnet.com/tour/trailers/
-      - blowbanggirls.com/v3/trailers/
+      - emilyaddison.com/trailers/
+      - fantasyflipflop.com/tour/
       - femdomempire.com/tour/trailers/
       - feminized.com/tour/trailers/
+      - footfetishbeauties.com/tour/
+      - girls.dreamnet.com/tour/trailers/
       - hookuphotshot.com/trailers/
-      - bathroomcreepers.com/creeper/trailers/
-      - selfiesuck.com/tour/trailers/
       - hotandtatted.com/trailers/
+      - hotlegsandfeet.fans/tour/
       - hussiepass.com/trailers/
+      - interracialpovs.com/trailers/
+      - nylonfeetlove.com/tour/
+      - nylonup.com/tour/
+      - povpornstars.com/tour/trailers/
+      - radicaljizzlam.com/tour/
+      - ravebunnys.com/trailers/
+      - redpolishfeet.com/tour/
       - seehimfuck.com/trailers/
       - seehimsolo.com/trailers/
-      - ravebunnys.com/trailers/
-      - povpornstars.com/tour/trailers/
-      - babearchives.com/trailers/
-      - emilyaddison.com/trailers/
-      - brandnewamateurs.com/trailers/
+      - selfiesuck.com/tour/trailers/
+      - skinzcontrast.com/tour/trailers/
+      - sweetcarla.com/tour/
+      - the-female-orgasm.com/explore/trailers/
+      - transfeet.com/tour/
     scraper: sceneScraper
   - action: scrapeXPath
     url:
@@ -115,43 +116,44 @@ xPathScrapers:
                 - regex: ^https?://(?:www\.)?([^/]+)/?.*
                   with: $1
             - map:
+                babearchives.com: Babe Archives
                 balletflatsfetish.com: Ballet Flats Fetish
                 barbarafeet.com: Barbara Feet
+                bathroomcreepers.com: Bathroom Creepers
+                blackpayback.com: Black Payback
                 blackph.com: Black PH
+                blowbanggirls.com: BlowBang Girls
+                brandnewamateurs.com: Brand New Amateurs
+                breeditraw.net: Breed It Raw
+                brickyates.com: Brick Yates
                 cosplayfeet.com: Cosplay Feet
                 dianafeet.com: Diana Feet
-                fantasyflipflop.com: Fantasy Flip Flop
-                footfetishbeauties.com: Foot Fetish Beauties
-                nylonfeetlove.com: Nylon Feet Love
-                nylonup.com: Nylon Up
-                redpolishfeet.com: Red Polish Feet
-                sweetcarla.com: Sweet Carla
-                transfeet.com: Trans Feet
                 dickdrainers.com: Dick Drainers
-                hotlegsandfeet.fans: Hot Legs and Feet
-                blackpayback.com: Black Payback
-                radicaljizzlam.com: Radical Jizzlam
-                interracialpovs.com: Interracial POVs
-                brickyates.com: Brick Yates
-                breeditraw.net: Breed It Raw
-                selfiesuck.com: Selfie Suck
-                the-female-orgasm.com: The Female Orgasm
-                girls.dreamnet.com: Dreamnet
-                blowbanggirls.com: BlowBang Girls
-                bathroomcreepers.com: Bathroom Creepers
+                emilyaddison.com: Emily Addison
+                fantasyflipflop.com: Fantasy Flip Flop
                 femdomempire.com: Femdom Empire
                 feminized.com: Feminized
                 filthyfemdom.com: Filthy Femdom
+                footfetishbeauties.com: Foot Fetish Beauties
+                girls.dreamnet.com: Dreamnet
                 hookuphotshot.com: HookUp Hotshot
                 hotandtatted.com: Hot and Tatted
+                hotlegsandfeet.fans: Hot Legs and Feet
                 hussiepass.com: Hussie Pass
+                interracialpovs.com: Interracial POVs
+                nylonfeetlove.com: Nylon Feet Love
+                nylonup.com: Nylon Up
+                povpornstars.com: POV Pornstars
+                radicaljizzlam.com: Radical Jizzlam
+                ravebunnys.com: Rave Bunnys
+                redpolishfeet.com: Red Polish Feet
                 seehimfuck.com: See Him Fuck
                 seehimsolo.com: See Him Solo
-                ravebunnys.com: Rave Bunnys
-                povpornstars.com: POV Pornstars
-                babearchives.com: Babe Archives
-                emilyaddison.com: Emily Addison
-                brandnewamateurs.com: Brand New Amateurs
+                selfiesuck.com: Selfie Suck
+                skinzcontrast.com: Skinz Contrast
+                sweetcarla.com: Sweet Carla
+                the-female-orgasm.com: The Female Orgasm
+                transfeet.com: Trans Feet
 
   hiddenImageScraper:
     common:
