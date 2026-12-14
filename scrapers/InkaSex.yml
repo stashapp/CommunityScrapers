@@ -56,7 +56,10 @@ xPathScrapers:
                 details += text;
                 position = Math.max(position, isParagraph ? p : l) + text.length;
               }
-              return details;
+              // some bios are double-escaped, leaving the tags as literal text
+              return details.replace(/\s*((?:<br\s*\/?>\s*)+)/gi, (_, tags) =>
+                tags.match(/<br/gi).length > 1 ? "\n\n" : "\n"
+              );
       Date:
         selector: //div[@class="video-views"]/span[@title]
         postProcess:
