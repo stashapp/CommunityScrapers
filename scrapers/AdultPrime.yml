@@ -37,29 +37,31 @@ xPathScrapers:
   performerScraper:
     common:
       $info: //div[@class="performer-container"]
-      $label: //div[@class="performer-container"]//div[@class="performer-info-row"]/span[@class="performer-info-label"]
+      $row: //div[@class="performer-container"]//div[@class="performer-info-row"]
     performer:
       Name: //div[@class="portal-content-wrapper"]/h1
       URLs: //link[@rel="canonical"]/@href
       Images:
-        selector: $info//div[@class="ratio-square"]/@style
+        selector: $info//div[@class="ratio-square" and not(contains(@style, "avatar.gif"))]/@style
         postProcess:
           - replace:
               - regex: .*url\(['"]?([^'")]+)['"]?\).*
                 with: $1
       HairColor:
-        selector: $label[contains(., "Hair color:")]
+        selector: $row/span[contains(., "Hair color:")]
         postProcess:
           - replace:
               - regex: .*Hair color:\s*
-                with:
+                with: ""
       EyeColor:
-        selector: $label[contains(., "Eye color:")]
+        selector: $row/span[contains(., "Eye color:")]
         postProcess:
           - replace:
               - regex: .*Eye color:\s*
-                with:
-      Details: $info//div[contains(@class, "performer-description-row")]/span[@class="performer-info-label"]
+                with: ""
+      Details:
+        selector: $info//div[contains(@class, "performer-description-row")]/span[@class="performer-info-label"]/text()
+        concat: "\n\n"
 
   searchMainSite:
     common:
