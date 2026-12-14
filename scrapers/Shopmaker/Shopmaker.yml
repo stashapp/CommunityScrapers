@@ -120,30 +120,67 @@ sceneByURL:
 
 xPathScrapers:
   sceneScraper:
+    common:
+      $details: //div[@class="custom_text"]
+      $flow: //div[@class="custom_text"]//*[br]
+      $breaks: count(preceding-sibling::br) - count(preceding-sibling::node()[normalize-space()][1]/preceding-sibling::br)
     scene:
       Title: //meta[@property='og:title']/@content
       Date: //span[@title="Published at"]/span
-      Details: //meta[@property='og:description']/@content | //meta[@name='description']/@content
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
+      Details:
+        selector: >-
+          $flow/node()[normalize-space() and ($breaks >= 2 or not(preceding-sibling::node()[normalize-space()]))]
+          | $details/@class
+          | $details//*[(self::p or parent::div[@class="custom_text"]) and not(.//br) and not(.//p)]
+          | //meta[@property="og:title"][$details]/@property
+          | $flow/node()[normalize-space() and $breaks = 1]
+          | //meta[@property="og:image"][$details]/@property
+          | $details
+          | $flow/node()[normalize-space()]
+          | //meta[@property="og:description"][not($details)]/@content
+          | //meta[@name="description"][not($details)]/@content
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const nodes = value.split("\n");
+              const [a, b, c] = ["custom_text", "og:title", "og:image"].map((marker) => nodes.indexOf(marker));
+              if (a === -1 || b === -1 || c === -1) {
+                const entities = { amp: "&", quot: '"', lt: "<", gt: ">", nbsp: " " };
+                return nodes[0].replace(/&(?:#(\d+)|(\w+));/g, (entity, code, name) =>
+                  code ? String.fromCharCode(code) : entities[name] || entity
+                );
+              }
+              const full = nodes[c + 1];
+              const lists = [nodes.slice(0, a), nodes.slice(a + 1, b), nodes.slice(b + 1, c), nodes.slice(c + 2)];
+              const separators = ["\n\n", "\n\n", "\n"];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^\s*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest !== null) return (position ? separators[i] || gap : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0, 0, 0]) || full;
       Image: //meta[@property='og:image']/@content
       Studio:
         Name:
           selector: //a[@class='navbar-brand' and text() !=''] | //a[@class='navbar-brand']/img/@alt | //a[@class='navbar-brand']/span
           postProcess: &studioNames
-            - replace:
-                - regex: \.com$
-                  with: ""
-                - regex: '[\s-]+Fetishclips$'
-                  with: ""
-                - regex: ^.*Custom Fetish.+underwater breathplay.+
-                  with: Fucked Fetish
-                - regex: ^Smoking fetish videos with Russian.+
-                  with: Russian Smokers
-                - regex: '[\s-]*German GangBang Movies'
-                  with: ""
-                - regex: '[\s\|]*Brilliant Handjobs and Porn Movies'
-                  with: ""
-                - regex: .+?extrem-SM.+
-                  with: extrem-SM
+            - javascript: |
+                return value
+                  .replace(/\.com$/, "")
+                  .replace(/[\s-]+Fetishclips$/, "")
+                  .replace(/^.*Custom Fetish.+underwater breathplay.+/, "Fucked Fetish")
+                  .replace(/^Smoking fetish videos with Russian.+/, "Russian Smokers")
+                  .replace(/[\s-]*German GangBang Movies/g, "")
+                  .replace(/[\s|]*Brilliant Handjobs and Porn Movies/g, "")
+                  .replace(/.+?extrem-SM.+/g, "extrem-SM");
             - map:
                 Kinkymistresses: Kinky Mistresses
                 Shinynylonart: ShinyNylonArts
