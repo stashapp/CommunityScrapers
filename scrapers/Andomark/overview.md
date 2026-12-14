@@ -77,6 +77,7 @@ Scraper has been tested on 2026-09-14
 | TexasPattiUSA            | https://texaspattiusa.com/updates/TPUSA21-31Shay-Double-BJ.html                                                              | oldStyle                       |
 | That Fetish Girl         | https://thatfetishgirl.com/scenes/Flown-Out-For-The-Weekend_vids.html                                                        | newStyle                       |
 | VanillaPOV               | https://vanillapov.com/updates/Hotwife-Sofie-Marie-Hooks-Up-With-MySecretLifePOV.html                                        | oldStyle                       |
+| VRGoddess                | https://vrgoddess.com/trailers/Lesbians-Poppy-And-Sammie-First-Time-Filming-Together-On-The-White-Casting-Couch.html         | oldStyle                       |
 | WhoreBaitHals            | https://www.whorebaithals.com/tour/updates/Paris-buys-a-NEW-Custom-TRUCK.html                                                | oldStyle                       |
 | Will Tile XXX            | https://willtilexxx.com/updates/Neighbor-CICO717.html                                                                        | oldStyle                       |
 | XBratz                   | https://xbrats.com/scenes/Teaching-the-Teacher-a-Foot-Lesson_vids.html                                                       | newStyle                       |

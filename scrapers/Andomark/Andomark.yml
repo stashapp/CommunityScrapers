@@ -1,5 +1,5 @@
 name: "Andomark"
-# scrapes: Amateur CFNM, Ariel Lynn, Behind The Porno, Big Boobies Club, Big Bouncy Babes, Big Toy XXX, Bondage Legend, Brad Sterling, Brit Studio, Calisa Bliss, CFNM Games, Charlie Forde, Charm Models, ChocolatePOV, Cum Perfection, Dallas Diamondz, Darkko TV, Dating App Hook Ups,Dirt Road Warriors, Dixie's Trailer Park, DomingoView, Drea Morgan, DreamGirls Clips, Evolved Fights, Evolved Fights Lez, FeelMeVR, Furry Chicks, Girls Abuse Guys, Gloss Tights Glamour, GoonMuse, Got Cuffs, Granny Cums Here, HollyHotWife, Hot Wife Rio, International Nudes, Johnny Goodluck, JustGoodSex, Lady Voyeurs, Lauren Phillips, Let's Try Hard, Little Dick Club, Meana Wolf, Melanie Hicks XXX, Monger In Asia, Ms Paris and Friends, OldSexyGrannies, Only BBC, PAWG Next Door, PAWGED, PlaypetVictoria, Pure CFNM, Raven Swallows, Red Hot Straight Boys, Rion King, Ripped Digital, Sean Michaels,Secret Susan, Sexy Karen XXX, She Seduced Me, Sofie Marie XXX, Spik Irons' YummySexClub, Suburban Taboo, Taboo Adventures, TadPoleXStudio, Tampa Housewives,Terra Patrick, Test Shoots, TexasPattiUSA, TMFetish, VanillaPOV, WhoreBaitHals, Will Tile XXX, X Rated Wife, Xev Unleashed, XXXcellentAdventures, YoungGunsXXX, Yum Sofie, YummyBikini, Yummygirl, Yummygirlz, YummyPornClub, Yummywomen
+# scrapes: Amateur CFNM, Ariel Lynn, Behind The Porno, Big Boobies Club, Big Bouncy Babes, Big Toy XXX, Bondage Legend, Brad Sterling, Brit Studio, Calisa Bliss, CFNM Games, Charlie Forde, Charm Models, ChocolatePOV, Cum Perfection, Dallas Diamondz, Darkko TV, Dating App Hook Ups,Dirt Road Warriors, Dixie's Trailer Park, DomingoView, Drea Morgan, DreamGirls Clips, Evolved Fights, Evolved Fights Lez, FeelMeVR, Furry Chicks, Girls Abuse Guys, Gloss Tights Glamour, GoonMuse, Got Cuffs, Granny Cums Here, HollyHotWife, Hot Wife Rio, International Nudes, Johnny Goodluck, JustGoodSex, Lady Voyeurs, Lauren Phillips, Let's Try Hard, Little Dick Club, Meana Wolf, Melanie Hicks XXX, Monger In Asia, Ms Paris and Friends, OldSexyGrannies, Only BBC, PAWG Next Door, PAWGED, PlaypetVictoria, Pure CFNM, Raven Swallows, Red Hot Straight Boys, Rion King, Ripped Digital, Sean Michaels,Secret Susan, Sexy Karen XXX, She Seduced Me, Sofie Marie XXX, Spik Irons' YummySexClub, Suburban Taboo, Taboo Adventures, TadPoleXStudio, Tampa Housewives,Terra Patrick, Test Shoots, TexasPattiUSA, TMFetish, VanillaPOV, VRGoddess, WhoreBaitHals, Will Tile XXX, X Rated Wife, Xev Unleashed, XXXcellentAdventures, YoungGunsXXX, Yum Sofie, YummyBikini, Yummygirl, Yummygirlz, YummyPornClub, Yummywomen
 sceneByURL:
   - action: scrapeXPath
     url:
@@ -76,6 +76,16 @@ sceneByURL:
       - yummysexclub.com/updates/
       - yummysofie.com/updates/
       - yummywomen.com/updates/
+    scraper: oldStyle
+  - action: scrapeXPath
+    url:
+      - vrgoddess.com/trailers/
+      - vrgoddess.com/updates/
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: /trailers/
+          with: /updates/
     scraper: oldStyle
   - action: scrapeXPath
     url:
@@ -304,6 +314,7 @@ xPathScrapers:
                 thatfetishgirl: That Fetish Girl
                 tmfetish: TMFetish
                 vanillapov: VanillaPOV
+                vrgoddess: VRGoddess
                 whorebaithals: WhoreBaitHals
                 willtilexxx: Will Tile XXX
                 xbrats: XBrats
