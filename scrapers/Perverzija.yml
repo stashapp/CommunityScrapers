@@ -37,3 +37,5 @@ xPathScrapers:
                 - regex: " – .+"
                   with: ""
       Image: //div[@id="featured-img-id"]/img/@src
+driver:
+  useSurf: true
