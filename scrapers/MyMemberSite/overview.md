@@ -114,7 +114,6 @@ Scraper has been tested on 2026-11-12
 | Cerise Lynx               | https://ceriselynx.com/334-hush                                                                                                          |
 | Chains and Pain           | https://mymember.site/chains-and-pain/30-naked-wet-and-shivering                                                                         |
 | Charlee X Chaste          | https://charleexchaste.com/133-sex-dick-with-king-noire-and-bishop-black-1st-released-dvp                                                |
-| Cheating Wife Emily Sky   | https://mymember.site/cheating-wife-emily-sky/378-married-milf-swallows-cum-on-camera-for-her-husband-waiting-at-home                    |
 | Cherry Creem              | https://mymember.site/creem/84-for-you                                                                                                   |
 | Cherryl Colle             | https://mymember.site/cherrylcolle/1293-playing-with-my-ass                                                                              |
 | ChetaTv                   | https://mymember.site/chetatv/92-big-titty-distraction-ft-theb3anstalk                                                                   |
@@ -208,9 +207,7 @@ Scraper has been tested on 2026-11-12
 | ForbiddenFocusFilms       | https://mymember.site/forbiddenfocusfilms/88-quick-bj-in-the-backseat                                                                    |
 | ForeignAffairsXXX.com     | https://foreignaffairsxxx.com/101-tina-freelance-bar-milf-picked-up-and-fucked-in-all-3-holes                                            |
 | Foreignbarbietv           | https://mymember.site/foreignbarbietv/168-tease-denial-edging-joi-session                                                                |
-| Foxberry                  | https://foxberry-x.com/400-fucked-from-behind                                                                                            |
 | Foxglove Productions      | https://mymember.site/foxglove-productions/625-ra05-pump-crazy                                                                           |
-| Freaky T                  | https://mymember.site/freaky-t/27-chloe-amour-meets-freaky-t-f                                                                           |
 | FrenchGoddess             | https://mymember.site/frenchgoddess/48-new-latex-dress-lubrication                                                                       |
 | Fresitaswitch             | https://mymember.site/fresitabratprincess/36-claiming-stepmommy                                                                          |
 | Friskybusiness            | https://mymember.site/friskybussiness/10467-2025-new-cumpilation                                                                         |
