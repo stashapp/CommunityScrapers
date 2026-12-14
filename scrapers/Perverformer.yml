@@ -24,8 +24,8 @@ xPathScrapers:
       Tags:
         Name: $tags/a/span[not(contains(@class, "category-21")) and not(contains(@class, "category-22"))]
       Details:
-        selector: //div[@class="area"]/span[@class="collapsible-partial"]
-        concat: "\n"
+        selector: //div[@class="area"]/span[@class="collapsible-partial"]/p | //div[@class="area"]/span[@class="collapsible-partial"][not(p)]
+        concat: "\n\n"
       Image:
         selector: //img[@class="poster-image"]/@src
         postProcess:
