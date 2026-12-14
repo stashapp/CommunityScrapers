@@ -1,0 +1,98 @@
+name: Inka Sex
+sceneByURL:
+  - action: scrapeXPath
+    url:
+      - inkasex.com/video/
+    scraper: inkaSexScraper
+  - action: scrapeXPath
+    url:
+      - inkaporn.com/video/
+    scraper: inkaPornScraper
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - inkasex.com/modelos/
+    scraper: performerScraper
+
+xPathScrapers:
+  inkaSexScraper:
+    common:
+      $desktop: //div[contains(@class, "desktop")]
+      $details: //p[@itemprop="description"]
+    scene:
+      Title: &title
+        selector: //h1[@itemprop="title"]
+        postProcess:
+          - replace:
+              - regex: \x{2063}
+                with: ""
+      # Stash drops the whitespace between <br>s, so the lines that follow a blank line
+      # are selected as their own branch: unions come back branch by branch, de-duplicated
+      Details: &details
+        selector: >-
+          $details/text()[normalize-space()][count(preceding-sibling::br) - count(preceding-sibling::text()[normalize-space()][1]/preceding-sibling::br) >= 2]
+          | $details/@itemprop
+          | $details/text()[normalize-space()]
+          | $details
+        concat: "\n"
+        postProcess:
+          - replace:
+              - regex: \x{2063}
+                with: ""
+          - javascript: |
+              const nodes = value.split("\n");
+              const full = nodes.pop();
+              const marker = nodes.indexOf("description");
+              const paragraphs = nodes.slice(0, marker);
+              const lines = nodes.slice(marker + 1);
+              let details = "";
+              let position = 0;
+              while (paragraphs.length || lines.length) {
+                const p = paragraphs.length ? full.indexOf(paragraphs[0], position) : -1;
+                const l = lines.length ? full.indexOf(lines[0], position) : -1;
+                const isParagraph = p !== -1 && (l === -1 || p < l);
+                const text = (isParagraph ? paragraphs : lines).shift();
+                if (details) details += isParagraph ? "\n\n" : "\n";
+                details += text;
+                position = Math.max(position, isParagraph ? p : l) + text.length;
+              }
+              return details;
+      Date:
+        selector: //div[@class="video-views"]/span[@title]
+        postProcess:
+          - parseDate: 02/01/06
+      Image: &image //meta[@property="og:image"]/@content
+      URLs: &urls //link[@rel="canonical"]/@href
+      Studio:
+        Name:
+          fixed: Inka Sex
+      Performers:
+        Name: $desktop//div[@class="models-grid"]/a//img/@alt
+        URLs: $desktop//div[@class="models-grid"]/a/@href
+      Tags:
+        Name: $desktop//div[@class="pt_categories"]//a
+
+  inkaPornScraper:
+    common:
+      $details: //p[@itemprop="description"]
+    scene:
+      Title: *title
+      Details: *details
+      Date:
+        selector: //div[@class="video-views"]/span[@title]
+        postProcess:
+          - parseDate: 01/02/06
+      Image: *image
+      URLs: *urls
+      Studio:
+        Name:
+          fixed: Inka Porn
+
+  performerScraper:
+    common:
+      $details: //div[@class="model-bio"]
+    performer:
+      Name: //h1[@class="model-name"]
+      Details: *details
+      Images: //div[@class="model-image"]/img/@src
+      URLs: //link[@rel="canonical"]/@href
