@@ -47,6 +47,9 @@ xPathScrapers:
       $info: //div[starts-with(@class,"video-item__info ")]|//div[@class="single-video-info"]
       $secondText: //div[contains(@class,"second-text")]/div//text()
       $videoDescription: //div[contains(@class,"single-video-description")]/div//p
+      $description: //div[@data-testid="short-seo-text"]
+      $flow: //div[@data-testid="short-seo-text"]//*[br]
+      $breaks: count(preceding-sibling::br) - count(preceding-sibling::node()[normalize-space()][1]/preceding-sibling::br)
       $modelInfoItem: //div[contains(@class, "single-model-profile__info-wrapper")]//div[@class="single-model-profile__info-item"]|//div[contains(@class, "single-model-profile")]//li[@class="model-info-item"]
       $modelLinks: //div[contains(@class, "single-model-profile__actions")]
     scene:
@@ -66,8 +69,38 @@ xPathScrapers:
               - regex: (?s)^\{.*
                 with: ""
       Details: &detailsAttr
-        selector: $secondText | $videoDescription | //meta[@name="description"][not($secondText)][not($videoDescription)]/@content
-        concat: "\n\n"
+        selector: >-
+          $flow/node()[normalize-space() and $breaks >= 2] | $description//p[not(.//br)]
+          | $description/@data-testid
+          | $flow/node()[normalize-space() and $breaks = 1]
+          | //meta[@name="description"][$description]/@name
+          | $description
+          | $flow/node()[normalize-space()]
+          | $secondText
+          | //meta[@name="description"][not($secondText)][not($videoDescription)]/@content
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const nodes = value.split("\n");
+              const first = nodes.indexOf("short-seo-text");
+              const second = nodes.indexOf("description", first);
+              if (first === -1 || second === -1) return nodes.join("\n\n");
+              const full = nodes[second + 1];
+              const lists = [nodes.slice(0, first), nodes.slice(first + 1, second), nodes.slice(second + 2)];
+              const separators = ["\n\n", "\n"];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^\s*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest !== null) return (position ? separators[i] || gap : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0, 0]) || full;
       Tags: &tagsAttr
         Name: //div[@data-testid="video-categories-list"]/a[contains(@href,"category/")]|//div[@class="single-video-categories"]//a[contains(@href,"category/")]
       Performers: &performersAttr
