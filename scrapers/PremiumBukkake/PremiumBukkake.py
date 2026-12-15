@@ -120,7 +120,9 @@ def tour_scene(tour_url: str) -> ScrapedScene:
     scene: ScrapedScene = {}
     if title := text(section, './/h2[contains(@class,"slide_title")]'):
         scene["title"] = title
-    if details := section.xpath('string(.//p[contains(@class,"slide_text")])').strip():
+    if details := clean_description(
+        section.xpath('string(.//p[contains(@class,"slide_text")])')
+    ):
         scene["details"] = details
     # The studio code is part of the image path: /tour2/content/002/PB_462_.../12.jpg
     if image := section.xpath(
@@ -165,7 +167,8 @@ def free_scene(free_url: str) -> dict[str, Any] | None:
 
 
 def clean_description(description: str) -> str:
-    return "\n".join(" ".join(line.split()) for line in description.split("\n")).strip()
+    # The sites show the newlines in their descriptions as spaces
+    return " ".join(description.split())
 
 
 def scene_from_url(url: str) -> ScrapedScene | None:
