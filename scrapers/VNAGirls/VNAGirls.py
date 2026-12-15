@@ -99,7 +99,7 @@ def details_from(element) -> str | None:
     "The description is one block with <br> line breaks, which text_content() drops"
     if element is None:
         return None
-    markup = html.tostring(element, encoding="unicode")
+    markup = re.sub(r"\s+", " ", html.tostring(element, encoding="unicode"))
     text = html.fromstring(re.sub(r"<br\s*/?>", "\n", markup)).text_content()
     lines = "\n".join(clean(line) for line in text.split("\n"))
     return re.sub(r"\n{3,}", "\n\n", lines).strip() or None
