@@ -47,6 +47,7 @@ Scraper has been tested on 2026-12-15
 | Lauren Phillips          | https://laurenphillips.com/updates/Auntie-Lauren.html                                                                        | oldStyle                       |
 | Let's Try Hard           | https://letstryhard.com/updates/Reichel-sucks-cock-and-then-plays-with-kitty.html                                            | setpreviewStyle                |
 | Little Dick Club         | https://littledick.club/updates/BBC-Comparison.html                                                                          | oldStyle                       |
+| Lone Star Angel          | https://www.lonestarangel.com/updates/V-Braces-Cock-Worship-Facial.html                                                      | loneStarAngel                  |
 | Meana Wolf               | https://meanawolf.com/scenes/Be-Mine_vids.html                                                                               | vidsStyle                      |
 | Melanie Hicks XXX        | https://melaniehicksxxx.com/updates/Melanies-Complete-Stamina-Lesson-From-Handjob-to-Full-Sex-with-Stepsons-Best-Friend.html | oldStyle                       |
 | Monger In Asia           | https://mongerinasia.com/scenes/mongerinasiasts096-kik_vids.html                                                             | newStyle                       |
