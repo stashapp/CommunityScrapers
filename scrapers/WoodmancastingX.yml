@@ -17,7 +17,33 @@ xPathScrapers:
   sceneScraper:
     scene:
       Title: //h1
-      Details: //p[@class="description"]
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
+      Details:
+        selector: >-
+          //p[@class="description"]/node()[normalize-space() and preceding-sibling::*[1]/br]
+          | //p[@class="description"]/@class
+          | //p[@class="description"]
+          | //p[@class="description"]/node()[normalize-space()]
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const nodes = value.split("\n");
+              const marker = nodes.indexOf("description");
+              const full = nodes[marker + 1];
+              const lists = [nodes.slice(0, marker), nodes.slice(marker + 2)];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^\s*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest !== null) return (position ? (i ? gap && " " : "\n") : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0]) || full;
       Date:
         selector: //p[span="Published"]/text()
         postProcess:
@@ -50,7 +76,7 @@ xPathScrapers:
           - replace:
               - regex: ^.*image:\s+"([^"]+)".*$
                 with: $1
-      URL:
+      URLs:
         selector: //meta[@property="og:url"]/@content
         postProcess: *pp
 
@@ -60,7 +86,6 @@ xPathScrapers:
     scene:
       Title: $res/img/@alt
       Image: $res/img/@src
-      URL:
+      URLs:
         selector: $res/@href
         postProcess: *pp
-# Last Updated September 17, 2025
