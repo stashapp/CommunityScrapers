@@ -34,7 +34,35 @@ xPathScrapers:
               - regex: ^(https:)?
                 with: "https:"
       Details:
-        selector: //div[@class="aboutvideo"]/p
+        selector: >-
+          //div[@class="aboutvideo"]/p/node()[normalize-space() and (count(preceding-sibling::br) - count(preceding-sibling::node()[normalize-space()][1]/preceding-sibling::br) >= 2 or not(preceding-sibling::node()[normalize-space()]))]
+          | //div[@class="aboutvideo"]/@class
+          | //div[@class="aboutvideo"]/p/node()[normalize-space() and count(preceding-sibling::br) - count(preceding-sibling::node()[normalize-space()][1]/preceding-sibling::br) = 1]
+          | //meta[@name="author"]/@name
+          | //div[@class="aboutvideo"]
+          | //div[@class="aboutvideo"]/p/node()[normalize-space()]
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const nodes = value.split("\n");
+              const first = nodes.indexOf("aboutvideo");
+              const second = nodes.indexOf("author", first);
+              const full = nodes[second + 1];
+              const lists = [nodes.slice(0, first), nodes.slice(first + 1, second), nodes.slice(second + 2)];
+              const separators = ["\n\n", "\n"];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^\s*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest !== null) return (position ? separators[i] || gap : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0, 0]) || full;
       Studio:
         Name: //meta[@name='author']/@content
 
@@ -89,7 +117,7 @@ xPathScrapers:
                 with: ""
       Tags:
         Name: //li[@class='model_profile_position']/span
-      Image:
+      Images:
         selector: >
           //base/@href
           | //img[contains(@class,'model_bio_thumb')]/@src0_1x
