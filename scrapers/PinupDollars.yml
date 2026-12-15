@@ -11,6 +11,8 @@ sceneByURL:
     scraper: sceneScraper
 xPathScrapers:
   sceneScraper:
+    common:
+      $details: //div[@class="update-info-block"]/h3[contains(.,"Description:")]/following-sibling::*[1]
     scene:
       Title: //div[@class='item-title']/h1
       Date:
@@ -19,7 +21,33 @@ xPathScrapers:
           - parseDate: January 2, 2006
       Performers:
         Name: //div[@class="update-info-block models-list-thumbs"]//a
-      Details: //div[@class="update-info-block"]/h3[contains(.,"Description:")]/following-sibling::*[1]
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
+      Details:
+        selector: >-
+          $details/node()[normalize-space() and count(preceding-sibling::p) - count(preceding-sibling::node()[normalize-space()][1]/preceding-sibling::p) >= 1]
+          | //div[@class="update-info-block"][h3[contains(.,"Description:")]]/@class
+          | $details
+          | $details/node()[normalize-space()]
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const nodes = value.split("\n");
+              const marker = nodes.indexOf("update-info-block");
+              const full = nodes[marker + 1];
+              const lists = [nodes.slice(0, marker), nodes.slice(marker + 2)];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^\s*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest !== null) return (position ? (i ? gap : "\n\n") : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0]) || full;
       URLs: //link[@rel="canonical"]/@href
       Tags:
         Name: //ul[@class="tags"]//a
