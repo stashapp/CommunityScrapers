@@ -68,6 +68,7 @@ xPathScrapers:
               # drop the raw JSON rather than pass it through if the field is absent
               - regex: (?s)^\{.*
                 with: ""
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
       Details: &detailsAttr
         selector: >-
           $flow/node()[normalize-space() and $breaks >= 2] | $description//p[not(.//br)]

@@ -12,6 +12,7 @@ xPathScrapers:
       $breaks: count(preceding-sibling::br) - count(preceding-sibling::text()[normalize-space()][1]/preceding-sibling::br)
     scene:
       Title: //div[@class='web']//div[@class='page']//div[@class='header']//h1
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
       Details:
         selector: >-
           $details/text()[normalize-space() and $breaks >= 2]

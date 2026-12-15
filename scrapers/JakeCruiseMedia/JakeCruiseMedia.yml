@@ -33,6 +33,7 @@ xPathScrapers:
                 with: $1/$2
               - regex: ^(https:)?
                 with: "https:"
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
       Details:
         selector: >-
           //div[@class="aboutvideo"]/p/node()[normalize-space() and (count(preceding-sibling::br) - count(preceding-sibling::node()[normalize-space()][1]/preceding-sibling::br) >= 2 or not(preceding-sibling::node()[normalize-space()]))]

@@ -65,6 +65,7 @@ xPathScrapers:
               - regex: ^(\d{4})/(\d+)/(\d+)$
                 with: "${1}年${2}月${3}日"
           - parseDate: 2006年1月2日
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
       Details: &detailsSel
         selector: >-
           //section[contains(@class,"c-productContent")]/div/node()[(self::* or self::text()) and normalize-space()

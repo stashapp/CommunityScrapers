@@ -19,6 +19,7 @@ xPathScrapers:
       Title: //div[@class="title form"]/text()
       Performers:
         Name: //div[@class="selected_video_details"]/a[contains(@href, "/models/")]
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
       Details:
         selector: >-
           $details/text()[normalize-space() and $breaks >= 2]
