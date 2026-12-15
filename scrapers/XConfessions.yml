@@ -25,12 +25,24 @@ xPathScrapers:
       Details: &details
         selector: $script
         postProcess:
-          - replace:
-              - regex: .+synopsis_clean="(?P<full>[^"]+).+short_synopsis_clean="(?P<short>[^"]+).+
-                with: |
-                  $short
-
-                  $full
+          - javascript: |
+              const entities = { amp: "&", quot: '"', lt: "<", gt: ">", nbsp: " ", apos: "'" };
+              const field = (name) => {
+                const match = value.match(new RegExp("\\b" + name + '="((?:[^"\\\\]|\\\\.)*)"'));
+                return match ? JSON.parse('"' + match[1] + '"') : "";
+              };
+              const text = (html) =>
+                html
+                  .replace(/<br\s*\/?>/gi, "\n")
+                  .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+                  .replace(/<[^>]+>/g, "")
+                  .replace(/&(?:#(\d+)|(\w+));/g, (entity, code, name) =>
+                    code ? String.fromCharCode(code) : entities[name] || entity
+                  )
+                  .replace(/[ \t]*\n[ \t]*/g, "\n")
+                  .replace(/\n{3,}/g, "\n\n")
+                  .trim();
+              return [field("short_synopsis"), field("synopsis")].map(text).filter(Boolean).join("\n\n");
       Performers:
         Name:
           selector: //p[span[contains(.,'Performers:')]]//a
@@ -44,7 +56,7 @@ xPathScrapers:
             - replace:
                 - regex: "profile-"
                   with: ""
-      Image: &image
+      Image:
         selector: $script
         postProcess:
           - replace:
