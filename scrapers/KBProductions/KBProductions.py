@@ -238,6 +238,11 @@ def fix_url(url: str) -> str:
     return tour_url(url)
 
 
+PARAGRAPH, LINE = "\f", "\v"
+PARAGRAPH_TAGS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote"}
+LINE_TAGS = {"div", "li"}
+
+
 def strip_tags(markup: str) -> str:
     class ToPlainText(HTMLParser):
         def __init__(self):
@@ -247,15 +252,35 @@ def strip_tags(markup: str) -> str:
             self.convert_charrefs = True
             self.text = []
 
+        def handle_starttag(self, tag, attrs):
+            if tag == "br":
+                self.text.append("\n")
+
+        def handle_endtag(self, tag):
+            if tag in PARAGRAPH_TAGS:
+                self.text.append(PARAGRAPH)
+            elif tag in LINE_TAGS:
+                self.text.append(LINE)
+
         def handle_data(self, data):
-            self.text.append(data)
+            # The sites show a lone newline as a space: those are hard wraps in the
+            # source text, while a blank line is a paragraph the author typed
+            paragraphs = re.sub(r"[^\S\n]*\n[^\S\n]*\n\s*", PARAGRAPH, data)
+            self.text.append(re.sub(r"\s*\n\s*", " ", paragraphs))
 
         def get_data(self):
-            return "".join(self.text)
+            # block boundaries do not stack the way consecutive <br>s do
+            return re.sub(
+                r"[ \n\f\v]*[\n\f\v][ \n\f\v]*",
+                lambda run: (
+                    "\n\n" if PARAGRAPH in run[0] or run[0].count("\n") > 1 else "\n"
+                ),
+                "".join(self.text),
+            )
 
     s = ToPlainText()
     # Some sites escape their markup, which would otherwise come out as visible tags
-    s.feed(html.unescape(markup))
+    s.feed(html.unescape(markup).replace("\r\n", "\n"))
     s.close()
     return normalize("NFKD", s.get_data()).strip()
 
