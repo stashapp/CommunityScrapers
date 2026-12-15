@@ -1,5 +1,7 @@
 import json
+import re
 import sys
+from collections.abc import Iterator
 from typing import Any
 from urllib.parse import quote_plus
 
@@ -53,6 +55,35 @@ def studio(artist: str) -> ScrapedStudio:
     return {"name": STUDIO_MAPPER.get(artist, artist)}
 
 
+PARAGRAPHS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote"}
+LINES = {"div", "li", "ul", "ol", "tr"}
+# block boundaries do not stack the way consecutive <br>s do
+PARAGRAPH, LINE = "\f", "\v"
+
+
+def fragments(node: html.HtmlElement) -> Iterator[str]:
+    if not isinstance(node.tag, str):
+        return
+    boundary = (
+        PARAGRAPH if node.tag in PARAGRAPHS else LINE if node.tag in LINES else ""
+    )
+    yield "\n" if node.tag == "br" else boundary
+    yield re.sub(r"\s+", " ", node.text or "")
+    for child in node:
+        yield from fragments(child)
+        yield re.sub(r"\s+", " ", child.tail or "")
+    yield boundary
+
+
+def rendered_text(node: html.HtmlElement) -> str:
+    """The node's text with the line and paragraph breaks a browser would show"""
+    return re.sub(
+        r"[ \n\f\v]*[\n\f\v][ \n\f\v]*",
+        lambda run: "\n\n" if PARAGRAPH in run[0] or run[0].count("\n") > 1 else "\n",
+        "".join(fragments(node)),
+    ).strip()
+
+
 def scene_from_url(url: str) -> ScrapedScene | None:
     if (tree := fetch_tree(url)) is None:
         return None
@@ -61,13 +92,12 @@ def scene_from_url(url: str) -> ScrapedScene | None:
         scene["title"] = title[0].text_content()
     if year := tree.xpath(f'{ATTRIBUTES}//td[@data-th="Year Released"]'):
         scene["date"] = year[0].text_content()
-    if description := tree.xpath(
-        '//div[contains(@class, "info-details-xl")]//div[contains(@class, "description")]'
-    ):
-        # Older pages split the description into paragraphs, newer ones don't
-        paragraphs = description[0].xpath(".//p") or description[:1]
-        if details := "\n\n".join(p.text_content().strip() for p in paragraphs).strip():
-            scene["details"] = details
+    if (
+        description := tree.xpath(
+            '//div[contains(@class, "info-details-xl")]//div[contains(@class, "description")]'
+        )
+    ) and (details := rendered_text(description[0])):
+        scene["details"] = details
     if artist := tree.xpath(
         '//div[@class="box-inner1"]//span[@class="artist_name_m"]//a/text()'
     ):
