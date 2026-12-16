@@ -1,208 +1,115 @@
 name: "Hustler"
 sceneByURL:
-  # Wordpress custom post type 'hu_video_scenes' is for single scenes
-  - action: scrapeJson
-    url:
-      - hustlerunlimited.com/hu_video_scenes/
-    queryURL: &sceneQuery "https://hustlerunlimited.com/wp-json/wp/v2/{url}"
-    queryURLReplace: &sceneQueryReplace
-      url:
-        - regex: .*hustlerunlimited\.com/([a-z_]+)/([^/?#]+).*
-          with: $1?slug=$2&_embed=wp:term
-    scraper: sceneScraper
-  # Wordpress custom post type 'videos' is for full movies
   - action: scrapeXPath
     url:
       - hustlerunlimited.com/videos/
     scraper: pageScraper
 groupByURL:
-  - action: scrapeJson
+  - action: scrapeXPath
     url:
       - hustlerunlimited.com/videos/
-    queryURL: "https://hustlerunlimited.com/wp-json/wp/v2/{url}"
-    queryURLReplace:
-      url:
-        - regex: .*hustlerunlimited\.com/videos/([^/?#]+).*
-          with: videos?slug=$1&_embed=wp:term
-    scraper: groupScraper
-# Search returns single scenes
+    scraper: pageScraper
 sceneByName:
-  action: scrapeJson
-  queryURL: "https://hustlerunlimited.com/wp-json/wp/v2/hu_video_scenes?search={}&_embed=wp:term"
-  scraper: sceneSearch
+  action: scrapeXPath
+  queryURL: "https://hustlerunlimited.com/videos/?_sf_s={}"
+  scraper: searchScraper
 sceneByQueryFragment:
-  action: scrapeJson
-  queryURL: *sceneQuery
-  queryURLReplace: *sceneQueryReplace
-  scraper: sceneScraper
+  action: scrapeXPath
+  queryURL: "{url}"
+  scraper: pageScraper
 xPathScrapers:
-  # XPath scraper is necessary to get the image, which does _not_ appear in the WP JSON API
-  # but needs to be fetched from Dacast based on
   pageScraper:
     common:
-      $api: //link[@rel="canonical"][contains(@href,"/videos/")]/@href
+      $canonical: //link[@rel="canonical"][contains(@href,"/videos/")]/@href
       $schema: //script[@class="yoast-schema-graph"]
+      $cast: //div[contains(@class,"pornstars-wrapper")]/div[@class="__item"]
     scene:
-      Title:
+      Title: &title
         selector: $schema
         postProcess:
-          - replace:
-              - regex: '(?s).*"name":"Home".*?"name":"HU Videos".*?"name":"([^"]+)".*'
-                with: $1
-          - javascript: |
+          - javascript: &titleFromSchema |
+              const graph = JSON.parse(value)["@graph"] || [];
+              const crumbs = (graph.find((n) => n["@type"] === "BreadcrumbList") || {}).itemListElement || [];
+              if (crumbs.length < 3 || crumbs[1].name !== "HU Videos") return "";
               const named = { amp: "&", quot: '"', apos: "'", nbsp: " ", hellip: "…" };
-              return value.replace(/&(#\d+|amp|quot|apos|nbsp|hellip);/g, (m, e) =>
+              return (crumbs[crumbs.length - 1].name || "").replace(/&(#\d+|amp|quot|apos|nbsp|hellip);/g, (m, e) =>
                 e[0] === "#" ? String.fromCharCode(parseInt(e.slice(1), 10)) : (named[e] || m)
               );
-      URLs: $api
-      Date:
+      URLs: $canonical
+      Date: &date
         selector: $schema
         postProcess:
-          - replace:
-              - regex: '(?s).*"datePublished":"([^"T]+).*'
-                with: $1
+          - javascript: |
+              const graph = JSON.parse(value)["@graph"] || [];
+              const page = graph.find((n) => n["@type"] === "WebPage") || {};
+              return (page.datePublished || "").slice(0, 10);
           - parseDate: "2006-01-02"
       Performers:
+        Name: $cast/h5
+        URLs: $cast/a[@class="coverlink"]/@href
+      # The channel is only shown on listing cards, so look the movie up by title
+      Studio: &studio
         Name:
-          selector: $api
+          selector: $schema
           postProcess:
-            - replace:
-                - regex: .*/videos/([^/?#]+).*
-                  with: "https://hustlerunlimited.com/wp-json/wp/v2/videos?slug=$1&_embed=wp:term&_fields=_links,_embedded"
+            - javascript: *titleFromSchema
+            - javascript: &searchURL |
+                const query = value.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+                return "https://hustlerunlimited.com/videos/?_sf_s=" + encodeURIComponent(query);
             - subScraper:
-                selector: //body
-                postProcess:
-                  - javascript: |
-                      const named = { amp: "&", quot: '"', apos: "'", nbsp: " ", hellip: "…" };
-                      const decode = (s) => s.replace(/&(#\d+|amp|quot|apos|nbsp|hellip);/g, (m, e) =>
-                        e[0] === "#" ? String.fromCharCode(parseInt(e.slice(1), 10)) : (named[e] || m)
-                      );
-                      const re = /"name":"((?:[^"\\]|\\.)*)","slug":"[^"]*","taxonomy":"hu_actors"/g;
-                      const names = [];
-                      let m;
-                      while ((m = re.exec(value)) !== null) {
-                        names.push(decode(m[1].replace(/\\"/g, '"')));
-                      }
-                      return names.join(";");
-          split: ";"
-      Tags:
-        Name:
-          selector: $api
-          postProcess:
-            - replace:
-                - regex: .*/videos/([^/?#]+).*
-                  with: "https://hustlerunlimited.com/wp-json/wp/v2/videos?slug=$1&_embed=wp:term&_fields=_links,_embedded"
-            - subScraper:
-                selector: //body
-                postProcess:
-                  - javascript: |
-                      const named = { amp: "&", quot: '"', apos: "'", nbsp: " ", hellip: "…" };
-                      const decode = (s) => s.replace(/&(#\d+|amp|quot|apos|nbsp|hellip);/g, (m, e) =>
-                        e[0] === "#" ? String.fromCharCode(parseInt(e.slice(1), 10)) : (named[e] || m)
-                      );
-                      const re = /"name":"((?:[^"\\]|\\.)*)","slug":"[^"]*","taxonomy":"video_tags"/g;
-                      const names = [];
-                      let m;
-                      while ((m = re.exec(value)) !== null) {
-                        names.push(decode(m[1].replace(/\\"/g, '"')));
-                      }
-                      return names.join(";");
-          split: ";"
-      Studio:
-        Name:
-          selector: $api
-          postProcess:
-            - replace:
-                - regex: .*/videos/([^/?#]+).*
-                  with: "https://hustlerunlimited.com/wp-json/wp/v2/videos?slug=$1&_embed=wp:term&_fields=_links,_embedded"
-            - subScraper:
-                selector: //body
-                postProcess:
-                  - javascript: |
-                      const named = { amp: "&", quot: '"', apos: "'", nbsp: " ", hellip: "…" };
-                      const decode = (s) => s.replace(/&(#\d+|amp|quot|apos|nbsp|hellip);/g, (m, e) =>
-                        e[0] === "#" ? String.fromCharCode(parseInt(e.slice(1), 10)) : (named[e] || m)
-                      );
-                      const re = /"name":"((?:[^"\\]|\\.)*)","slug":"[^"]*","taxonomy":"video_studio"/g;
-                      const m = re.exec(value);
-                      return m ? decode(m[1].replace(/\\"/g, '"')) : "";
+                # only trust a title search that found exactly one movie
+                selector: //h6/a[contains(@href,"_sft_video_channels")][count(//a[@class="coverlink"])=1]
+            - map:
+                HUSTLER: Hustler
+      # Newer movies have a Dacast player whose API has a 1080p still,
+      # the rest only have the listing thumbnail
       Image:
-        selector: //script[contains(text(),"CONTENT_ID_1")]
+        selector: //script[contains(text(),"CONTENT_ID_1")] | $schema[not(//script[contains(text(),"CONTENT_ID_1")])]
         postProcess:
-          - replace:
-              - regex: '(?s).*CONTENT_ID_1 = "([^"]+)".*'
-                with: "https://playback.dacast.com/content/info?contentId=$1&provider=default"
-          - subScraper:
-              selector: //body
-              postProcess:
-                - replace:
-                    - regex: '(?s).*"thumbnailUrl":"([^"]+)".*'
-                      with: $1
-jsonScrapers:
-  sceneScraper:
-    scene:
-      Title:
-        selector: 0.title.rendered
-        postProcess: &decodeEntities
           - javascript: |
+              const dacast = value.match(/CONTENT_ID_1 = "([^"]+)"/);
+              if (dacast) return "https://playback.dacast.com/content/info?provider=default&contentId=" + dacast[1];
+              const graph = JSON.parse(value)["@graph"] || [];
+              const crumbs = (graph.find((n) => n["@type"] === "BreadcrumbList") || {}).itemListElement || [];
+              if (crumbs.length < 3 || crumbs[1].name !== "HU Videos") return "";
               const named = { amp: "&", quot: '"', apos: "'", nbsp: " ", hellip: "…" };
-              return value.replace(/&(#\d+|amp|quot|apos|nbsp|hellip);/g, (m, e) =>
+              const title = (crumbs[crumbs.length - 1].name || "").replace(/&(#\d+|amp|quot|apos|nbsp|hellip);/g, (m, e) =>
                 e[0] === "#" ? String.fromCharCode(parseInt(e.slice(1), 10)) : (named[e] || m)
               );
-      URLs: 0.link
-      Performers:
-        Name: 0._embedded.wp:term|@flatten|#(taxonomy=="hu_actors")#.name
-      Date:
-        selector: 0.date
-        postProcess:
-          - parseDate: "2006-01-02T15:04:05"
-      Tags:
-        Name:
-          selector: 0._embedded.wp:term|@flatten|#(taxonomy=="video_tags")#.name
-          postProcess: *decodeEntities
-      Studio:
-        Name:
-          selector: "0"
-          postProcess:
-            - javascript: |
-                const groups = (JSON.parse(value)._embedded || {})["wp:term"] || [];
-                const terms = [].concat.apply([], groups);
-                const pick = (tax) =>
-                  (terms.find((t) => t && t.taxonomy === tax) || {}).name || "";
-                const name = pick("video_studio") || pick("video_channels");
-                const named = { amp: "&", quot: '"', apos: "'", nbsp: " ", hellip: "\u2026" };
-                return (name === "HUSTLER" ? "Hustler" : name).replace(
-                  /&(#\d+|amp|quot|apos|nbsp|hellip);/g,
-                  (m, e) =>
-                    e[0] === "#" ? String.fromCharCode(parseInt(e.slice(1), 10)) : named[e] || m
-                );
-
-  sceneSearch:
-    scene:
-      Title:
-        selector: "#.title.rendered"
-        postProcess: *decodeEntities
-      URLs: "#.link"
-      Date:
-        selector: "#.date"
-        postProcess:
-          - parseDate: "2006-01-02T15:04:05"
-
-  groupScraper:
+              const query = title.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+              return "https://hustlerunlimited.com/videos/?_sf_s=" + encodeURIComponent(query);
+          - subScraper:
+              selector: //div[contains(@class,"__imgwrap")][count(//a[@class="coverlink"])=1]/img/@src | //body[not(.//div)]
+              postProcess:
+                - javascript: |
+                    if (value.startsWith("/")) return "https://hustlerunlimited.com" + value;
+                    const thumb = value.match(/"thumbnailUrl":"([^"]+)"/);
+                    return thumb ? thumb[1].replace(/\\\//g, "/") : "";
     group:
-      Name:
-        selector: 0.title.rendered
-        postProcess: *decodeEntities
-      URLs: 0.link
-      Date:
-        selector: 0.date
+      Name: *title
+      URLs: $canonical
+      Date: *date
+      Studio: *studio
+      FrontImage:
+        selector: $schema
         postProcess:
-          - parseDate: "2006-01-02T15:04:05"
-      Studio:
-        Name:
-          selector: 0._embedded.wp:term|@flatten|#(taxonomy=="video_studio")#.name|0
-          postProcess: *decodeEntities
-      Tags:
-        Name:
-          selector: 0._embedded.wp:term|@flatten|#(taxonomy=="video_tags")#.name
-          postProcess: *decodeEntities
+          - javascript: *titleFromSchema
+          - javascript: *searchURL
+          - subScraper:
+              selector: //div[contains(@class,"__imgwrap")][count(//a[@class="coverlink"])=1]/img/@src
+              postProcess:
+                - replace:
+                    - regex: .*/hh-thumbnail/(\d+)\.jpg$
+                      with: https://hustlerunlimited.com/hh-dvd/${1}_poster.webp
+  searchScraper:
+    common:
+      $card: //div[contains(@class,"__imgwrap")]
+    scene:
+      Title: $card/a[@class="coverlink"]
+      URLs: $card/a[@class="coverlink"]/@href
+      Image:
+        selector: $card/img/@src
+        postProcess:
+          - replace:
+              - regex: ^/
+                with: https://hustlerunlimited.com/
