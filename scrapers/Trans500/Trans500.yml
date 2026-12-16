@@ -8,19 +8,19 @@ sceneByURL:
     scraper: sceneScraper
   - action: scrapeXPath
     url:
+      - ikillitts.com/tour/
       - transatplay.com/tour/
+      - tsgirlfriendexperience.com/tour/
     queryURL: "{url}"
     queryURLReplace:
-      # transatplay sends a broken redirect but we can rewrite it
+      # these domains send a broken redirect but we can rewrite it
       url:
-        - regex: transatplay\.com
+        - regex: (ikillitts|transatplay|tsgirlfriendexperience)\.com
           with: trans500.com
     scraper: sceneScraper
   - action: scrapeXPath
     url:
-      - ikillitts.com/tour/
       - trans500.com/tourespanol
-      - tsgirlfriendexperience.com/tour/
     scraper: sceneScraperEspanol
 
 xPathScrapers:
@@ -65,8 +65,9 @@ xPathScrapers:
         selector: &imageSelEspanol //video/@poster|//meta[@name="twitter:image0"]/@content
         postProcess:
           - replace:
-              - regex: "^http:"
-                with: "https:"
+              # the poster's cloudfront host no longer resolves
+              - regex: ^https?://[^/]+/
+                with: https://www.trans500.com/
       Studio:
         Name:
           selector: //div[@class="scene-infobrick"][contains(text(), "Categories:")]/a
