@@ -16,91 +16,77 @@ performerByURL:
   - action: scrapeXPath
     url:
       - studsvr.com/pornstar
-    scraper: studPerformer  
+    scraper: studPerformer
 xPathScrapers:
-  sceneScraper:
-    common: &commonCommon
-      $script: //script[@type='application/ld+json' and contains(text(), '"VideoObject"')]/text()
-    scene:
-      Details: &commonDetails
-        selector: $script
-        postProcess:
-          - replace:
-              - regex: '.+description": "*([^"]+)".+'
-                with: "$1"
-              - regex: "&amp;"
-                with: "&"
-              - regex: "&quot;"
-                with: "\""
-              - regex: "&#039;"
-                with: "'"
-              - regex: ' in .+'
-                with: ""
-      Date: &commonDate
-        selector: $script
-        postProcess:
-          - replace:
-              - regex: '.+datePublished": "*([^"]+)".+'
-                with: "$1"
-          - parseDate: 2006-01-02 15:04:05
-      Image: &commonImage
-        selector: $script
-        postProcess:
-          - replace:
-              - regex: '.+thumbnailUrl": "(http[^"]+)".+'
-                with: "$1"
-      Studio: &commonStudio
-        Name:
-          selector: //span[@class="scene-title"]/a/text()
-      Tags: &commonTags
-        Name: //p[@class="scene-categories"]/a
-      Performers: &commonPerformers
-        Name: //div[@class="scene-synopsis"]/h1[@class="scene-name"]/span[@class="scene-actors"]/a
   vrSceneScraper:
-    common: *commonCommon
-    scene: 
-      Title: //h1[@class="h5 video-title"]
-      Details: *commonDetails
+    common:
+      $script: //script[@type="application/ld+json"][contains(., '"VideoObject"')]
+      $title: //h1[@class="h5 video-title"]
+    scene:
+      Title:
+        selector: $title/text()[last()]
+        postProcess:
+          - replace:
+              - regex: ^\s*in\s+
+                with: ""
+      Details: //p[@class="video-synopsis"]
+      Date: &date
+        selector: $script
+        postProcess:
+          - javascript: |
+              return (JSON.parse(value).datePublished || "").slice(0, 10);
+          - parseDate: 2006-01-02
+      Image:
+        selector: //dl8-video/@poster
+        postProcess: &https
+          - replace:
+              - regex: ^//
+                with: https://
       Studio:
-        Name: 
-          fixed: "StudsVR"
+        Name:
+          fixed: StudsVR
       Tags:
         Name: //p[@class="video-categories"]/a
-      Date: *commonDate
-      Image: *commonImage
-      Performers: 
-        Name: //h1[@class="h5 video-title"]/a
+      Performers:
+        Name: $title/a
+        URLs: $title/a/@href
   regularSceneScraper:
-    common: *commonCommon
-    scene: 
+    common:
+      $script: //script[@type="application/ld+json"][contains(., '"VideoObject"')]
+      $heading: //h1[@class="scene-name"]
+    scene:
       Title:
         selector: $script
         postProcess:
-          - replace:
-              - regex: '.+name": "([^"]+)".+'
-                with: "$1"
-              - regex: "&amp;"
-                with: "&"
-              - regex: "&quot;"
-                with: "\""
-              - regex: "&#039;"
-                with: "'"
-              - regex: ' in .+'
-                with: ""
-      Details: *commonDetails
-      Studio: *commonStudio
-      Tags: *commonTags
-      Date: *commonDate
-      Performers: *commonPerformers
-      Image: *commonImage
+          - javascript: |
+              return (JSON.parse(value).name || "")
+                .replace(/ in .+$/, "")
+                .replace(/&quot;/g, '"')
+                .replace(/&#0*39;/g, "'")
+                .replace(/&amp;/g, "&");
+      Details: //p[@class="scene-copy"]/text()
+      Date: *date
+      Image:
+        selector: $script
+        postProcess:
+          - javascript: |
+              return (JSON.parse(value).thumbnailUrl || "").replace(/\d+x\d+c\.jpg$/, "1279x719c.jpg");
+      Studio:
+        Name: $heading/span[@class="scene-title"]/a
+      Tags:
+        Name: //p[@class="scene-categories"]/a
+      Performers:
+        Name: $heading/span[@class="scene-actors"]/a
+        URLs: $heading/span[@class="scene-actors"]/a/@href
+      URLs: //link[@rel="canonical"]/@href
   studPerformer:
     performer:
       Name:
         selector: //h1[@class="stud-name"]
         postProcess:
           - replace:
-            - regex: "Pornstar "
-              with: ""
+              - regex: ^Pornstar\s+
+                with: ""
       Height:
         selector: //p[span="Height:"]/text()[last()]
         postProcess:
@@ -112,25 +98,17 @@ xPathScrapers:
       PenisLength:
         selector: //p[span="Penis:"]/text()[last()]
         postProcess:
-          - replace:
-              - regex: ^
-                with: 0'
-          - feetToCm: true
-      Image: 
+          - javascript: |
+              const inches = parseFloat(value);
+              return isNaN(inches) ? "" : (inches * 2.54).toFixed(1);
+      Images:
         selector: //img[@alt="Stud photo"]/@src
-        postProcess:
-          - replace:
-            - regex:  ^
-              with: "https:"
-      
+        postProcess: *https
+      URLs: //link[@rel="canonical"]/@href
   regularPerformer:
     performer:
       Name: //h1[@class="pornstar-name"]
-      Image: 
-        selector: //div[@class="col col-sm-5 col-lg-3 col-12 pornstar-image"]/img/@src
-        postProcess:
-          - replace:
-            - regex:  ^
-              with: "https:"
-
-# Last Updated March 30, 2026
+      Images:
+        selector: //div[contains(@class, "pornstar-image")]/img/@src
+        postProcess: *https
+      URLs: //link[@rel="canonical"]/@href
