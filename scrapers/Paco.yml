@@ -35,7 +35,17 @@ jsonScrapers:
       Image: ThumbHigh
       Tags:
         Name: UCNAMEEn
-      Details: DescEn
+      Details:
+        selector: "[DescEn,Desc]"
+        concat: "|" # get rid of empty result
+        split: "|"
+        postProcess:
+          - replace:
+              # runs on the joined string, before the split
+              - regex: \s*\|\s*
+                with: "|"
+              - regex: ^\s+|\s+$
+                with: ""
       Code: MovieID
       URLs:
         selector: MovieID
