@@ -30,8 +30,11 @@ jsonScrapers:
         split: "|"
         postProcess:
           - replace:
-              - regex: ^\s+(.+)\s+$
-                with: $1
+              # runs on the joined string, before the split
+              - regex: \s*\|\s*
+                with: "|"
+              - regex: ^\s+|\s+$
+                with: ""
       Date: Release
       Code: MovieID
       Image: ThumbHigh
