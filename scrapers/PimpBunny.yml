@@ -4,6 +4,18 @@ sceneByURL:
     url:
       - pimpbunny.com/videos/
     scraper: sceneScraper
+sceneByFragment:
+  action: scrapeXPath
+  queryURL: https://pimpbunny.com/videos/{filename}/
+  queryURLReplace:
+    filename:
+      - regex: \.[^.]+$
+        with: ""
+      - regex: "[^a-zA-Z0-9]+"
+        with: "-"
+      - regex: "(^-|-$)"
+        with: ""
+  scraper: sceneScraper
 performerByURL:
   - action: scrapeXPath
     url:
