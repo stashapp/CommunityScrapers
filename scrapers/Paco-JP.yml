@@ -40,6 +40,14 @@ jsonScrapers:
       Details:
         selector: "[Desc,DescEn]"
         concat: "|" # get rid of empty result Desc
+        split: "|"
+        postProcess:
+          - replace:
+              # runs on the joined string, before the split
+              - regex: \s*\|\s*
+                with: "|"
+              - regex: ^\s+|\s+$
+                with: ""
       URLs:
         selector: MovieID
         postProcess:
