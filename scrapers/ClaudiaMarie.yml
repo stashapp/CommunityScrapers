@@ -7,8 +7,7 @@ sceneByURL:
 xPathScrapers:
   sceneScraper:
     scene:
-      Title:
-        selector: //h2
+      Title: //h2
       Date:
         selector: //span[@class="update_date"]
         postProcess:
@@ -17,11 +16,11 @@ xPathScrapers:
         Name: //span[@class="tour_update_models"]/a
       Tags:
         Name: //span[@class="tour_update_tags"]/a
-      Details:
-        selector: //span[@class="latest_update_description"]
-      Image:
-        selector: //meta[@property="og:image"]/@content
+      # The visible description is cut short, the trailer link carries all of it
+      Details: >-
+        //div[@class="update_image"]/a/@title[normalize-space()]
+        | //span[@class="latest_update_description"][not(//div[@class="update_image"]/a/@title[normalize-space()])]
+      Image: //meta[@property="og:image"]/@content
       Studio:
         Name:
           fixed: ClaudiaMarie
-# Last Updated June 01, 2021
