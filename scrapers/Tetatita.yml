@@ -1,0 +1,32 @@
+name: Tetatita
+sceneByURL:
+  - action: scrapeXPath
+    url:
+      - tetatita.com/
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: (tetatita\.com)/(?:(?:en|us|fr|pt|de|it|ja)/)?
+          with: $1/en/
+    scraper: sceneScraper
+
+xPathScrapers:
+  sceneScraper:
+    scene:
+      Title: //h1
+      Date:
+        selector: //script[@type="application/ld+json"][contains(., '"VideoObject"')]
+        postProcess:
+          - javascript: |
+              const date = JSON.parse(value).uploadDate;
+              return date ? date.slice(0, 10) : "";
+      Image: //video[@id="trailer-player"]/@poster
+      Studio:
+        Name:
+          fixed: Tetatita
+      Tags:
+        Name: //dl[contains(@class, "facts")]//a[contains(@href, "/categories/") or contains(@href, "/tags/")]
+      URLs: //link[@rel="canonical"]/@href
+
+driver:
+  useSurf: true
