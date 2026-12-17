@@ -10,6 +10,10 @@ sceneByURL:
       - transbella.com
       - vipsexvault.com
     scraper: sceneScraper
+  - action: scrapeXPath
+    url:
+      - rawerotic.com/watch
+    scraper: rawEroticScraper
   - action: script
     url: &ayloURLs
       - letsdoeit.com/scene/
@@ -27,6 +31,10 @@ galleryByURL:
       - python
       - LetsDoeIt.py
       - gallery-by-url
+  - action: scrapeXPath
+    url:
+      - rawerotic.com/albums
+    scraper: rawEroticScraper
 
 sceneByFragment:
   action: script
@@ -55,6 +63,10 @@ performerByURL:
       - transbella.com/models/
       - vipsexvault.com/models/
     scraper: performerScraper
+  - action: scrapeXPath
+    url:
+      - rawerotic.com/models
+    scraper: rawEroticScraper
   - action: script
     url:
       - letsdoeit.com/model/
@@ -91,9 +103,10 @@ xPathScrapers:
       $details: //div[@class="row sides-xs"]
       $letsdoeit: //div[@class="-mvd-grid-more"]//span/a[@class="-mvd-list-url"]
     scene:
-      Title: //meta[@property='og:title']/@content
-      Details: //div[@class='-mvd-description']/text() | //read-even-more/text()
-      Date:
+      Title: &title //meta[@property='og:title']/@content
+      URLs: &canonical //link[@rel='canonical']/@href
+      Details: &details //div[@class='-mvd-description']/text() | //read-even-more/text()
+      Date: &date
         selector: //meta[@itemprop='uploadDate']/@content | //div[@class='-mvd-grid-stats']
         postProcess:
           - replace:
@@ -101,7 +114,7 @@ xPathScrapers:
                 with: $1
           - parseDate: Jan 2, 2006
           - parseDate: 2006-01-02T15:04:05-07:00
-      Image:
+      Image: &image
         selector: //div[@class='video-container']//img[not(contains(@src, '.svg'))]/@src
         postProcess:
           - replace:
@@ -157,3 +170,89 @@ xPathScrapers:
       FakeTits: *performerTits
       Details: *performerDetails
       Images: *performerImage
+
+  # Same CMS, but pages have no channel link and the model pages are laid out differently
+  rawEroticScraper:
+    scene:
+      Title: *title
+      URLs: *canonical
+      Details: *details
+      Date: *date
+      Image: *image
+      Tags:
+        Name: //div[@class='-mvd-grid-more-title' and contains(text(),'Information')]/following-sibling::div//a
+      Studio: &rawEroticStudio
+        Name:
+          fixed: RawErotic
+      Performers:
+        URLs: &rawEroticPerformerURL //div[@class='-mvd-grid-actors']//a[contains(@href,'/models')]/@href
+        Name: //div[@class='-mvd-grid-actors']//a[contains(@href,'/models')]
+        Gender: &rawEroticGender
+          fixed: Female
+        HairColor:
+          selector: *rawEroticPerformerURL
+          postProcess:
+            - subScraper: &rawEroticHair
+                selector: //div[span[(@class='girl-info-label') and contains(.,'Hair')]]/span[@class='girl-info-info']/text()
+        EyeColor:
+          selector: *rawEroticPerformerURL
+          postProcess:
+            - subScraper: &rawEroticEyes
+                selector: //div[span[(@class='girl-info-label') and contains(.,'Eyes')]]/span[@class='girl-info-info']/text()
+        Height:
+          selector: *rawEroticPerformerURL
+          postProcess:
+            - subScraper: &rawEroticHeight
+                selector: //div[span[(@class='girl-info-label') and contains(.,'Height')]]/span[@class='girl-info-info']/text()
+        Country:
+          selector: *rawEroticPerformerURL
+          postProcess:
+            - subScraper: &rawEroticCountry
+                selector: //div[span[(@class='girl-info-label') and contains(.,'Nationality')]]/span[@class='girl-info-info']/text()
+        Details:
+          selector: *rawEroticPerformerURL
+          postProcess:
+            - subScraper: &rawEroticDetails
+                selector: //div[@class='girl-description']
+        Images:
+          selector: *rawEroticPerformerURL
+          postProcess:
+            - subScraper: &rawEroticImage
+                selector: //svg[contains(@class,'girl-image')]/@data-bg
+        Measurements:
+          selector: *rawEroticPerformerURL
+          postProcess:
+            - subScraper: &rawEroticMeasurements
+                selector: >
+                  //div[span[(@class='girl-info-label') and contains(.,'Bust')]]/span[@class='girl-info-info']/text()
+                  | //div[span[(@class='girl-info-label') and contains(.,'Waist')]]/span[@class='girl-info-info']/text()
+                  | //div[span[(@class='girl-info-label') and contains(.,'Hips')]]/span[@class='girl-info-info']/text()
+                concat: "-"
+                postProcess:
+                  - replace:
+                      # unknown values are published as a literal N/A
+                      - regex: .*N/A.*
+                        with: ""
+    performer:
+      Name: //h1
+      Gender: *rawEroticGender
+      Country: *rawEroticCountry
+      Height: *rawEroticHeight
+      HairColor: *rawEroticHair
+      EyeColor: *rawEroticEyes
+      Measurements: *rawEroticMeasurements
+      Details: *rawEroticDetails
+      Images: *rawEroticImage
+      URLs: *canonical
+    gallery:
+      Title: //h1
+      URLs: *canonical
+      Date:
+        selector: //div[@class='-a-panel-date']/text()
+        postProcess:
+          - parseDate: Jan 2, 2006
+      Studio: *rawEroticStudio
+      Performers:
+        Name: //div[@class='-a-panel-actors']//a
+        URLs: //div[@class='-a-panel-actors']//a/@href
+        Gender: *rawEroticGender
