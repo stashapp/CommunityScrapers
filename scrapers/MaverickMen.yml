@@ -21,12 +21,19 @@ xPathScrapers:
       Title:
         selector: $container//h2/text()
         postProcess:
-        - replace:
-          - regex: " teaser$"
-            with: ""
+          - replace:
+              - regex: " teaser$"
+                with: ""
       Details:
-        selector: $container//div[@class="description-wrapper"]/p/text()
-      # Image only in iframe, inaccessible
+        selector: $container//div[@class="description-wrapper"]/p
+        concat: "\n\n"
+      # the player is an iframe, but its poster is left in the page inside an HTML comment
+      Image:
+        selector: $container//comment()[contains(., "/m/r/image/")]
+        postProcess:
+          - replace:
+              - regex: (?s).*?src="([^"?]+/m/r/image/[^"?]+)[^"]*".*
+                with: $1?size=9999x9999
       Studio:
         Name:
           fixed: Maverick Men Directs
@@ -40,19 +47,19 @@ xPathScrapers:
     scene:
       Title: $post//h1[@id="view_title"]
       Details:
-        selector: //div[@class="oneup_leftcol"]/span[@id="view_description"]/p/text()
+        selector: //span[@id="view_description"]//p
         concat: "\n\n"
       Image:
         selector: //div[@class="oneup"]//div[@class="main_vid"]//img/@src
         postProcess:
           - replace:
-            - regex: \?size=\d+x\d+
-              with: "?size=9999x9999"
+              - regex: \?size=\d+x\d+
+                with: "?size=9999x9999"
       Studio:
         Name:
           fixed: Maverick Men
       Date:
-        selector: //div[@class="oneup_leftcol"]/text()[1]
+        selector: //div[@class="oneup_leftcol"]/strong[contains(., "Released")]/following-sibling::text()[1]
         postProcess:
           - parseDate: 01/02/06
   mmTrailer:
@@ -61,10 +68,12 @@ xPathScrapers:
       $entry: //div[contains(@class, "post")]/div[@class="entry"]
     scene:
       Title: $post/h2
+      URLs: //link[@rel="canonical"]/@href
       Details:
-        selector: $entry//p[not(@class)]
-        concat: ""
-      # image in iframe, cannot be scraped
+        selector: $entry//p[not(@class)][normalize-space()]
+        concat: "\n\n"
+      # the video is an iframe, the post's stills are the only images
+      Image: $entry//img[contains(@class, "wp-image")]/@src
       Studio:
         Name:
           fixed: Maverick Men
@@ -72,9 +81,8 @@ xPathScrapers:
         selector: $entry/p[@class="postmetadata alt"]/small/text()[1]
         postProcess:
           - replace:
-            - regex: '.+on \w+, (\w+ \d{1,2}\w+, \d{4}) at.+'
-              with: $1
-            - regex: st|nd|rd|th
-              with: ""
+              - regex: '.+on \w+, (\w+ \d{1,2}\w+, \d{4}) at.+'
+                with: $1
+              - regex: st|nd|rd|th
+                with: ""
           - parseDate: January 2, 2006
-# Last Updated March 13, 2025
