@@ -171,7 +171,10 @@ xPathScrapers:
       Date:
         selector: ($details//h5[contains(text(), "Details")]/text())[1]
         postProcess: *ppDate
-      Image: //meta[@property="og:image"][$details]/@content
+      # og:image is a 640x360 still on half of these sites, the player has the 1280x720 cover
+      Image: >-
+        //div[@id="playerWrap"]/img/@src |
+        //meta[@property="og:image"][$details][not(//div[@id="playerWrap"]/img)]/@content
       Tags:
         Name: $details//h5[contains(., "Categories")]/a/text()
   performerScraper:
