@@ -10,7 +10,7 @@ xPathScrapers:
     scene:
       Title: //span[@class='update_title']
       Details: //span[@class='latest_update_description']
-      URL: //link[@rel="canonical"]/@href
+      URLs: //link[@rel="canonical"]/@href
       Date:
         selector: //span[@class='availdate']
         postProcess:
@@ -26,6 +26,8 @@ xPathScrapers:
         selector: //img[@class='stdimage large_update_thumb left thumbs']/@src
         postProcess:
           - replace:
+              # the -Nx tiers are 664x468 crops of this original, scaled up
+              - regex: (-[1-4]x)?\.jpg$
+                with: -full.jpg
               - regex: ^
                 with: https://www.bondagecafe.com/
-# Last Updated August 30, 2022
