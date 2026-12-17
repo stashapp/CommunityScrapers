@@ -11,20 +11,19 @@ xPathScrapers:
       $performerTitle: //div[@id="wide-content"]/div/h1/text()
       $idDate: //p[@class="byliner"]/text()[1]
     scene:
-      Title:
-        selector: $performerTitle
+      Title: $performerTitle
       Code:
         selector: $idDate
         postProcess:
           - replace:
-            - regex: '#(\d+).*'
-              with: $1
+              - regex: '#(\d+).*'
+                with: $1
       Date:
         selector: $idDate
         postProcess:
           - replace:
-            - regex: .*(\d{4}-\d{2}-\d{2})
-              with: $1
+              - regex: .*(\d{4}-\d{2}-\d{2})
+                with: $1
       Details:
         selector: //p[@class="updatedesc"]/text()
         concat: "\n\n"
@@ -33,26 +32,30 @@ xPathScrapers:
           selector: $performerTitle
           postProcess:
             - replace:
-              - regex: (.*) vs\.? (.*)
-                with: $1
+                - regex: (.*) vs\.? (.*)
+                  with: $1
           split: " & "
       Tags:
-        Name:
-          selector: //p[@class="titletags"]/a/text()
+        Name: //p[@class="titletags"]/a
       Studio:
         Name:
           fixed: Bondage Junkies
       Image:
-        selector: //div[@id="wide-content"]//img[1]/@src
+        # the first image can be the "new" badge, and the stills on the page are 320x180
+        selector: //div[@id="wide-content"]//img[contains(@src, "/images/preview/")]/@src
         postProcess:
-        - replace:
-          - regex: ^
-            with: https://bondagejunkies.com
-      URL:
-        selector: //div[@id="wide-content"]//a[@class="updatebtn"][2]/@href
+          - replace:
+              - regex: -(sm|lg)-\d+\.jpg$
+                with: -full-1.jpg
+              - regex: ^
+                with: https://bondagejunkies.com
+      URLs:
+        # there are no per-update pages, the site links to an update by searching for its number
+        # a search can return several updates, so only the first one's links are taken
+        selector: >-
+          //p[@class="byliner"][not(preceding::p[@class="byliner"])]/text()[1] |
+          //div[@id="wide-content"]//a[@class="updatebtn"][contains(@href, "clips4sale.com")][count(preceding::p[@class="byliner"])=1]/@href
         postProcess:
-        - replace:
-          - regex: /join
-            with:
-
-# Last Updated February 07, 2026
+          - replace:
+              - regex: ^#(\d+).*
+                with: https://bondagejunkies.com/updates?s=$1
