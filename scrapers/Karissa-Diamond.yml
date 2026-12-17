@@ -13,35 +13,34 @@ galleryByURL:
 
 xPathScrapers:
   sceneScraper:
+    # a removed set redirects to the listing, which has no setTitle
+    common: &common
+      $set: //div[@id="setTitle"]
     scene:
-      Title: //div[@id="setTitle"]/text()
-      URLs: //meta[@property='og:url']/@content
-      Studio:
-        Name:
-          fixed: "Karissa Diamond"
-      Date:
+      Title: &title $set/text()
+      URLs: &urls //meta[@property="og:url"][$set]/@content
+      Studio: &studio
+        Name: &karissa
+          selector: $set
+          postProcess:
+            - replace:
+                - regex: ^.+$
+                  with: Karissa Diamond
+      Date: &date
         selector: //div[@id="setDate"]/text()
         postProcess:
           - parseDate: January 02, 2006
-      Tags:
-        Name: //div[@class[contains(.,'hidden')]]//a[@class='tag']/text()
-      Performers:
-        Name:
-          fixed: "Karissa Diamond"
-      Image: //meta[@property="og:image"]/@content
+      Tags: &tags
+        Name: //div[@class[contains(.,"hidden")]]//a[@class="tag"]
+      Performers: &performers
+        Name: *karissa
+      Image: //meta[@property="og:image"][$set]/@content
   galleryScraper:
+    common: *common
     gallery:
-      Title: //div[@id="setTitle"]/text()
-      URLs: //meta[@property="og:url"]/@content
-      Studio:
-        Name:
-          fixed: "Karissa Diamond"
-      Date:
-        selector: //div[@id="setDate"]/text()
-        postProcess:
-          - parseDate: January 02, 2006
-      Tags:
-        Name: //div[@class[contains(.,"hidden")]]//a[@class="tag"]/text()
-      Performers:
-        Name:
-          fixed: "Karissa Diamond"
+      Title: *title
+      URLs: *urls
+      Studio: *studio
+      Date: *date
+      Tags: *tags
+      Performers: *performers
