@@ -60,7 +60,4 @@ xPathScrapers:
                 THE FLOURISH XXX: The Flourish XXX
         URLs: //base/@href
 driver:
-  headers:
-    # the default Go User-Agent gets the site logo in place of the cover
-    - Key: User-Agent
-      Value: stash-scraper/1.0
+  useSurf: true
