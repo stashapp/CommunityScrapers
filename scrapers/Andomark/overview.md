@@ -13,12 +13,14 @@ Scraper has been tested on 2026-12-15
 | Brad Sterling            | https://bradsterling.elxcomplete.com/updates/BradSterlingWelcomeToMyRoomfAlixLynx.html                                       | oldStyle                       |
 | Brit Studio              | https://britstudio.xxx/scenes/Rae-Fucks-Herself-With-A-Dildo-Until-She-Cums_vids.html                                        | newStyle                       |
 | Brittany Andrews         | https://brittanyandrews.com/updates/Newly-Single-and-Ready-for-Cock.html                                                     | oldStyle                       |
+| Broke Model              | https://free.brokemodel.com/tour/updates/MARLEY-BRINX---Hot-Porn-Star-Gets-Fucked-During-AVN.html                            | oldStyle                       |
 | CFNM Games               | https://www.cfnmgames.com/scenes/bj-challenge_vids.html                                                                      | proSceneWithImgFallbackScraper |
 | Calisa Bliss             | https://calisabliss.com/updates/Experimental-Treatment.html                                                                  | oldStyle                       |
 | Cannon Productions       | https://cannonprod.com/scenes/Kylei-Ellish-Kylei-Takes-On-Dani-Big-Dick_vids.html                                            | newStyle                       |
 | Charlie Forde            | https://charlieforde.com/scenes/Bump-In-The-Night_vids.html                                                                  | newStyle                       |
 | Charm Models             | https://charmmodels.net/updates/Selena-I-love-myself.html                                                                    | setpreviewStyle                |
 | ChocolatePOV             | https://chocolatepov.com/updates/WillTileXXXSoles-SHLU1119.html                                                              | oldStyle                       |
+| Clara Dee                | https://claradeevids.com/access/scenes/30-Second-Cum-Countdown-Challenge_vids.html                                           | proSceneWithImgFallbackScraper |
 | Cum Perfection           | https://www.cumperfection.com/scenes/a-please_vids.html                                                                      | proSceneScraper                |
 | Dallas Diamondz          | https://www.dallasdiamondz.com/tour/updates/AFUN3WAY.html                                                                    | oldStyle                       |
 | Darkko TV                | https://darkkotv.com/scenes/connie-perignon-blowbang-2026_vids.html                                                          | newStyle                       |
@@ -39,6 +41,7 @@ Scraper has been tested on 2026-12-15
 | Granny Cums Here         | https://www.grannycumshere.com/tour/updates/4GRANNIESandsomeBBC.html                                                         | oldStyle                       |
 | HollyHotWife             | https://hollyhotwife.elxcomplete.com/updates/SofieMarieXXXAVNHollyHotwifeBBC.html                                            | oldStyle                       |
 | Hot Wife Rio             | https://hotwiferio.com/newtour/updates/busty-beauties.html                                                                   | oldStyle                       |
+| House of Fyre            | https://www.houseofyre.com/scenes/Jugs-for-Wiener-Hugs-Sarah-Arabic_vids.html                                                | newStyle                       |
 | Hungarian Honeys         | https://www.hungarianhoneys.com/tour/updates/Stunning-In-A-Bikini-Video.html                                                 | oldStyle                       |
 | International Nudes      | https://internationalnudes.com/updates/RavenswallowsFunGirl.html                                                             | oldStyle                       |
 | Johnny Goodluck          | https://johnnygoodluck.com/updates/Clown-Threesome.html                                                                      | oldStyle                       |
