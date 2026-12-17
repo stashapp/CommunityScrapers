@@ -6,6 +6,8 @@ sceneByURL:
     scraper: sceneScraper
 xPathScrapers:
   sceneScraper:
+    common:
+      $guests: contains("|aiden-starr|alexandra|alisa-horakova|ana-foxxx|april-bigass|baby-sid|bonieboy|bruce-morgan|cadence-lux|casey-calvert|celestina-blooms|charlee-chaste|charlotte-sartre|chris-marxxx|cj-sloan|diego|dillon-diaz|dolly-dyson|eli-cross|eliza-eves|ema-lee|flightlifemars|gia-derza|indy-lix|irisxjase|jureka-del-mar|katty-west|kira-noir|lina-arian|little-puck|lydia-black|maddie-wren|maidens-place|mickey-mod|mya-quinn|nova-flame|nuria-millan|piss-whore|pixie-bell|pixie-pink|rachel-rivers|rebel-rhyder|sophia-burns|sophia-locke|victoria-voxxx|", concat("|", substring-after(@href, "/video-tags/"), "|"))
     scene:
       Title: //h1[@id="video_title"]
       Date:
@@ -14,23 +16,24 @@ xPathScrapers:
           - parseDate: 2 Jan 2006
       Performers:
         Name:
-          selector: //h1[@id="video_title"]
+          selector: //div[@id="video_tags"]/a[$guests]
+          concat: "|"
           postProcess:
-            - replace:
-                - regex: .*
-                  with: "Bruce,Morgan"
-          split: ","
+            - javascript: |
+                const names = {
+                  "Bruce & Morgan": "Bruce|Morgan",
+                  "IrisxJase": "Iris Leon|Jase Leon",
+                  "Alexandra": "Alexandra Letova",
+                  "Diego": "Diego Checo",
+                };
+                return value.split("|").map((n) => names[n] ?? n).join("|");
+          split: "|"
       Tags:
-        Name: //div[@id="video_tags"]/a
+        Name: //div[@id="video_tags"]/a[not($guests)]
       Details:
         selector: //div[@id="video_description"]/p
         concat: "\n\n"
-      Image:
-        selector: //div[@class="video_section_player"]//@src
-        postProcess:
-          - replace:
-              - regex: .+(?:poster=)([^"]*)
-                with: $1
+      Image: //meta[@property="og:image"]/@content
       Studio:
         Name:
           fixed: PissPlay
