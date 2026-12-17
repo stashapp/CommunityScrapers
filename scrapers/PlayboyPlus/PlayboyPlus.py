@@ -125,6 +125,39 @@ def clean_description(text: str) -> str:
     return text.strip()
 
 
+def markdown_to_text(markdown: str) -> str:
+    # The article markdown only ever uses h2 subheads, single-line blockquotes,
+    # *italics* and backslash escapes; a single newline is rendered as <br>
+    text = re.sub(r"(?m)^(?:##|>) ", "", markdown)
+    text = re.sub(r"(?<!\\)\*(.+?)(?<!\\)\*", r"\1", text)
+    text = re.sub(r"\\(.)", r"\1", text)
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
+def photoset_title(photoset: dict[str, Any]) -> str:
+    # Sets restyled as editorial "sittings" show this heading as their title
+    # instead of the model name kept in the legacy title field
+    return (
+        dig(photoset, "sitting", "EditorialFeatureOpen", "heading") or photoset["title"]
+    ).strip()
+
+
+def photoset_details(photoset: dict[str, Any]) -> str | None:
+    # The update page renders the sitting article, which supersedes the legacy
+    # description and is the only text on newer sets
+    if sections := dig(photoset, "sitting", "EditorialSitting", "sections"):
+        return "\n\n".join(
+            text
+            for s in sections
+            if (text := markdown_to_text(s.get("markdown") or ""))
+        )
+    if description := dig(photoset, "description"):
+        return clean_description(description)
+    return None
+
+
 def to_scraped_tag(res: dict[str, Any]) -> ScrapedTag:
     return {
         "name": res["name"],
@@ -208,14 +241,14 @@ def to_scraped_performer(res: dict[str, Any]) -> ScrapedPerformer:
 
 def to_scraped_gallery(res: dict[str, Any]) -> ScrapedGallery:
     gallery: ScrapedGallery = {
-        "title": res["title"].strip(),
+        "title": photoset_title(res),
         "code": str(res["set_id"]),
         "urls": update_urls(res),
         "date": res["date_online"],
         "studio": to_scraped_studio(res),
     }
-    if description := dig(res, "description"):
-        gallery["details"] = clean_description(description)
+    if details := photoset_details(res):
+        gallery["details"] = details
 
     if performers := dig(res, "actors"):
         gallery["performers"] = [to_scraped_performer(p) for p in performers]
@@ -279,6 +312,7 @@ def scene_from_url(url: str) -> ScrapedScene | None:
         return
 
     scene = to_scraped_scene(clip)
+    scene["title"] = photoset_title(photoset)
     scene["code"] = set_id
     scene["urls"] = update_urls(photoset)
 
@@ -287,10 +321,10 @@ def scene_from_url(url: str) -> ScrapedScene | None:
     if image := dig(photoset, "multicontent_data", "nsfw", 0, "file"):  # type: ignore
         scene["image"] = f"https://transform.gammacdn.com/media/{image}"
 
-    # The update page shows the photoset's description; the clip's is a
+    # The update page shows the photoset's text; the clip's description is a
     # separately edited copy (different quotes, sometimes different text)
-    if description := dig(photoset, "description"):
-        scene["details"] = clean_description(description)
+    if details := photoset_details(photoset):
+        scene["details"] = details
 
     return scene
 
