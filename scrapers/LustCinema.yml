@@ -7,23 +7,47 @@ sceneByURL:
 
 xPathScrapers:
   sceneScraper:
+    common:
+      $script: //script[contains(.,"window.__NUXT")]
     scene:
-      Title: //div[contains(@class,"my-3")]/img/@name
+      # series episodes have no title image, so this comes from the Movie JSON-LD
+      Title:
+        selector: //script[@type="application/ld+json"][contains(., '"@type":"Movie"')]
+        postProcess:
+          - javascript: |
+              const match = value.match(/"@type":"Movie"[^{}]*?"name":"((?:[^"\\]|\\.)*)"/);
+              const entities = { amp: "&", quot: '"', lt: "<", gt: ">", nbsp: " ", apos: "'" };
+              return match
+                ? JSON.parse('"' + match[1] + '"').replace(/&(?:#(\d+)|(\w+));/g, (entity, code, name) =>
+                    code ? String.fromCharCode(code) : entities[name] || entity
+                  )
+                : "";
+      URLs: //link[@rel="canonical"]/@href
       Date:
-        selector: //script[@type='application/ld+json' and contains(., 'dateCreated')]/text()
+        selector: //script[@type='application/ld+json' and contains(., 'dateCreated')]
         postProcess:
           - replace:
               - regex: .*dateCreated(?:[\"\s:])+(\d+-\d+-\d+) .*
                 with: $1
           - parseDate: 2006-01-02
       Details:
-        selector: //script[contains(.,"window.__NUXT")]/text()
+        selector: $script
         postProcess:
-          - replace:
-              - regex: .*,synopsis_clean(?:[\s:])+\"(.*)\",short_synopsis.*
-                with: $1
-              - regex: \\
-                with:
+          - javascript: |
+              const entities = { amp: "&", quot: '"', lt: "<", gt: ">", nbsp: " ", apos: "'" };
+              const match = value.match(/\bsynopsis:"((?:[^"\\]|\\.)*)"/);
+              if (!match) return "";
+              return JSON.parse('"' + match[1] + '"')
+                .replace(/<br\s*\/?>/gi, "\n")
+                .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+                .replace(/<[^>]+>/g, "")
+                .replace(/&(?:#(\d+)|(\w+));/g, (entity, code, name) =>
+                  code ? String.fromCharCode(code) : entities[name] || entity
+                )
+                .replace(/[ \t]*\n[ \t]*/g, "\n")
+                .replace(/\n{3,}/g, "\n\n")
+                .trim();
+      Director: //a[contains(@href,"/directors/")]/@title
       Performers:
         Name: //div[@id="contributorImage"]//a[contains(@href,"/cast/")]/@title
       Image:
@@ -35,5 +59,3 @@ xPathScrapers:
       Studio:
         Name:
           fixed: LustCinema
-
-# Last Updated June 27, 2022
