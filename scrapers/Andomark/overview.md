@@ -6,6 +6,7 @@ Scraper has been tested on 2026-12-18
 | Amateur CFNM             | https://www.amateurcfnm.com/scenes/naked-dishes_vids.html                                                                               | pureCFNMScene                   |
 | Anal Jesse               | https://thaigirlswild.com/updates/analjessemain048-mailorderslave.html                                                                  | thaiGirlsWildScene              |
 | Anal Jesse               | https://thaigirlswild.com/scenes/analjessemain048-mailorderslave_vids.html                                                              | thaiGirlsWildScene              |
+| Anal Jesse               | https://analjesse.com/trailers/analjessemain025-roughstandinganal                                                                       | thaiGirlsWildScene              |
 | Ariel Lynn               | https://ariellynn.com/tour/updates/410.html                                                                                             | accessScene                     |
 | Ariel Lynn               | https://ariellynn.com/access/scenes/410_vids.html                                                                                       | accessScene                     |
 | Ariel Lynn               | https://ariellynn.com/tour/scenes/410_vids.html                                                                                         | accessScene                     |

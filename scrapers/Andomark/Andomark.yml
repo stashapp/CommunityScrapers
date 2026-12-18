@@ -78,12 +78,15 @@ sceneByURL:
     scraper: newStyle
   - action: scrapeXPath
     url:
+      - analjesse.com/trailers/
       - thaigirlswild.com/scenes/
       - thaigirlswild.com/updates/
       - thaigirlswild.com/videos/
     queryURL: "{url}"
     queryURLReplace:
       url:
+        - regex: ^.*analjesse\.com/trailers/
+          with: https://thaigirlswild.com/updates/
         - regex: /(?:updates|videos)/([^/?#]+?)(?:\.html)?(?:[?#].*)?$
           with: /scenes/${1}_vids.html
     scraper: thaiGirlsWildScene
