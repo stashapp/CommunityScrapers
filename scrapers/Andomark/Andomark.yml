@@ -1,5 +1,5 @@
 name: "Andomark"
-# scrapes: Amateur CFNM, Anal Jesse, Ariel Lynn, Behind The Porno, Big Boobies Club, Big Bouncy Babes, Big Toy XXX, Black Bull Challenge, Bondage Cafe, Bondage Legend, Brad Sterling, Brit Studio, Brittany Andrews, Broke Model, Calisa Bliss, Cannon Productions, CFNM Games, Charlie Forde, Charm Models, ChocolatePOV, Clara Dee, Claudia Marie, Creampie in Asia, Creampie Thais, Cum Perfection, Dallas Diamondz, Darkko TV, Dating App Hook Ups, Desperate Amateurs, Dirt Road Warriors, Dixie's Trailer Park, DomingoView, Drea Morgan, DreamGirls Clips, Evolved Fights, Evolved Fights Lez, FeelMeVR, Furry Chicks, Girls Abuse Guys, Gloss Tights Glamour, GoonMuse, Got Cuffs, Granny Cums Here, HollyHotWife, Hot Wife Rio, House of Fyre, Hungarian Honeys, International Nudes, Johnny Goodluck, JustGoodSex, Lady Voyeurs, Lauren Phillips, Let's Try Hard, Little Dick Club, Lone Star Angel, Lulu Sex Bomb, Meana Wolf, Melanie Hicks XXX, Monger In Asia, Ms Paris and Friends, MuscleGallery, OldSexyGrannies, Only BBC, PAWG Next Door, PAWGED, PlaypetVictoria, Pure CFNM, Red Hot Straight Boys, Rion King, Ripped Digital, Sean Michaels, Secret Susan, She Seduced Me, Sofie Marie XXX, Spik Irons' YummySexClub, Submit Your Thai, Suburban Taboo, Taboo Adventures, TadPoleXStudio, Tailynn, Tampa Housewives, Terra Patrick, Test Shoots, TexasPattiUSA, Thai Girls Wild, Thai Pussy Massage, Thainee, That Fetish Girl, Tittiporn, TMFetish, Tussinee, VanillaPOV, VRGoddess, WhoreBaitHals, Will Tile XXX, XBrats, Xev Unleashed, XXXcellentAdventures, YoungGunsXXX, Yum Sofie, YummyBikini, Yummygirl, Yummygirlz, YummyPornClub, Yummywomen
+# scrapes: Amateur CFNM, Anal Jesse, Ariel Lynn, Behind The Porno, Big Boobies Club, Big Bouncy Babes, Big Toy XXX, Black Bull Challenge, Bondage Cafe, Bondage Legend, Brad Sterling, Brit Studio, Brittany Andrews, Broke Model, Calisa Bliss, Cannon Productions, CFNM Games, Charlie Forde, Charm Models, ChocolatePOV, Clara Dee, Claudia Marie, Creampie in Asia, Creampie Thais, Cum Perfection, Dallas Diamondz, Darkko TV, Dating App Hook Ups, Desperate Amateurs, Dirt Road Warriors, Dixie's Trailer Park, DomingoView, Drea Morgan, DreamGirls Clips, Evolved Fights, Evolved Fights Lez, FeelMeVR, Furry Chicks, Girls Abuse Guys, Gloss Tights Glamour, GoonMuse, Got Cuffs, Granny Cums Here, HollyHotWife, Hot Wife Rio, House of Fyre, Hungarian Honeys, International Nudes, Johnny Goodluck, JustGoodSex, Lady Voyeurs, Lauren Phillips, Let's Try Hard, Little Dick Club, Lone Star Angel, Lulu Sex Bomb, Meana Wolf, Melanie Hicks XXX, Monger In Asia, Ms Paris and Friends, MuscleGallery, OldSexyGrannies, Only BBC, PAWG Next Door, PAWGED, PlaypetVictoria, Pure CFNM, Red Hot Straight Boys, Rion King, Ripped Digital, Sean Michaels, Secret Susan, She Seduced Me, Sofie Marie XXX, Spik Irons' YummySexClub, Submit Your Thai, Suburban Taboo, Taboo Adventures, TadPoleXStudio, Tailynn, Tampa Housewives, Terra Patrick, Test Shoots, TexasPattiUSA, Thai Girls Wild, Thai Pussy Massage, Thainee, That Fetish Girl, Tittiporn, TMFetish, Tussinee, VanillaPOV, VRGoddess, Watch You Jerk, WhoreBaitHals, Will Tile XXX, XBrats, Xev Unleashed, XXXcellentAdventures, YoungGunsXXX, Yum Sofie, YummyBikini, Yummygirl, Yummygirlz, YummyPornClub, Yummywomen
 sceneByURL:
   - action: scrapeXPath
     url:
@@ -12,6 +12,7 @@ sceneByURL:
       - vrgoddess.com/scenes/
       - vrgoddess.com/trailers/
       - vrgoddess.com/updates/
+      - watchyoujerk.com/updates/
     queryURL: "{url}"
     queryURLReplace:
       url:
@@ -520,6 +521,7 @@ xPathScrapers:
                 tmfetish: TMFetish
                 vanillapov: VanillaPOV
                 vrgoddess: VRGoddess
+                watchyoujerk: Watch You Jerk
                 whorebaithals: WhoreBaitHals
                 willtilexxx: Will Tile XXX
                 xbrats: XBrats

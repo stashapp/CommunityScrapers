@@ -201,6 +201,7 @@ Scraper has been tested on 2026-12-18
 | VRGoddess                | https://vrgoddess.com/updates/Lesbians-Poppy-And-Sammie-First-Time-Filming-Together-On-The-White-Casting-Couch.html                     | oldStyle                        |
 | VRGoddess                | https://vrgoddess.com/scenes/Lesbians-Poppy-And-Sammie-First-Time-Filming-Together-On-The-White-Casting-Couch_vids.html                 | oldStyle                        |
 | VRGoddess                | https://vrgoddess.com/trailers/Lesbians-Poppy-And-Sammie-First-Time-Filming-Together-On-The-White-Casting-Couch.html                    | oldStyle                        |
+| Watch You Jerk           | https://www.watchyoujerk.com/updates/Cum-On-My-Tits.html                                                                                | oldStyle                        |
 | VanillaPOV               | https://vanillapov.com/updates/Hotwife-Sofie-Marie-Hooks-Up-With-MySecretLifePOV.html                                                   | accessScene                     |
 | VanillaPOV               | https://vanillapov.com/access/scenes/Hotwife-Sofie-Marie-Hooks-Up-With-MySecretLifePOV_vids.html                                        | accessScene                     |
 | VanillaPOV               | https://vanillapov.com/scenes/Hotwife-Sofie-Marie-Hooks-Up-With-MySecretLifePOV_vids.html                                               | accessScene                     |
