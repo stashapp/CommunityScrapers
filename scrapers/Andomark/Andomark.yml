@@ -880,10 +880,7 @@ xPathScrapers:
           split: "|"
       Tags: *proTags
       Studio: *proStudio
-      Image: &tabImage
-        selector: *tabLink
-        postProcess:
-          - subScraper: *image
+      Image: *proImage
       URLs: *canonical
   tourScene:
     common: *proCommon
@@ -894,7 +891,10 @@ xPathScrapers:
       Performers: *proPerformers
       Tags: *proTags
       Studio: *proStudio
-      Image: *tabImage
+      Image: &tabImage
+        selector: *tabLink
+        postProcess:
+          - subScraper: *image
       URLs: *tabLink
   tourSceneWithUpdatesTags:
     common: *proCommon

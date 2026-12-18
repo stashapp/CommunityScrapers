@@ -141,8 +141,8 @@ Scraper has been tested on 2026-12-18
 | PlaypetVictoria          | https://playpetvictoria.com/updates/Marti-Gras-With-Victoria-And-Ralph.html                                                             | accessScene                     |
 | PlaypetVictoria          | https://playpetvictoria.com/access/scenes/Marti-Gras-With-Victoria-And-Ralph_vids.html                                                  | accessScene                     |
 | PlaypetVictoria          | https://playpetvictoria.com/scenes/Marti-Gras-With-Victoria-And-Ralph_vids.html                                                         | accessScene                     |
-| Pure CFNM                | https://www.purecfnm.com/updates/photocopying-the-cock.html                                                                             | pureCFNMScene                   |
-| Pure CFNM                | https://www.purecfnm.com/scenes/photocopying-the-cock_vids.html                                                                         | pureCFNMScene                   |
+| Pure CFNM                | https://www.purecfnm.com/updates/nerds-are-best.html                                                                                    | pureCFNMScene                   |
+| Pure CFNM                | https://www.purecfnm.com/scenes/nerds-are-best_vids.html                                                                                | pureCFNMScene                   |
 | Red Hot Straight Boys    | https://redhotstraightboys.com/tour/updates/Tyler-Davis-Interview.html                                                                  | tourScene                       |
 | Red Hot Straight Boys    | https://redhotstraightboys.com/tour/scenes/Tyler-Davis-Interview_vids.html                                                              | tourScene                       |
 | Rion King                | https://rionkingxxx.com/updates/RionKingSolo2.html                                                                                      | accessScene                     |
