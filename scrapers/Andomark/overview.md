@@ -24,6 +24,7 @@ Scraper has been tested on 2026-12-18
 | Big Toy XXX              | https://bigtoyxxx.com/scenes/SofieMarieXXXTheUltimate6GirlStrapOnOrgy_vids.html                                                         | accessScene                     |
 | Black Bull Challenge     | https://blackbullchallenge.com/updates/Fuck-My-Perfect-Round-Juicy-Ass.html                                                             | newStyle                        |
 | Black Bull Challenge     | https://blackbullchallenge.com/scenes/Fuck-My-Perfect-Round-Juicy-Ass_vids.html                                                         | newStyle                        |
+| Bondage Cafe             | https://www.bondagecafe.com/updates/wmbc20120106-Danielle-Trixie-Push-me-Pull-me.html                                                   | oldStyle                        |
 | Bondage Legend           | https://bondagelegend.com/updates/DOILAStrapOnDivas.html                                                                                | accessSceneWithScenesTags       |
 | Bondage Legend           | https://bondagelegend.com/access/scenes/DOILAStrapOnDivas_vids.html                                                                     | accessSceneWithScenesTags       |
 | Bondage Legend           | https://bondagelegend.com/scenes/DOILAStrapOnDivas_vids.html                                                                            | accessSceneWithScenesTags       |
