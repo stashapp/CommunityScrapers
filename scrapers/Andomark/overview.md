@@ -51,6 +51,8 @@ Scraper has been tested on 2026-12-18
 | Clara Dee                | https://claradeevids.com/updates/30-Second-Cum-Countdown-Challenge.html                                                                 | accessSceneWithScenesPerformers |
 | Clara Dee                | https://claradeevids.com/access/scenes/30-Second-Cum-Countdown-Challenge_vids.html                                                      | accessSceneWithScenesPerformers |
 | Clara Dee                | https://claradeevids.com/scenes/30-Second-Cum-Countdown-Challenge_vids.html                                                             | accessSceneWithScenesPerformers |
+| Claudia Marie            | https://claudiamarie.com/tour/updates/dufus-gets-a-pool.html                                                                            | tourSceneWithUpdatesTags        |
+| Claudia Marie            | https://claudiamarie.com/tour/scenes/dufus-gets-a-pool_vids.html                                                                        | tourSceneWithUpdatesTags        |
 | Creampie Thais           | https://creampiethais.com/scenes/creampiethaismain320-kloypukky_vids.html                                                               | newStyle                        |
 | Creampie Thais           | https://creampiethais.com/trailers/creampiethaismain320-kloypukky                                                                       | newStyle                        |
 | Creampie in Asia         | https://thaigirlswild.com/updates/creampieinasiamain080-moo.html                                                                        | thaiGirlsWildScene              |
