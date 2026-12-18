@@ -4,7 +4,8 @@ name: VRPorn
 sceneByURL:
   - action: scrapeXPath
     url:
-      - vrporn.com/
+      - /vrporn.com/
+      - .vrporn.com/
     scraper: sceneScraper
 
 sceneByName:
@@ -20,7 +21,8 @@ sceneByQueryFragment:
 performerByURL:
   - action: scrapeXPath
     url:
-      - vrporn.com/pornstars/
+      - /vrporn.com/pornstars/
+      - .vrporn.com/pornstars/
     scraper: performerScraper
 
 xPathScrapers:
