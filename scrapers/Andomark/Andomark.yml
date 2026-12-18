@@ -79,7 +79,13 @@ sceneByURL:
   - action: scrapeXPath
     url:
       - analjesse.com/trailers/
+      - members.creampieinasia.com/scenes/
+      - members.tailynn.com/scenes/
+      - members.thainee.com/scenes/
+      - members.thaipussymassage.com/scenes/
+      - members.tittiporn.com/scenes/
       - thaigirlswild.com/scenes/
+      - thaigirlswild.com/trailers/
       - thaigirlswild.com/updates/
       - thaigirlswild.com/videos/
     queryURL: "{url}"
@@ -87,7 +93,9 @@ sceneByURL:
       url:
         - regex: ^.*analjesse\.com/trailers/
           with: https://thaigirlswild.com/updates/
-        - regex: /(?:updates|videos)/([^/?#]+?)(?:\.html)?(?:[?#].*)?$
+        - regex: ^.*?(?:creampieinasia|thaigirlswild|thainee|thaipussymassage|tailynn|tittiporn)\.com/
+          with: https://thaigirlswild.com/
+        - regex: /(?:trailers|updates|videos)/([^/?#]+?)(?:\.html)?(?:[?#].*)?$
           with: /scenes/${1}_vids.html
     scraper: thaiGirlsWildScene
   - action: scrapeXPath

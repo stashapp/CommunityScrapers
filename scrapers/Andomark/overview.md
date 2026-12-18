@@ -187,6 +187,7 @@ Scraper has been tested on 2026-12-18
 | Thai Girls Wild          | https://thaigirlswild.com/updates/pond.html                                                                                             | thaiGirlsWildScene              |
 | Thai Girls Wild          | https://thaigirlswild.com/scenes/thaigirlswildvideos989-deer_vids.html                                                                  | thaiGirlsWildScene              |
 | Thai Girls Wild          | https://www.thaigirlswild.com/videos/thaigirlswildvideos989-deer                                                                        | thaiGirlsWildScene              |
+| Thai Girls Wild          | http://thaigirlswild.com/trailers/565-balloon                                                                                           | thaiGirlsWildScene              |
 | Thai Pussy Massage       | https://thaigirlswild.com/updates/016-kwanjai.html                                                                                      | thaiGirlsWildScene              |
 | Thainee                  | https://thaigirlswild.com/updates/on-display.html                                                                                       | thaiGirlsWildScene              |
 | That Fetish Girl         | https://thatfetishgirl.com/access/scenes/Flown-Out-For-The-Weekend_vids.html                                                            | newStyle                        |
