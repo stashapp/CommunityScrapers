@@ -64,6 +64,7 @@ Scraper has been tested on 2026-12-18
 | Dating App Hook Ups      | https://datingapphookup.com/updates/TeeReelKara.html                                                                                    | accessScene                     |
 | Dating App Hook Ups      | https://datingapphookup.com/access/scenes/TeeReelKara_vids.html                                                                         | accessScene                     |
 | Dating App Hook Ups      | https://datingapphookup.com/scenes/TeeReelKara_vids.html                                                                                | accessScene                     |
+| Desperate Amateurs       | https://desperateamateurs.com/tour3/updates/Anastasia-and-Riley.html                                                                    | oldStyle                        |
 | Dirt Road Warriors       | https://dirtroadwarriors.com/updates/SofieMarieXXXFrenchCuisineOlivaSpike.html                                                          | accessScene                     |
 | Dirt Road Warriors       | https://dirtroadwarriors.com/access/scenes/SofieMarieXXXFrenchCuisineOlivaSpike_vids.html                                               | accessScene                     |
 | Dirt Road Warriors       | https://dirtroadwarriors.com/scenes/SofieMarieXXXFrenchCuisineOlivaSpike_vids.html                                                      | accessScene                     |
