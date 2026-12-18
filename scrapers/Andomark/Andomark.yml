@@ -1,5 +1,5 @@
 name: "Andomark"
-# scrapes: Amateur CFNM, Ariel Lynn, Behind The Porno, Big Boobies Club, Big Bouncy Babes, Big Toy XXX, Bondage Legend, Brad Sterling, Brit Studio, CFNM Games, Calisa Bliss, Charlie Forde, Charm Models, ChocolatePOV, Cum Perfection, Dallas Diamondz, Darkko TV, Dating App Hook Ups,Dirt Road Warriors, Dixie's Trailer Park, DomingoView, Drea Morgan, DreamGirls Clips, Evolved Fights, Evolved Fights Lez, FeelMeVR, Furry Chicks, Girls Abuse Guys, Gloss Tights Glamour, GoonMuse, Got Cuffs, Granny Cums Here, HollyHotWife, Hot Wife Rio, International Nudes, Johnny Goodluck, JustGoodSex, Lady Voyeurs, Lauren Phillips, Let's Try Hard, Little Dick Club, Meana Wolf, Melanie Hicks XXX, Monger In Asia, Ms Paris and Friends, OldSexyGrannies, Only BBC, PAWG Next Door, PAWGED, PlaypetVictoria, Pure CFNM, Red Hot Straight Boys, Rion King, Ripped Digital, Sean Michaels,Secret Susan, She Seduced Me, Sofie Marie XXX, Spik Irons' YummySexClub, Suburban Taboo, TMFetish, Taboo Adventures, TadPoleXStudio, Tampa Housewives,Terra Patrick, Test Shoots, TexasPattiUSA, VRGoddess, VanillaPOV, WhoreBaitHals, Will Tile XXX, XXXcellentAdventures, Xev Unleashed, YoungGunsXXX, Yum Sofie, YummyBikini, YummyPornClub, Yummygirl, Yummygirlz, Yummywomen
+# scrapes: Amateur CFNM, Anal Jesse, Ariel Lynn, Behind The Porno, Big Boobies Club, Big Bouncy Babes, Big Toy XXX, Black Bull Challenge, Bondage Legend, Brad Sterling, Brit Studio, Brittany Andrews, Broke Model, Calisa Bliss, Cannon Productions, CFNM Games, Charlie Forde, Charm Models, ChocolatePOV, Clara Dee, Creampie in Asia, Creampie Thais, Cum Perfection, Dallas Diamondz, Darkko TV, Dating App Hook Ups, Dirt Road Warriors, Dixie's Trailer Park, DomingoView, Drea Morgan, DreamGirls Clips, Evolved Fights, Evolved Fights Lez, FeelMeVR, Furry Chicks, Girls Abuse Guys, Gloss Tights Glamour, GoonMuse, Got Cuffs, Granny Cums Here, HollyHotWife, Hot Wife Rio, House of Fyre, Hungarian Honeys, International Nudes, Johnny Goodluck, JustGoodSex, Lady Voyeurs, Lauren Phillips, Let's Try Hard, Little Dick Club, Lone Star Angel, Lulu Sex Bomb, Meana Wolf, Melanie Hicks XXX, Monger In Asia, Ms Paris and Friends, MuscleGallery, OldSexyGrannies, Only BBC, PAWG Next Door, PAWGED, PlaypetVictoria, Pure CFNM, Red Hot Straight Boys, Rion King, Ripped Digital, Sean Michaels, Secret Susan, She Seduced Me, Sofie Marie XXX, Spik Irons' YummySexClub, Submit Your Thai, Suburban Taboo, Taboo Adventures, TadPoleXStudio, Tailynn, Tampa Housewives, Terra Patrick, Test Shoots, TexasPattiUSA, Thai Girls Wild, Thai Pussy Massage, Thainee, That Fetish Girl, Tittiporn, TMFetish, Tussinee, VanillaPOV, VRGoddess, WhoreBaitHals, Will Tile XXX, XBrats, Xev Unleashed, XXXcellentAdventures, YoungGunsXXX, Yum Sofie, YummyBikini, Yummygirl, Yummygirlz, YummyPornClub, Yummywomen
 sceneByURL:
   - action: scrapeXPath
     url:
@@ -45,6 +45,8 @@ sceneByURL:
       - cannonprod.com/scenes/
       - charlieforde.com/scenes/
       - charlieforde.com/updates/
+      - creampiethais.com/scenes/
+      - creampiethais.com/trailers/
       - darkkotv.com/scenes/
       - evolvedfights.com/scenes/
       - goonmuse.com/scenes/
@@ -74,6 +76,17 @@ sceneByURL:
         - regex: /access/scenes/
           with: /scenes/
     scraper: newStyle
+  - action: scrapeXPath
+    url:
+      - thaigirlswild.com/scenes/
+      - thaigirlswild.com/updates/
+      - thaigirlswild.com/videos/
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: /(?:updates|videos)/([^/?#]+?)(?:\.html)?(?:[?#].*)?$
+          with: /scenes/${1}_vids.html
+    scraper: thaiGirlsWildScene
   - action: scrapeXPath
     url:
       # Many sites have better metadata in the members access section, but these
@@ -428,6 +441,7 @@ xPathScrapers:
                 charmmodels: Charm Models
                 chocolatepov: ChocolatePOV
                 claradeevids: Clara Dee
+                creampiethais: Creampie Thais
                 cumperfection: Cum Perfection
                 dallasdiamondz: Dallas Diamondz
                 darkkotv: Darkko TV
@@ -535,12 +549,12 @@ xPathScrapers:
                 with: ""
       URLs: &canonical //link[@rel="canonical"]/@href
   newStyle:
-    common:
+    common: &newStyleCommon
       $scene: //div[@class="vidImidWrap"]
       $details: //div[@class="vidImidWrap"]//div[contains(@class, "vidImgContent")]
       $breaks: count(preceding-sibling::br) - count(preceding-sibling::text()[normalize-space()][1]/preceding-sibling::br)
     scene:
-      Title:
+      Title: &newStyleTitle
         selector: $scene//h4/text()[last()] | $scene//h1[@class="ygp-scene-h1"]
         postProcess:
           - replace:
@@ -553,13 +567,13 @@ xPathScrapers:
           - parseDate: 01/02/2006
           - parseDate: 01-02-2006
           - parseDate: Jan 2, 2006
-      Tags:
+      Tags: &newStyleTags
         Name: $scene//div[@class="blogTags"]//a
-      Performers:
+      Performers: &newStylePerformers
         Name: $scene//a[contains(@class, "infolink")]
         URLs: $scene//a[contains(@class, "infolink")]/@href
       # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
-      Details:
+      Details: &newStyleDetails
         selector: >-
           $details/p/text()[normalize-space() and ($breaks >= 2 or (../preceding-sibling::p and not(preceding-sibling::text()[normalize-space()])))]
           | $details/@class
@@ -596,6 +610,26 @@ xPathScrapers:
         Name:
           selector: //base/@href
           postProcess: *studioPostProcess
+      URLs: *canonical
+  thaiGirlsWildScene:
+    common: *newStyleCommon
+    scene:
+      Title: *newStyleTitle
+      Tags: *newStyleTags
+      Performers: *newStylePerformers
+      Details: *newStyleDetails
+      Image: *newStyleImage
+      Studio:
+        Name:
+          selector: *canonical
+          postProcess:
+            - replace:
+                - regex: /scenes/([^/]+?)_vids\.html$
+                  with: /updates/${1}.html
+            - subScraper: //a[@class="mg_ch"]
+            - map:
+                Creampie In Asia: Creampie in Asia
+      URLs: *canonical
   setpreviewStyle:
     scene:
       Title: //div[@class="setpreview-desc"]/h1

@@ -4,6 +4,8 @@ Scraper has been tested on 2026-12-18
 | :----------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------ |
 | Amateur CFNM             | https://www.amateurcfnm.com/updates/naked-dishes.html                                                                                   | pureCFNMScene                   |
 | Amateur CFNM             | https://www.amateurcfnm.com/scenes/naked-dishes_vids.html                                                                               | pureCFNMScene                   |
+| Anal Jesse               | https://thaigirlswild.com/updates/analjessemain048-mailorderslave.html                                                                  | thaiGirlsWildScene              |
+| Anal Jesse               | https://thaigirlswild.com/scenes/analjessemain048-mailorderslave_vids.html                                                              | thaiGirlsWildScene              |
 | Ariel Lynn               | https://ariellynn.com/tour/updates/410.html                                                                                             | accessScene                     |
 | Ariel Lynn               | https://ariellynn.com/access/scenes/410_vids.html                                                                                       | accessScene                     |
 | Ariel Lynn               | https://ariellynn.com/tour/scenes/410_vids.html                                                                                         | accessScene                     |
@@ -48,6 +50,9 @@ Scraper has been tested on 2026-12-18
 | Clara Dee                | https://claradeevids.com/updates/30-Second-Cum-Countdown-Challenge.html                                                                 | accessSceneWithScenesPerformers |
 | Clara Dee                | https://claradeevids.com/access/scenes/30-Second-Cum-Countdown-Challenge_vids.html                                                      | accessSceneWithScenesPerformers |
 | Clara Dee                | https://claradeevids.com/scenes/30-Second-Cum-Countdown-Challenge_vids.html                                                             | accessSceneWithScenesPerformers |
+| Creampie Thais           | https://creampiethais.com/scenes/creampiethaismain320-kloypukky_vids.html                                                               | newStyle                        |
+| Creampie Thais           | https://creampiethais.com/trailers/creampiethaismain320-kloypukky                                                                       | newStyle                        |
+| Creampie in Asia         | https://thaigirlswild.com/updates/creampieinasiamain080-moo.html                                                                        | thaiGirlsWildScene              |
 | Cum Perfection           | https://www.cumperfection.com/updates/a-please.html                                                                                     | proSceneScraper                 |
 | Cum Perfection           | https://www.cumperfection.com/scenes/a-please_vids.html                                                                                 | proSceneScraper                 |
 | Dallas Diamondz          | https://www.dallasdiamondz.com/tour/updates/AFUN3WAY.html                                                                               | tourSceneWithUpdatesTags        |
@@ -110,6 +115,7 @@ Scraper has been tested on 2026-12-18
 | Little Dick Club         | https://littledick.club/scenes/BBC-Comparison_vids.html                                                                                 | pureCFNMScene                   |
 | Lone Star Angel          | https://www.lonestarangel.com/updates/V-Braces-Cock-Worship-Facial.html                                                                 | loneStarAngelPro                |
 | Lone Star Angel          | https://www.lonestarangel.com/scenes/V-Braces-Cock-Worship-Facial_vids.html                                                             | loneStarAngelPro                |
+| Lulu Sex Bomb            | https://thaigirlswild.com/updates/tropical-touch.html                                                                                   | thaiGirlsWildScene              |
 | Meana Wolf               | https://meanawolf.com/scenes/Be-Mine_vids.html                                                                                          | vidsStyle                       |
 | Melanie Hicks XXX        | https://melaniehicksxxx.com/updates/Melanies-Complete-Stamina-Lesson-From-Handjob-to-Full-Sex-with-Stepsons-Best-Friend.html            | accessSceneWithUpdatesTags      |
 | Melanie Hicks XXX        | https://melaniehicksxxx.com/access/scenes/Melanies-Complete-Stamina-Lesson-From-Handjob-to-Full-Sex-with-Stepsons-Best-Friend_vids.html | accessSceneWithUpdatesTags      |
@@ -156,6 +162,7 @@ Scraper has been tested on 2026-12-18
 | Spik Irons' YummySexClub | https://yummysexclub.com/updates/SofieMarieXXXFrenchCuisineOlivaSpike.html                                                              | accessScene                     |
 | Spik Irons' YummySexClub | https://yummysexclub.com/access/scenes/SofieMarieXXXFrenchCuisineOlivaSpike_vids.html                                                   | accessScene                     |
 | Spik Irons' YummySexClub | https://yummysexclub.com/scenes/SofieMarieXXXFrenchCuisineOlivaSpike_vids.html                                                          | accessScene                     |
+| Submit Your Thai         | https://thaigirlswild.com/updates/submityourthaimembersubmit088-dow.html                                                                | thaiGirlsWildScene              |
 | Suburban Taboo           | https://www.suburbantaboo.com/tour/updates/GrannyturnsbikerintoBISLUT.html                                                              | tourSceneWithUpdatesTags        |
 | Suburban Taboo           | https://www.suburbantaboo.com/tour/scenes/GrannyturnsbikerintoBISLUT_vids.html                                                          | tourSceneWithUpdatesTags        |
 | TMFetish                 | https://tmfetish.com/access/scenes/Nose-Deep-in-Starfish_vids.html                                                                      | newStyle                        |
@@ -166,6 +173,7 @@ Scraper has been tested on 2026-12-18
 | TadPoleXStudio           | https://tadpolexstudio.com/updates/Rebel-Rhyder-Gangbang-with-Lana-Analise-Fluffing.html                                                | newStyle                        |
 | TadPoleXStudio           | https://tadpolexstudio.com/scenes/Rebel-Rhyder-Gangbang-with-Lana-Analise-Fluffing_vids.html                                            | newStyle                        |
 | TadPoleXStudio           | https://tadpolexstudio.com/trailers/Rebel-Rhyder-Gangbang-with-Lana-Analise-Fluffing.html                                               | newStyle                        |
+| Tailynn                  | https://thaigirlswild.com/updates/fresh-friends.html                                                                                    | thaiGirlsWildScene              |
 | Tampa Housewives         | https://www.tampahousewives.com/tour/updates/The-Census-Taker.html                                                                      | tourSceneWithUpdatesTags        |
 | Tampa Housewives         | https://www.tampahousewives.com/tour/scenes/The-Census-Taker_vids.html                                                                  | tourSceneWithUpdatesTags        |
 | Terra Patrick            | https://terapatrick.com/updates/Naked-Naughty-In-The-Shower.html                                                                        | accessSceneWithScenesPerformers |
@@ -175,8 +183,15 @@ Scraper has been tested on 2026-12-18
 | TexasPattiUSA            | https://texaspattiusa.com/updates/TPUSA21-31Shay-Double-BJ.html                                                                         | accessScene                     |
 | TexasPattiUSA            | https://texaspattiusa.com/access/scenes/TPUSA21-31Shay-Double-BJ_vids.html                                                              | accessScene                     |
 | TexasPattiUSA            | https://texaspattiusa.com/scenes/TPUSA21-31Shay-Double-BJ_vids.html                                                                     | accessScene                     |
+| Thai Girls Wild          | https://thaigirlswild.com/updates/pond.html                                                                                             | thaiGirlsWildScene              |
+| Thai Girls Wild          | https://thaigirlswild.com/scenes/thaigirlswildvideos989-deer_vids.html                                                                  | thaiGirlsWildScene              |
+| Thai Girls Wild          | https://www.thaigirlswild.com/videos/thaigirlswildvideos989-deer                                                                        | thaiGirlsWildScene              |
+| Thai Pussy Massage       | https://thaigirlswild.com/updates/016-kwanjai.html                                                                                      | thaiGirlsWildScene              |
+| Thainee                  | https://thaigirlswild.com/updates/on-display.html                                                                                       | thaiGirlsWildScene              |
 | That Fetish Girl         | https://thatfetishgirl.com/access/scenes/Flown-Out-For-The-Weekend_vids.html                                                            | newStyle                        |
 | That Fetish Girl         | https://thatfetishgirl.com/scenes/Flown-Out-For-The-Weekend_vids.html                                                                   | newStyle                        |
+| Tittiporn                | https://thaigirlswild.com/updates/tittipornmain026-dressingdoubleds.html                                                                | thaiGirlsWildScene              |
+| Tussinee                 | https://thaigirlswild.com/updates/courtesan.html                                                                                        | thaiGirlsWildScene              |
 | VRGoddess                | https://vrgoddess.com/updates/Lesbians-Poppy-And-Sammie-First-Time-Filming-Together-On-The-White-Casting-Couch.html                     | oldStyle                        |
 | VRGoddess                | https://vrgoddess.com/scenes/Lesbians-Poppy-And-Sammie-First-Time-Filming-Together-On-The-White-Casting-Couch_vids.html                 | oldStyle                        |
 | VRGoddess                | https://vrgoddess.com/trailers/Lesbians-Poppy-And-Sammie-First-Time-Filming-Together-On-The-White-Casting-Couch.html                    | oldStyle                        |
