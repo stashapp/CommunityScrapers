@@ -74,12 +74,7 @@ xPathScrapers:
                 - regex: ^/
                   with: "https://footfetishdaily.com/"
       Image: //video/@poster | //video-js/@poster | //img/@src[contains(.,"ffd_update_thumbs")]
-      URL: &url
-        selector: //link[contains(@rel,'canonical')]/@href
-        postProcess:
-          - replace:
-              - regex: ^.(.*).$
-                with: $1
+      URLs: &urls //link[contains(@rel,'canonical')]/@href
   galleryScraper:
     gallery:
       Title: *title
@@ -87,13 +82,13 @@ xPathScrapers:
       Date: *date
       Studio: *studio
       Performers: *performers
-      URL: *url
+      URLs: *urls
   performerScraper:
     performer:
       Name: //main//h1
       Ethnicity: //label[contains(text(),"Ethnicity")]/../..//p
       Measurements: //label[contains(text(),"Bra Size")]/../..//p
-      Image: //img[@class="img-fluid"]/@src
+      Images: //img[@class="img-fluid"]/@src
       ## * the studio is inconsistent w/ imperial & metric,
       ## REF: https://github.com/stashapp/CommunityScrapers/pull/1168
       # Height:
