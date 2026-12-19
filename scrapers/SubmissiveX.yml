@@ -7,8 +7,7 @@ sceneByURL:
 xPathScrapers:
   sceneScraper:
     scene:
-      Title:
-        selector: //div[@class="title clear"]/h2
+      Title: //div[@class="title clear"]/h2
       Date:
         selector: //span[@class="update_date"]
         postProcess:
@@ -17,11 +16,14 @@ xPathScrapers:
         Name: //span[@class="tour_update_models"]/a
       Tags:
         Name: //span[@class="update_tags"]/a
-      Details:
-        selector: //span[@class="latest_update_description"]
+      Details: //span[@class="latest_update_description"]
       Image:
         selector: //meta[@property="og:image"]/@content
+        postProcess:
+          - replace:
+              - regex: (-[1-4]x)?\.jpg$
+                with: -full.jpg
       Studio:
         Name:
-          fixed: SubmissiveX
-# Last Updated May 27, 2021
+          fixed: Submissive X
+      URLs: //link[@rel="canonical"]/@href
