@@ -21,7 +21,7 @@ sceneByQueryFragment:
 
 xPathScrapers:
   movieScraper:
-    group:
+    group: &group
       Name: &title
         selector: //meta[@property="og:title"]/@content
         postProcess:
@@ -86,6 +86,7 @@ xPathScrapers:
         Name: //dd/a[contains(@href, "?actor=")]
       Tags: *tags
       Director: *director
+      Groups: *group
 
 jsonScrapers:
   sceneSearch:
