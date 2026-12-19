@@ -38,7 +38,12 @@ xPathScrapers:
         selector: //head/script[@type='application/ld+json' and contains(text(), '"@type":"VideoObject"')]
         postProcess:
           - javascript: return JSON.parse(value).name
-      Code: //div[@data-shootid]/@data-shootid
+      Code:
+        selector: //link[@rel="canonical"]/@href
+        postProcess:
+          - replace:
+              - regex: ^.*/shoot/(\d+).*$
+                with: $1
       Date:
         selector: //head/script[@type='application/ld+json' and contains(text(), '"@type":"VideoObject"')]
         postProcess:
@@ -46,10 +51,10 @@ xPathScrapers:
               - regex: ^.*"uploadDate":"(\d{4}-\d{2}-\d{2}).*$
                 with: $1
           - parseDate: 2006-01-02
-      Director: //span[contains(@class, "director-name")]
+      Director: //p[text()="Director:"]/following-sibling::p//a
       Studio:
         Name:
-          selector: //a[contains(@href, "/channel/") and contains(@class, "text-uppercase")]/@href
+          selector: //a[@data-testid="shoots-maindata-link-channel-name"]/@href
           postProcess:
             - replace:
                 - regex: /channel/
@@ -134,7 +139,7 @@ xPathScrapers:
                   with: ""
       Tags:
         Name:
-          selector: //div[@id="shootPage"]//p[text()="Categories"]/../following-sibling::div/a[not(contains(., "*"))] | //div[@id="shootPage"]//p[text()="Categories"]/../following-sibling::div/a[contains(., "*")]/@href
+          selector: //p[text()="Categories"]/../following-sibling::div/a[not(contains(., "*"))] | //p[text()="Categories"]/../following-sibling::div/a[contains(., "*")]/@href
           postProcess: &tagName
             - replace:
                 - regex: ',\s*$'
@@ -454,7 +459,7 @@ xPathScrapers:
     common:
       # every result page also carries a fixed "featured models" carousel that
       # ignores the query - the real matches are the ones outside it
-      $result: //a[contains(@href, "/model/") and not(ancestor::div[contains(@class, "swimlane")])]
+      $result: //div[@id="main-content"]//a[contains(@href, "/model/")]
     performer:
       Name:
         selector: $result/img/@alt
@@ -474,13 +479,18 @@ xPathScrapers:
     performer:
       Name: //button[@data-type="performer"][//link[@rel="canonical"][contains(@href, "/model/")]]/@data-title
       # two copies of the portrait are emitted, one per breakpoint
-      Images: (//div[contains(@class, "kink-slider-images")]//img/@data-src)[1]
+      Images: (//img[contains(@data-src, "/performerProfileImage/")]/@data-src)[1]
       Tags:
         Name:
           # hrefs are /tag/<slug>-bdsm on kink.com and bare slugs on the other two
           selector: //span[contains(text(), "Tags")]/following-sibling::a[not(contains(., "*"))] | //span[contains(text(), "Tags")]/following-sibling::a[contains(., "*")]/@href
           postProcess: *tagName
-      URLs: //link[@rel="canonical"][contains(@href, "/model/")]/@href | //div[contains(@class, "model-social-links")]/a/@href
+      URLs:
+        selector: //link[@rel="canonical"][contains(@href, "/model/")]/@href | //h1/../following-sibling::div/a[@target="_blank"]/@href
+        postProcess:
+          - replace:
+              - regex: \?ageverified=[^&]*$
+                with: ""
 
 driver:
   # TLS impersonation is enough to get past the bot check: pages are server-rendered
