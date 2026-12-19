@@ -29,20 +29,35 @@ xPathScrapers:
               - regex: \s+[-–]\s+(DVD|HD-DVD|VHS-Video|Blu-ray|Stream\s*&\s*Download)$
                 with: ""
       Date: &date
-        selector: //dt[normalize-space()="Release date" or normalize-space()="Erscheinungsdatum"]/following-sibling::dd[1]
+        selector: //dt[normalize-space()="Release date" or normalize-space()="Erscheinungsdatum" or normalize-space()="Date de sortie" or normalize-space()="Fecha de lanzamiento"]/following-sibling::dd[1]
         postProcess:
           - javascript: |
-              const german = { "mär": "mar", mai: "may", okt: "oct", dez: "dec" };
-              const month = (name) => {
-                const abbr = name.toLowerCase().slice(0, 3);
-                const i = "janfebmaraprmayjunjulaugsepoctnovdec".indexOf(german[abbr] || abbr);
-                return String(i / 3 + 1).padStart(2, "0");
+              const months = [
+                ["january", "januar", "janvier", "enero"],
+                ["february", "februar", "février", "febrero"],
+                ["march", "märz", "mars", "marzo"],
+                ["april", "avril", "abril"],
+                ["may", "mai", "mayo"],
+                ["june", "juni", "juin", "junio"],
+                ["july", "juli", "juillet", "julio"],
+                ["august", "août", "agosto"],
+                ["september", "septembre", "septiembre"],
+                ["october", "oktober", "octobre", "octubre"],
+                ["november", "novembre", "noviembre"],
+                ["december", "dezember", "décembre", "diciembre"],
+              ];
+              const iso = (year, name, day) => {
+                const i = months.findIndex((names) => names.includes(name.toLowerCase()));
+                if (i < 0) return "";
+                return `${year}-${String(i + 1).padStart(2, "0")}-${day.padStart(2, "0")}`;
               };
               let m;
-              if ((m = value.match(/^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/)))
-                return `${m[3]}-${month(m[1])}-${m[2].padStart(2, "0")}`;
-              if ((m = value.match(/^(\d{1,2})\.\s*(\S+)\s+(\d{4})$/)))
-                return `${m[3]}-${month(m[2])}-${m[1].padStart(2, "0")}`;
+              // December 20, 2016
+              if ((m = value.match(/^(\S+)\s+(\d{1,2}),\s*(\d{4})$/)))
+                return iso(m[3], m[1], m[2]);
+              // 20. Dezember 2016, 20 décembre 2016, 20 de diciembre de 2016
+              if ((m = value.match(/^(\d{1,2})\.?\s+(?:de\s+)?(\S+)\s+(?:de\s+)?(\d{4})$/)))
+                return iso(m[3], m[2], m[1]);
               return "";
       Studio: &studio
         Name: //dd/a[contains(@href, "?label=")]
@@ -54,7 +69,7 @@ xPathScrapers:
         Name: //dd/a[contains(@href, "/browse") and contains(@href, "C=")]
       Director: &director //dd/a[contains(@href, "?autor=")]
       Duration:
-        selector: //dt[normalize-space()="Runtime" or normalize-space()="Laufzeit"]/following-sibling::dd[1]
+        selector: //dt[normalize-space()="Runtime" or normalize-space()="Laufzeit" or normalize-space()="Durée" or normalize-space()="Duración"]/following-sibling::dd[1]
         postProcess:
           - replace:
               - regex: (?i)^(\d+)\s*min.*
