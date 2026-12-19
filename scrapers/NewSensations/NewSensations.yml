@@ -16,7 +16,7 @@ sceneByURL:
       - fourfingerclub.com/tour_ffc/
       - girlgirlxxx.com/tour_ffc/
       - girlgirlxxx.com/tour_girlgirlxxx/
-      # freshouttahighschool.com is the canonical spelling: the other one redirects to it
+      # freshoutofhighschool.com is the canonical spelling: the other one redirects to it
       - freshoutofhighschool.com/tour_fohs/
       - freshouttahighschool.com/tour_fohs/
       - hotwifexxx.com/tour_hwxxx/
@@ -56,7 +56,9 @@ xPathScrapers:
     scene:
       # Many different versions of the same tour pages
       # selectors must work across all of them
-      URLs: //link[@rel="canonical"][contains(@href, "/updates/")]/@href
+      URLs: >-
+        //link[@rel="canonical"][contains(@href, "/updates/")]/@href
+        | //div[contains(@class, "content_tab_wrapper")]/a[contains(@href, "_vids.html")]/@href
       Title: >-
         //div[@class="update_title"]
         | //div[@class="indScene"]/h1
@@ -97,7 +99,8 @@ xPathScrapers:
         | //img[@alt="Join Today!" and not(//video[@id]/@poster)]/@src
       Studio:
         Name:
-          selector: //base/@href
+          selector: >-
+            //base[//div[@class="update_title"] or //div[@class="indScene"] or //div[@class="trailerMInfo"] or //span[@class="title_bar_hilite"]]/@href
           postProcess:
             - replace:
                 - regex: .*/(tour_[a-z0-9]+)/?$
@@ -188,6 +191,7 @@ xPathScrapers:
       Studio:
         Name:
           fixed: New Sensations
+      URLs: //div[contains(@class, "rearrangeTab")]/a[contains(@href, "_vids.html")]/@href
   vodGroupScraper:
     group:
       Name: /html/head/title
