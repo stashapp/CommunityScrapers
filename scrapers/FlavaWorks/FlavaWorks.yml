@@ -1,0 +1,37 @@
+name: FlavaWorks
+# requires: py_common
+
+sceneByURL:
+  - url:
+      - cocodorm.com/scene/
+      - flavaflix.com/members/scene/
+      - flavaflix.com/scene/
+      - flavamen.com/scene/
+      - mixitupboy.com/scene/
+      - papicock.com/scene/
+      - rawrio.com/scene/
+      - rawrods.com/scene/
+      - thugboy.com/scene/
+    action: script
+    script:
+      - python
+      - FlavaWorks.py
+      - scene-by-url
+sceneByName:
+  action: script
+  script:
+    - python
+    - FlavaWorks.py
+    - scene-by-name
+sceneByQueryFragment:
+  action: script
+  script:
+    - python
+    - FlavaWorks.py
+    - scene-by-query-fragment
+sceneByFragment:
+  action: script
+  script:
+    - python
+    - FlavaWorks.py
+    - scene-by-fragment
