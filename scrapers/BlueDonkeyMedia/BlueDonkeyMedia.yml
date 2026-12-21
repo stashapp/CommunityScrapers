@@ -17,7 +17,12 @@ xPathScrapers:
         selector: //div[@class="mvh-vdetail__meta"]/span[1]
         postProcess:
           - parseDate: 02.01.2006
-      Image: //video[@id="mvhVideo"]/@poster
+      Image:
+        selector: //video[@id="mvhVideo"]/@poster
+        postProcess:
+          - replace:
+              - regex: image_midi_\d+\.jpg$
+                with: image_midi_9.jpg
       Performers:
         Name: //p[contains(@class,"mvh-vdetail__tags")][span="Modellen:"]/a
         URLs:
