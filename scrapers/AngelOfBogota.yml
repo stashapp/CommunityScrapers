@@ -24,27 +24,41 @@ jsonScrapers:
                 with: " "
       Details: sets.0.description
       Date: sets.0.added_nice
-      Code: sets.0.slug
-      Image:
-        selector: sets.0.preview_formatted.thumb.1920-1080.0.[fileuri,signature].@tostr
+      URLs:
+        selector: sets.0.slug
         postProcess:
           - replace:
-              - regex: ^\["(.*)","(.*)"\]$
-                with: $1?$2
-              # gjson's @tostr re-serializes the array without unescaping the
-              # forward slashes it JSON-escaped, so fileuri comes through as
-              # "\/path\/to\/file" instead of "/path/to/file".
-              - regex: \\/
-                with: /
               - regex: ^
-                with: https://c8b7fa4b1f.mjedge.net
+                with: https://tour.angelofbogota.com/video/
+      Image:
+        selector: sets.0.preview_formatted.thumb
+        postProcess:
+          - javascript: |
+              const thumbs = JSON.parse(value);
+              let best = null;
+              let bestWidth = -1;
+              for (const size in thumbs) {
+                const entry = (thumbs[size] || [])[0];
+                const width = parseInt(size.split("-")[0], 10);
+                if (entry?.fileuri && width > bestWidth) {
+                  bestWidth = width;
+                  best = entry;
+                }
+              }
+              if (!best) return "";
+              return "https://c8b7fa4b1f.mjedge.net" + best.fileuri +
+                (best.signature ? "?" + best.signature : "");
       Tags:
         Name: sets.0.data_types.#(shortname=="tags").data_values.#.name
       Performers:
         Name: sets.0.data_types.#(shortname=="models").data_values.#.name
       Studio:
         Name:
-          fixed: Angel of Bogota
+          selector: sets.0.cms_set_id
+          postProcess:
+            - replace:
+                - regex: .+
+                  with: Angel of Bogota
 driver:
   headers:
     - Key: X-NATS-cms-area-id
