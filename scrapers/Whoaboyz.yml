@@ -62,7 +62,11 @@ jsonScrapers:
         Name: sets.0.data_types.#(shortname=="models").data_values.#.name
       Studio:
         Name:
-          fixed: Whoaboyz
+          selector: sets.0.cms_set_id
+          postProcess:
+            - replace:
+                - regex: .+
+                  with: Whoaboyz
 driver:
   headers:
     - Key: X-NATS-cms-area-id
