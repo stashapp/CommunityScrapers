@@ -32,6 +32,12 @@ jsonScrapers:
                 with: " "
       Details: sets.0.description
       Date: sets.0.added_nice
+      URLs:
+        selector: sets.0.slug
+        postProcess:
+          - replace:
+              - regex: ^
+                with: https://whoaboyz.com/video/
       Image:
         selector: sets.0.preview_formatted.thumb
         postProcess:
@@ -48,7 +54,7 @@ jsonScrapers:
                 }
               }
               if (!best) return "";
-              return "https://whoabucks.com" + best.fileuri +
+              return "https://c8b237d6a8.mjedge.net" + best.fileuri +
                 (best.signature ? "?" + best.signature : "");
       Tags:
         Name: sets.0.data_types.#(shortname=="category").data_values.#.name
