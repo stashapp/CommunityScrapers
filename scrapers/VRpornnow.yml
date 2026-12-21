@@ -38,29 +38,11 @@ xPathScrapers:
                 return "VR Pornnow"
       Performers:
         Name: //div[contains(@class, "actors")]//a
-      URL: //meta[@property="og:url"]/@content
+      URLs: //meta[@property="og:url"]/@content
       Code:
-        selector: &jsonSel //script[@type="application/ld+json"]
+        selector: //meta[@property="og:image"]/@content
         postProcess:
-          - javascript: &codeParse |
-              if (value?.length) {
-                // parse JSON
-                const obj = JSON.parse(value);
-                // find WebPage item
-                const webPageItem = obj["@graph"].find(item => item["@type"] === "WebPage");
-                // attempt to pick scene ID from image.url
-                const regex = new RegExp("\/([A-Za-z0-9]+)_Cover");
-                const matches = regex.exec(webPageItem.image.url);
-                if (matches) {
-                  return matches[1];
-                }
-              }
-              return ""
-      Image:
-        selector: *jsonSel
-        postProcess:
-          - javascript: *codeParse
-          - replace:
-              - regex: ^(.*)$
-                with: "https://www.vrpornnow.com/files/images/${1}/fsk16/${1}_Cover_quer_VR_FSK16.webp"
-# Last Updated June 12, 2025
+          - javascript: |
+              const m = value.match(/\/files\/images\/([A-Za-z0-9]+)\//);
+              return m ? m[1] : "";
+      Image: //meta[@property="og:image"]/@content

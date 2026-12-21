@@ -22,7 +22,7 @@ xPathScrapers:
           - parseDate: January 2, 2006
       Details: $info//div[@class="memberContent"]/p
       Image:
-        selector: //base/@href | $pic/@src0_1x | $pic/@src0_2x | $pic/@src_03x | $pic/@src_04x
+        selector: //base/@href | $pic/@src0_1x | $pic/@src0_2x | $pic/@src0_3x | $pic/@src0_4x
         concat: __SEP__
         postProcess:
           - replace:
@@ -38,11 +38,10 @@ xPathScrapers:
       Code:
         selector: //link[@rel='canonical']/@href
         postProcess:
-          - replace:
-              - regex: .+/(\d+).+$
-                with: $1
+          - javascript: |
+              const m = value.match(/\/trailers\/([A-Za-z]*\d{3,})-[^/]*$/);
+              return m ? m[1] : "";
       Tags:
         Name: $info//p[contains(.,'Categories')]/a
       Performers:
         Name: $info//p[contains(.,'Guys')]/a
-# Last Updated November 7, 2024
