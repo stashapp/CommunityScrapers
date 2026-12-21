@@ -21,12 +21,6 @@ xPathScrapers:
       Tags:
         Name: $desc//li//a[contains(@href,"/tags/") or contains(@href,"/categories/")]
       Details: $desc//li//p/text()
-      Code:
-        selector: //meta[@property="og:video:url"]/@content
-        postProcess:
-          - replace:
-              - regex: .+/(\d+)/?$
-                with: $1
   performerScraper:
     common:
       $profileCaseL: //div[@class="profile"]//div[@class="case"]//div[@class="case-left"]
@@ -47,4 +41,9 @@ xPathScrapers:
           - map:
               United States: "USA"
       Gender: $profileCaseR//span[contains(text(),"Gender")]/strong
-      Image: //div[@class="avatar"]/img[not(contains(@src,"no-avatar"))]/@src
+      Images:
+        selector: //div[@class="avatar"]/img[not(contains(@src,"no-avatar"))]/@src
+        postProcess:
+          - replace:
+              - regex: ^//
+                with: https://

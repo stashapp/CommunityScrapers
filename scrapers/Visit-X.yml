@@ -45,7 +45,6 @@ jsonScrapers:
         selector: $video.releaseDate
         postProcess:
           - parseDate: 02.01.2006
-      Code: $video.id
       URLs: $video.absoluteUrl
       Image: $video.previewPictureUrls.0.pictureUrl
       Studio:

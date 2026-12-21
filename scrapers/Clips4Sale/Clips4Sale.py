@@ -89,6 +89,17 @@ def normalize_url(url: str | None) -> str | None:
     return "https://www.clips4sale.com" + url
 
 
+def clip_id_of(scene: ScrapedScene) -> str | None:
+    return next(
+        (
+            m.group(1)
+            for url in scene.get("urls", [])
+            if (m := re.search(r"/studio/\d+/(\d+)/", url))
+        ),
+        None,
+    )
+
+
 def first_json_line(response: requests.Response) -> dict | None:
     if not (lines := response.text.splitlines()):
         return None
@@ -237,8 +248,6 @@ def to_scraped_scene(clip: dict, detailed: bool = False) -> ScrapedScene:
     scene: ScrapedScene = {"studio": studio}
     if title:
         scene["title"] = title
-    if clip_id := dig(clip, "id"):
-        scene["code"] = str(clip_id)
     if date := parse_date(dig(clip, "date_display")):
         scene["date"] = date
     if link := normalize_url(dig(clip, "link")):
@@ -316,7 +325,7 @@ def scene_from_url(url: str) -> ScrapedScene | None:
     log.debug(f"Direct fetch failed, searching for: {search_query}")
     results = scene_search(search_query, detailed=True)
     for res in results:
-        if dig(res, "code") == clip_id:
+        if clip_id_of(res) == clip_id:
             return res
     return results[0] if results else None
 
