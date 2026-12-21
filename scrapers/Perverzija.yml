@@ -9,7 +9,6 @@ xPathScrapers:
   sceneScraper:
     common:
       $h1: //div[@class="title-info"]/h1
-      $meta: //div[@class="item-tax-list"]
     scene:
       Title:
         selector: $h1
@@ -19,16 +18,12 @@ xPathScrapers:
                 with: ""
       URLs: //link[@rel="canonical"]/@href
       Details:
-        selector: //div[@class="bialty-container"]/p
-        concat: " "
-        postProcess:
-          - replace:
-              - regex: "^Description: "
-                with: ""
+        selector: //div[@class="f-opis"]/p
+        concat: "\n\n"
       Performers:
-        Name: $meta/div[2]/a
+        Name: //div[@class="item-tax-list"]/div[@class="f-tr-stars"]/a
       Tags:
-        Name: $meta/div[3]/a
+        Name: //div[contains(@class,"f-tr-tags")]/a
       Studio:
         Name:
           selector: $h1
