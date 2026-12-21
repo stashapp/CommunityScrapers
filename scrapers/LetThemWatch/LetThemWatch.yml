@@ -21,20 +21,23 @@ xPathScrapers:
         postProcess:
           - parseDate: January 2, 2006
       Details: $info//div[@class="memberContent"]/p
+      URLs: //link[@rel='canonical']/@href
       Image:
         selector: //base/@href | $pic/@src0_1x | $pic/@src0_2x | $pic/@src0_3x | $pic/@src0_4x
         concat: __SEP__
         postProcess:
           - replace:
-            - regex: ^(.+)?__SEP__.+__SEP__(.+)$
-              with: $1$2
+              - regex: ^(.*?)__SEP__.*__SEP__(.+)$
+                with: $1$2
+              - regex: __SEP__
+                with: ""
       Studio:
-        Name: 
+        Name:
           selector: //meta[@name="author"]/@content
           postProcess:
             - replace:
                 - regex: \.com$
-                  with: ''
+                  with: ""
       Code:
         selector: //link[@rel='canonical']/@href
         postProcess:
