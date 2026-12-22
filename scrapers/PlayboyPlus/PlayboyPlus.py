@@ -4,6 +4,7 @@ import re
 import sys
 from collections.abc import Iterator
 from itertools import zip_longest
+from pathlib import PurePath
 from typing import Any
 from urllib.parse import urlencode
 
@@ -323,8 +324,13 @@ def scene_from_url(url: str) -> ScrapedScene | None:
 
     if not (found := _find("all_photosets", "set_id", set_id, url)):
         return
-    photoset, domain, api_headers = found
+    return scene_from_photoset(*found)
 
+
+def scene_from_photoset(
+    photoset: dict[str, Any], domain: str, api_headers: dict[str, str]
+) -> ScrapedScene | None:
+    set_id = str(photoset["set_id"])
     if not (clip_id := dig(photoset, "clip_id")):
         log.error("Unable to scrape: this photoset has no associated video")
         return
@@ -349,11 +355,66 @@ def scene_from_url(url: str) -> ScrapedScene | None:
     return scene
 
 
+def file_stems(fragment: dict[str, Any]) -> list[str]:
+    return [
+        PurePath(path).stem
+        for f in fragment.get("files") or []
+        if (path := f.get("path"))
+    ]
+
+
+def normalize(text: str) -> str:
+    # Download filenames drop accented letters instead of transliterating them
+    return re.sub(r"[^A-Za-z0-9]", "", text).lower()
+
+
+# <TitleNoSpaces>_s01_<Performer1>[_<Performer2>]_2160p_h264, where only
+# the first two performers of the set are named
+DOWNLOAD_FILENAME = re.compile(
+    r"(?P<title>[A-Za-z0-9]+)_s\d+_(?P<performers>.+)_\d+p_\w+"
+)
+
+
+def photoset_from_filename(
+    stem: str,
+) -> tuple[dict[str, Any], str, dict[str, str]] | None:
+    if not (parts := DOWNLOAD_FILENAME.fullmatch(stem)):
+        return None
+    title = normalize(parts["title"])
+    names = parts["performers"].split("_")
+    performers = [normalize(name) for name in names]
+    query = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", names[0])
+    log.debug(f"Searching for '{title}' with {performers} from filename {stem}")
+
+    candidates = [
+        (hit, domain)
+        for hit, domain in search_all(
+            "all_photosets", query, numericFilters="clip_id>0", hitsPerPage="1000"
+        )
+        if normalize(hit["title"]) == title
+        and [normalize(a["name"]) for a in hit.get("actors", [])[:2]] == performers
+    ]
+    match candidates:
+        case [(photoset, domain)] if headers := _create_headers(domain):
+            return photoset, domain, headers
+        case []:
+            log.warning(f"No set matches the filename {stem}")
+        case _:
+            ids = ", ".join(str(hit["set_id"]) for hit, _ in candidates)
+            log.warning(f"Filename {stem} matches several sets: {ids}")
+    return None
+
+
 def scene_from_fragment(fragment: dict[str, Any]) -> ScrapedScene | None:
     for url in fragment.get("urls") or []:
         if is_own_url(url) and (scene := scene_from_url(url)):
             return scene
-    log.error("No Playboy Plus or Playmuses URL in the fragment")
+    for stem in file_stems(fragment):
+        if (found := photoset_from_filename(stem)) and (
+            scene := scene_from_photoset(*found)
+        ):
+            return scene
+    log.error("No Playboy Plus or Playmuses URL or download filename in the fragment")
     return None
 
 
@@ -375,11 +436,36 @@ def gallery_from_url(url: str) -> ScrapedGallery | None:
     return to_scraped_gallery(photoset, domain)
 
 
+# Photoset zips are named after the set's set_path, which can't be filtered on,
+# but it is the first part of the record's objectID
+OBJECT_ID_SUFFIXES = {
+    "playboyplus.com": ["870-870"],
+    "playmuses.com": ["910-909", "909-909"],
+}
+
+
+def photoset_from_set_path(set_path: str) -> tuple[dict[str, Any], str] | None:
+    for domain, suffixes in OBJECT_ID_SUFFIXES.items():
+        if not (headers := _create_headers(domain)):
+            continue
+        app_id = headers["X-Algolia-Application-Id"]
+        for suffix in suffixes:
+            api_URL = f"https://{app_id.lower()}-dsn.algolia.net/1/indexes/all_photosets/{set_path}-{suffix}"
+            log.debug(f"Asking the API for set_path {set_path}... {api_URL}")
+            if (res := requests.get(api_URL, headers=headers)).ok:
+                return res.json(), domain
+    log.warning(f"Unable to find set_path {set_path} on {' or '.join(DOMAINS)}")
+    return None
+
+
 def gallery_from_fragment(fragment: dict[str, Any]) -> ScrapedGallery | None:
     for url in fragment.get("urls") or []:
         if is_own_url(url) and (gallery := gallery_from_url(url)):
             return gallery
-    log.error("No Playboy Plus or Playmuses URL in the fragment")
+    for stem in file_stems(fragment):
+        if stem.isdigit() and (found := photoset_from_set_path(stem)):
+            return to_scraped_gallery(*found)
+    log.error("No Playboy Plus or Playmuses URL or zip filename in the fragment")
     return None
 
 
