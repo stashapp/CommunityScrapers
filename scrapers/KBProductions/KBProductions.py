@@ -532,7 +532,11 @@ def to_scraped_scene_from_content(raw_scene: dict, page_url: str) -> ScrapedScen
         scene["performers"] = [
             {
                 "name": x["name"],
-                "images": [re.sub(r"^//", "https://", x["thumb"])],
+                **(
+                    {"images": [re.sub(r"^//", "https://", thumb)]}
+                    if (thumb := x.get("thumb"))
+                    else {}
+                ),
                 "urls": [make_performer_url(x["slug"], site, page_url)],
             }
             for x in models
