@@ -2,8 +2,10 @@ import html
 import json
 import re
 import sys
+from collections.abc import Iterator
+from itertools import zip_longest
 from typing import Any
-from urllib.parse import quote_plus
+from urllib.parse import urlencode
 
 from py_common import log
 from py_common.deps import ensure_requirements
@@ -14,7 +16,7 @@ from py_common.types import (
     ScrapedStudio,
     ScrapedTag,
 )
-from py_common.util import dig, find_country, scraper_args
+from py_common.util import dig, find_country, is_own_url, lb_to_kg, scraper_args
 
 ensure_requirements("requests")
 import requests  # noqa: E402
@@ -39,54 +41,48 @@ and even US is inconsistent, with state sometimes being shortened, USA/ United S
 """
 
 
-def __raw_photoset_from_api(set_id: str, headers) -> dict[str, Any] | None:
+# Both sites share one Algolia app, but each site's key is restricted to its own
+# segment, and sets get moved between them:
+# old playboyplus.com URLs can point at sets that now only exist on playmuses.com
+DOMAINS = ["playboyplus.com", "playmuses.com"]
+
+
+def domains_for(url: str) -> list[str]:
+    return sorted(DOMAINS, key=lambda domain: domain not in url)
+
+
+def _query(
+    index: str, facet: str, value: str, headers: dict[str, str]
+) -> dict[str, Any] | None:
     app_id = headers["X-Algolia-Application-Id"]
-    api_URL = f"https://{app_id.lower()}-dsn.algolia.net/1/indexes/all_photosets/query"
-    payload = {"params": f"query=&hitsPerPage=10&facetFilters=set_id:{set_id}"}
-    log.debug(f"Asking the API... {api_URL}")
+    api_URL = f"https://{app_id.lower()}-dsn.algolia.net/1/indexes/{index}/query"
+    payload = {"params": f"query=&hitsPerPage=10&facetFilters={facet}:{value}"}
+    log.debug(f"Asking the API for {facet} {value}... {api_URL}")
     res = requests.post(api_URL, headers=headers, json=payload).json()
-    if not (_set := dig(res, "hits", 0)):
-        log.warning(f"Unable to fetch photoset with ID {set_id}")
-        return
-
-    return _set
+    return dig(res, "hits", 0)
 
 
-def __raw_clip_from_api(clip_id: str, headers) -> dict[str, Any] | None:
-    app_id = headers["X-Algolia-Application-Id"]
-    api_URL = f"https://{app_id.lower()}-dsn.algolia.net/1/indexes/all_scenes/query"
-    payload = {"params": f"query=&hitsPerPage=10&facetFilters=clip_id:{clip_id}"}
-    log.debug(f"Asking the API... {api_URL}")
-    res = requests.post(api_URL, headers=headers, json=payload).json()
-    if not (clip := dig(res, "hits", 0)):
-        log.warning(f"Unable to fetch clip with ID {clip_id}")
-        return
-
-    return clip
-
-
-def __raw_performer_from_api(actor_id: str, headers) -> dict[str, Any] | None:
-    app_id = headers["X-Algolia-Application-Id"]
-    api_URL = f"https://{app_id.lower()}-dsn.algolia.net/1/indexes/all_actors/query"
-    payload = {
-        "params": f"query=&hitsPerPage=10&page=0&facetFilters=actor_id:{actor_id}"
-    }
-    log.debug(f"Asking the API... {api_URL}")
-    res = requests.post(api_URL, headers=headers, json=payload).json()
-    if not (actor := dig(res, "hits", 0)):
-        log.warning(f"Unable to fetch actor with ID {actor_id}")
-        return
-
-    return actor
+def _find(
+    index: str, facet: str, value: str, url: str
+) -> tuple[dict[str, Any], str, dict[str, str]] | None:
+    for domain in domains_for(url):
+        if (headers := _create_headers(domain)) and (
+            hit := _query(index, facet, value, headers)
+        ):
+            log.debug(f"Found {facet} {value} on {domain}")
+            return hit, domain, headers
+    log.warning(f"Unable to find {facet} {value} on {' or '.join(DOMAINS)}")
+    return None
 
 
-def _create_headers() -> dict[str, str]:
+def _create_headers(domain: str) -> dict[str, str]:
+    origin = f"https://www.{domain}"
     r = requests.get(
-        "https://www.playboyplus.com",
+        origin,
         headers={
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0",
-            "Referer": "https://www.playboyplus.com",
-            "Origin": "https://www.playboyplus.com",
+            "Referer": origin,
+            "Origin": origin,
         },
     )
     if (script_tag := re.search(r"window.env\s+=\s(.+);", r.text, re.MULTILINE)) and (
@@ -95,17 +91,15 @@ def _create_headers() -> dict[str, str]:
         app_id = dig(page_json, "api", "algolia", "applicationID")
         api_key = dig(page_json, "api", "algolia", "apiKey")
     else:
-        log.error(
-            "Failed to get Algolia key from playboyplus.com, scraper needs updating"
-        )
+        log.error(f"Failed to get Algolia key from {domain}, scraper needs updating")
         return {}
 
     return {
         "X-Algolia-Application-Id": app_id,
         "X-Algolia-API-Key": api_key,
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0",
-        "Referer": "https://www.playboyplus.com",
-        "Origin": "https://www.playboyplus.com",
+        "Referer": origin,
+        "Origin": origin,
     }
 
 
@@ -158,6 +152,14 @@ def photoset_details(photoset: dict[str, Any]) -> str | None:
     return None
 
 
+def photoset_image(photoset: dict[str, Any]) -> str | None:
+    # The scene image covers in the API aren't actually shown on their site
+    # so we use the hero image from the photoset instead
+    if image := dig(photoset, "multicontent_data", "nsfw", 0, "file"):
+        return f"https://transform.gammacdn.com/media/{image}"
+    return None
+
+
 def to_scraped_tag(res: dict[str, Any]) -> ScrapedTag:
     return {
         "name": res["name"],
@@ -170,13 +172,25 @@ def to_scraped_studio(res: dict[str, Any]) -> ScrapedStudio:
     return {"name": res.get("studio_name", "").strip() or "Playboy Plus"}
 
 
-def update_urls(photoset: dict[str, Any]) -> list[str]:
+def site_urls(path: str, domain: str, public: bool) -> list[str]:
+    # playboyplus.com only has public pages for sets and models with a sitting
+    # (its tour config sets hidePhotosetsWithoutSitting/hideModelsWithoutSitting).
+    # playmuses.com redirects every public page to /en/join: re-add its www
+    # URLs if it ever opens a public tour
+    members = [f"https://members.{domain}/{path}"]
+    if public and domain == "playboyplus.com":
+        return [f"https://www.{domain}/{path}", *members]
+    return members
+
+
+def has_sitting(res: dict[str, Any]) -> bool:
+    return res.get("has_sitting") == 1
+
+
+def update_urls(photoset: dict[str, Any], domain: str) -> list[str]:
     # Members following the public URL get sent to the members homepage
     path = f"en/update/{photoset['url_title']}/{photoset['set_id']}"
-    return [
-        f"https://www.playboyplus.com/{path}",
-        f"https://members.playboyplus.com/{path}",
-    ]
+    return site_urls(path, domain, has_sitting(photoset))
 
 
 def director_names(res: dict[str, Any]) -> str:
@@ -185,17 +199,19 @@ def director_names(res: dict[str, Any]) -> str:
     )
 
 
-def to_scraped_performer(res: dict[str, Any]) -> ScrapedPerformer:
+def to_scraped_performer(
+    res: dict[str, Any], domain: str, public: bool | None = None
+) -> ScrapedPerformer:
     performer: ScrapedPerformer = {
         "name": res["name"],
         "gender": res["gender"],
     }
 
     if (actor_id := dig(res, "actor_id")) and (url_name := dig(res, "url_name")):
-        performer["urls"] = [
-            f"https://www.playboyplus.com/en/model/view/{url_name}/{actor_id}",
-            f"https://members.playboyplus.com/en/model/view/{url_name}/{actor_id}",
-        ]
+        path = f"en/model/view/{url_name}/{actor_id}"
+        performer["urls"] = site_urls(
+            path, domain, has_sitting(res) if public is None else public
+        )
 
     if details := dig(res, "description"):
         performer["details"] = clean_description(details)
@@ -226,9 +242,8 @@ def to_scraped_performer(res: dict[str, Any]) -> ScrapedPerformer:
     if height := dig(res, "attributes", "height"):
         performer["height"] = height
 
-    if (weight := dig(res, "attributes", "weight")) and (weight := float(weight)):
-        # Weight is in lbs
-        performer["weight"] = str(round(float(weight) * 0.453))
+    if weight := lb_to_kg(dig(res, "attributes", "weight") or ""):
+        performer["weight"] = weight
 
     # Unknown parts are filled in as "N/A", anywhere in the text
     if (home := dig(res, "attributes", "home")) and (
@@ -239,19 +254,27 @@ def to_scraped_performer(res: dict[str, Any]) -> ScrapedPerformer:
     return performer
 
 
-def to_scraped_gallery(res: dict[str, Any]) -> ScrapedGallery:
+def listed_performers(res: dict[str, Any], domain: str) -> list[ScrapedPerformer]:
+    # Performers listed on a set don't carry has_sitting, but most have a public page
+    return [
+        to_scraped_performer(p, domain, public=True)
+        for p in dig(res, "actors", default=[])
+    ]
+
+
+def to_scraped_gallery(res: dict[str, Any], domain: str) -> ScrapedGallery:
     gallery: ScrapedGallery = {
         "title": photoset_title(res),
         "code": str(res["set_id"]),
-        "urls": update_urls(res),
+        "urls": update_urls(res, domain),
         "date": res["date_online"],
         "studio": to_scraped_studio(res),
     }
     if details := photoset_details(res):
         gallery["details"] = details
 
-    if performers := dig(res, "actors"):
-        gallery["performers"] = [to_scraped_performer(p) for p in performers]
+    if performers := listed_performers(res, domain):
+        gallery["performers"] = performers
 
     if tags := dig(res, "categories"):
         gallery["tags"] = [to_scraped_tag(t) for t in tags]
@@ -262,7 +285,7 @@ def to_scraped_gallery(res: dict[str, Any]) -> ScrapedGallery:
     return gallery
 
 
-def to_scraped_scene(res: dict[str, Any]) -> ScrapedScene:
+def to_scraped_scene(res: dict[str, Any], domain: str) -> ScrapedScene:
     scene: ScrapedScene = {
         "title": res["title"].strip(),
         "date": res["release_date"],
@@ -273,8 +296,8 @@ def to_scraped_scene(res: dict[str, Any]) -> ScrapedScene:
     if description := dig(res, "description"):
         scene["details"] = clean_description(description)
 
-    if performers := dig(res, "actors"):
-        scene["performers"] = [to_scraped_performer(p) for p in performers]
+    if performers := listed_performers(res, domain):
+        scene["performers"] = performers
 
     if tags := dig(res, "categories"):
         scene["tags"] = [to_scraped_tag(t) for t in tags]
@@ -298,28 +321,25 @@ def scene_from_url(url: str) -> ScrapedScene | None:
 
     log.debug(f"Scraping set ID {set_id}")
 
-    if not (api_headers := _create_headers()):
-        return None
-
-    if not (photoset := __raw_photoset_from_api(set_id, api_headers)):
+    if not (found := _find("all_photosets", "set_id", set_id, url)):
         return
+    photoset, domain, api_headers = found
 
     if not (clip_id := dig(photoset, "clip_id")):
         log.error("Unable to scrape: this photoset has no associated video")
         return
 
-    if not (clip := __raw_clip_from_api(clip_id, api_headers)):
+    if not (clip := _query("all_scenes", "clip_id", clip_id, api_headers)):
+        log.warning(f"Unable to fetch clip with ID {clip_id}")
         return
 
-    scene = to_scraped_scene(clip)
+    scene = to_scraped_scene(clip, domain)
     scene["title"] = photoset_title(photoset)
     scene["code"] = set_id
-    scene["urls"] = update_urls(photoset)
+    scene["urls"] = update_urls(photoset, domain)
 
-    # Image workaround: the scene image covers in the API aren't actually shown
-    # on their site so we fall back to using the hero image from the photoset
-    if image := dig(photoset, "multicontent_data", "nsfw", 0, "file"):  # type: ignore
-        scene["image"] = f"https://transform.gammacdn.com/media/{image}"
+    if image := photoset_image(photoset):
+        scene["image"] = image
 
     # The update page shows the photoset's text; the clip's description is a
     # separately edited copy (different quotes, sometimes different text)
@@ -327,6 +347,14 @@ def scene_from_url(url: str) -> ScrapedScene | None:
         scene["details"] = details
 
     return scene
+
+
+def scene_from_fragment(fragment: dict[str, Any]) -> ScrapedScene | None:
+    for url in fragment.get("urls") or []:
+        if is_own_url(url) and (scene := scene_from_url(url)):
+            return scene
+    log.error("No Playboy Plus or Playmuses URL in the fragment")
+    return None
 
 
 def gallery_from_url(url: str) -> ScrapedGallery | None:
@@ -340,13 +368,19 @@ def gallery_from_url(url: str) -> ScrapedGallery | None:
 
     log.debug(f"Scraping set ID {set_id}")
 
-    if not (api_headers := _create_headers()):
-        return None
-
-    if not (photoset := __raw_photoset_from_api(set_id, api_headers)):
+    if not (found := _find("all_photosets", "set_id", set_id, url)):
         return
+    photoset, domain, _ = found
 
-    return to_scraped_gallery(photoset)
+    return to_scraped_gallery(photoset, domain)
+
+
+def gallery_from_fragment(fragment: dict[str, Any]) -> ScrapedGallery | None:
+    for url in fragment.get("urls") or []:
+        if is_own_url(url) and (gallery := gallery_from_url(url)):
+            return gallery
+    log.error("No Playboy Plus or Playmuses URL in the fragment")
+    return None
 
 
 def performer_from_url(url: str) -> ScrapedPerformer | None:
@@ -360,40 +394,89 @@ def performer_from_url(url: str) -> ScrapedPerformer | None:
 
     log.debug(f"Performer ID: {actor_id}")
 
-    if not (api_headers := _create_headers()):
-        return None
-    if not (actor := __raw_performer_from_api(actor_id, api_headers)):
+    if not (found := _find("all_actors", "actor_id", actor_id, url)):
         return
+    actor, domain, _ = found
 
-    return to_scraped_performer(actor)
+    return to_scraped_performer(actor, domain)
+
+
+def search_site(
+    index: str, query: str, domain: str, **params: str
+) -> list[tuple[dict[str, Any], str]]:
+    if not (api_headers := _create_headers(domain)):
+        return []
+    app_id = api_headers["X-Algolia-Application-Id"]
+    api_URL = f"https://{app_id.lower()}-dsn.algolia.net/1/indexes/{index}/query"
+    payload = {"params": urlencode({"query": query, "hitsPerPage": 20, **params})}
+    log.debug(f"Searching {domain} {index} for '{query}'... {api_URL}")
+    res = requests.post(api_URL, headers=api_headers, json=payload).json()
+    return [(hit, domain) for hit in res.get("hits") or []]
+
+
+def search_all(
+    index: str, query: str, **params: str
+) -> Iterator[tuple[dict[str, Any], str]]:
+    # Interleaving keeps each site's best matches near the top
+    ranked = zip_longest(*(search_site(index, query, d, **params) for d in DOMAINS))
+    return (entry for tier in ranked for entry in tier if entry)
 
 
 def performer_search(query: str) -> list[ScrapedPerformer]:
-    if not (api_headers := _create_headers()):
-        return []
-    app_id = api_headers["X-Algolia-Application-Id"]
-    api_URL = f"https://{app_id.lower()}-dsn.algolia.net/1/indexes/all_actors/query"
-    payload = {"params": f"query={quote_plus(query)}&hitsPerPage=20"}
-    log.debug(f"Searching performers for '{query}'... {api_URL}")
-    res = requests.post(api_URL, headers=api_headers, json=payload).json()
-    hits = res.get("hits") or []
-    if not hits:
+    # Models can appear on both sites under the same actor_id, so the first
+    # listing wins
+    results: dict[str, ScrapedPerformer] = {}
+    for hit, domain in search_all("all_actors", query):
+        results.setdefault(str(hit["actor_id"]), to_scraped_performer(hit, domain))
+    if not results:
         log.warning(f"No performers found for query: {query}")
-        return []
-    return [to_scraped_performer(hit) for hit in hits]
+    return list(results.values())
 
 
-def main_scraper():
-    """
-    Takes arguments from stdin or from the command line and dumps output as JSON to stdout
-    """
+def to_scene_search_result(photoset: dict[str, Any], domain: str) -> ScrapedScene:
+    result: ScrapedScene = {
+        "title": photoset_title(photoset),
+        "code": str(photoset["set_id"]),
+        "date": photoset["date_online"],
+        "urls": update_urls(photoset, domain),
+        "studio": to_scraped_studio(photoset),
+    }
+    if image := photoset_image(photoset):
+        result["image"] = image
+    if details := photoset_details(photoset):
+        result["details"] = details
+    if performers := listed_performers(photoset, domain):
+        result["performers"] = performers
+    return result
+
+
+def scene_search(query: str) -> list[ScrapedScene]:
+    # Update pages are photosets; only those with a video can be scraped as scenes
+    results = [
+        to_scene_search_result(hit, domain)
+        for hit, domain in search_all(
+            "all_photosets", query, numericFilters="clip_id>0"
+        )
+    ]
+    if not results:
+        log.warning(f"No scenes found for query: {query}")
+    return results
+
+
+if __name__ == "__main__":
     op, args = scraper_args()
     result = None
     match op, args:
-        case "gallery-by-url" | "gallery-by-fragment", {"url": url} if url:
+        case "gallery-by-url", {"url": url} if url:
             result = gallery_from_url(url)
+        case "gallery-by-fragment", args:
+            result = gallery_from_fragment(args)
         case "scene-by-url", {"url": url} if url:
             result = scene_from_url(url)
+        case "scene-by-name", {"name": name} if name:
+            result = scene_search(name)
+        case "scene-by-fragment" | "scene-by-query-fragment", args:
+            result = scene_from_fragment(args)
         case "performer-by-url", {"url": url}:
             result = performer_from_url(url)
         case "performer-by-name", {"name": name} if name:
@@ -402,7 +485,3 @@ def main_scraper():
             log.error(f"Operation: {op}, arguments: {json.dumps(args)}")
             sys.exit(1)
     print(json.dumps(result))
-
-
-if __name__ == "__main__":
-    main_scraper()
