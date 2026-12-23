@@ -32,60 +32,64 @@ performerByURL:
 
 xPathScrapers:
   sceneScraper:
+    common:
+      $videoObject: //head/script[@type='application/ld+json' and contains(text(), '"@type":"VideoObject"')]
+      $canonical: //link[@rel="canonical"][contains(@href, "/shoot/")]/@href
     scene:
       Title:
-        selector: //h1[contains(@class, "fs-0")]
+        selector: $videoObject
+        postProcess:
+          - javascript: return JSON.parse(value).name
+      Code:
+        selector: $canonical
         postProcess:
           - replace:
-              - regex: ^\s*(.*)\s*$
+              - regex: ^.*/shoot/(\d+).*$
                 with: $1
-      Code: //div[@data-shootid]/@data-shootid
       Date:
-        selector: //div[@data-setup]/@data-setup
+        selector: $videoObject
         postProcess:
           - replace:
-              - regex: .*"publishedDate":"(\d{4}-\d{2}-\d{2}).*
+              - regex: ^.*"uploadDate":"(\d{4}-\d{2}-\d{2}).*$
                 with: $1
           - parseDate: "2006-01-02"
-      Director: //span[contains(@class, "director-name")]
+      Director: //p[text()="Director:"]/following-sibling::p//a
       Studio:
-        Name: //div[contains(@class,'shoot-detail-legend')]//a
+        Name: //a[@data-testid="shoots-maindata-link-channel-name"]
       Performers:
         Name:
-          selector: //h1/following-sibling::*/a[contains(@href, "/model/")]
+          selector: //h1/following-sibling::span/a[contains(@href, "/model/")]
           postProcess:
             - replace:
-                - regex: \,
+                - regex: ',\s*$'
                   with: ""
       Tags:
         Name:
-          selector: //p[contains(@class, "h2") and contains(text(), "Categories")]/../following-sibling::div//a[contains(@href, "/tag/")]
+          selector: //p[text()="Categories"]/../following-sibling::div/a
           postProcess:
             - replace:
-                - regex: ","
+                - regex: ',\s*$'
                   with: ""
       Details:
-        selector: //div[contains(@class, "shoot-detail-description")]//p
-        concat: "\n\n"
+        selector: $videoObject
+        postProcess:
+          - javascript: return JSON.parse(value).description
       Image:
-        selector: //div[@data-setup]/@data-setup
+        selector: $videoObject
         postProcess:
           - replace:
-              - regex: ^.*"posterUrl":"([^"]+).*$
+              - regex: '^.*"thumbnailUrl":"([^"]+)".*$'
                 with: $1
-              - regex: "?.*$"
-                with: ""
       URLs:
-        selector: //script[contains(.,'KinkyTracking.all')] | //div[@id='shootPage']/@data-shootid
-        concat: "__SEP__"
+        selector: $canonical
         postProcess:
           - replace:
-              - regex: ^.+?multiSite:\s*'([^']+).+?__SEP__(.+)
-                with: https://$1/shoot/$2
+              - regex: ^.*/shoot/(\d+).*$
+                with: https://www.twistedfactory.com/shoot/$1
 
   performerSearch:
     common:
-      $result: //a[contains(@href, "/model/") and not(ancestor::div[contains(@class, "swimlane")])]
+      $result: //div[@id="main-content"]//a[contains(@href, "/model/")]
     performer:
       Name:
         selector: $result/img/@alt
@@ -110,9 +114,8 @@ xPathScrapers:
               # every model page titles itself "<name> BDSM"
               - regex: '\s+BDSM$'
                 with: ""
-      Twitter: //a[contains(@href, "twitter.com")]/@href
       # two copies of the portrait are emitted, one per breakpoint
-      Image: (//div[contains(@class, "kink-slider-images")]//img/@data-src)[1]
+      Images: (//img[contains(@data-src, "/performerProfileImage/")]/@data-src)[1]
       Tags:
         Name: //span[contains(text(), "Tags")]/following-sibling::a/span
       Tattoos:
@@ -149,32 +152,14 @@ xPathScrapers:
               - regex: Circumcised
                 with: "Cut"
       Details:
-        selector: //span[@id="bioDescription"]/text()
-        concat: "\n"
-      Gender:
-        selector: //script[contains(.,'KinkyTracking.all')]
-        postProcess:
-          - replace:
-              - regex: .+?"((modelGender)|(genderIds))":"((woman)|(man)|(nonbinary)|(tsman)|(tswoman)|(unknown))".+
-                with: "%%%$4" # This little trick will make sure we're left
-              - regex: ^[^%].+ # with an empty string if we don't match anything
-                with: "" # in the regex above.
-              - regex: ^%+
-                with: ""
-          - map:
-              woman: Female
-              man: Male
-              tswoman: Transgender Female
-              tsman: Transgender Male
-              nonbinary: Non-Binary
-              unknown: ""
+        selector: //span[contains(@class, "first-of-type]:block")]/p
+        concat: "\n\n"
       URLs:
-        selector: //script[contains(.,'KinkyTracking.all')] | //button[@data-id]/@data-id
-        concat: "__SEP__"
+        selector: //link[@rel="canonical"][contains(@href, "/model/")]/@href | //h1/../following-sibling::div/a[@target="_blank"]/@href
         postProcess:
           - replace:
-              - regex: ^.+?multiSite:\s*'([^']+).+?__SEP__(.+)
-                with: https://$1/model/$2
+              - regex: ^https://www\.kink\.com/model/
+                with: https://www.twistedfactory.com/model/
 driver:
   headers:
     - Key: User-Agent
