@@ -6,6 +6,11 @@ sceneByURL:
       - xvideos2.com
       #- xvideos.es
       - xvideos.red
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^(https?://(?:www\.)?)xvideos\.red/
+          with: ${1}xvideos.com/
     scraper: sceneScraper
 
 sceneByFragment:
