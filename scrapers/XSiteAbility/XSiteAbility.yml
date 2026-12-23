@@ -1,0 +1,272 @@
+name: XSiteAbility
+# scrapes: 4Tomiko, AJ Marion, Ami Mercury, Annis Bondage, Anton Productions, Ass Legs Thighs and Ties, Bondage Agency, Bondage by MCH, Bondage Crossdresser, Bound Guys, Bound In The Midwest, Brendas Bound, Captive Chrissy Marie, Captured Crimefighters, Carissa Dumond, Caroline Pierce, Catherine Sterling, Chrissina Lovegag, Christina Carter Bondage, Christina Sapphire, Chromebound, Cinched & Secured, Club Sinful, College Captures, Coyote Bondage, Cuff Key Bondage, Darla Crane, Desperate Pleasures XXX, DG Bondage, DID Town, DizDat, DP Stone Fetish, Erica Ross Bound, Escape Videos, Fayth On Fire, Gia Love, Gina Rae Michaels, Girl Next Door Bondage, Goldie Blair, GTS Zone, Hosed N Helpless, Hot Fatty Girl, Hunter's Lair, Ivan Boulder, Izzabella Robbins, Jackie Bound, Jenn Steele XXX, Joyce Alexander, Knot Right Ties, Lady O Clips, Lauren Kiley, League Of Amazing Women, Leggy Bondage, Lew Rubens, Lisa Harlotte, Love Bondagettes, Lovely Hell, Lynn Winters, Maidens In Mayhem, Milf Gigi Bondage, Miss Victoria Ransom, Miss Whitney Morgan, Mistress Luna Black, My Pretty Feet 8, Naughty Nina, Nyxons Bondage Files, Office Perils, Old School Bondage, Rope Marked, Rope-Bondage, Roxie Rae Fetish, Salena Kent, Sandra Silvers, Sasha Star XXX, Serene Isley's Bound Beauties, Sexi Raven Rae, SouthBound Erotica, Stella Liberty, Super Becca, Sydney Screams, Texas Tied, That Miss Quin 24, The Knotty Diary, Tied in Heels, Toon-Man, Tucson Tied, Vesta's Bondage Divas, WMW Fetish Fun, Woof Bound, Zonah Bellum
+
+sceneByURL:
+  - action: scrapeXPath
+    url:
+      - 4tomiko.com/x-new/new-set.php
+      - ajmarion.com/x-new/new-set.php
+      - amimercury.com/x-new/new-set.php
+      - annisbondage.com/x-new/new-set.php
+      - antonproductions.net/x-new/new-set.php
+      - asslegsthighsandties.com/x-new/new-set.php
+      - bondageagency.com/x-new/new-set.php
+      - bondagebymch.com/x-new/new-set.php
+      - bondagecrossdresser.com/x-new/new-set.php
+      - bondagedivas.com/x-new/new-set.php
+      - boundguys.com/x-new/new-set.php
+      - boundinthemidwest.com/x-new/new-set.php
+      - brendasbound.com/x-new/new-set.php
+      - captivechrissymarie.com/x-new/new-set.php
+      - capturedcrimefighters.com/x-new/new-set.php
+      - carissadumond.com/x-new/new-set.php
+      - caroline-pierce.com/x-new/new-set.php
+      - catherinesterling.com/x-new/new-set.php
+      - chrissinalovegag.com/x-new/new-set.php
+      - christinabound.com/x-new/new-set.php
+      - christinacarter.com/x-new/new-set.php
+      - christinasapphire.com/x-new/new-set.php
+      - chromebound.com/x-new/new-set.php
+      - cinchedandsecured.com/x-new/new-set.php
+      - clubsinful.com/x-new/new-set.php
+      - collegecaptures.com/x-new/new-set.php
+      - coyotebondage.com/x-new/new-set.php
+      - cuffkeybondage.com/x-new/new-set.php
+      - darla-crane.com/x-new/new-set.php
+      - desperatepleasures.com/x-new/new-set.php
+      - dgbondage.com/x-new/new-set.php
+      - didtown.com/x-new/new-set.php
+      - dizdat.com/x-new/new-set.php
+      - dpstonefetish.com/x-new/new-set.php
+      - ericarossbound.com/x-new/new-set.php
+      - escapevideos.com/x-new/new-set.php
+      - faythonfire.com/x-new/new-set.php
+      - gialove.com/x-new/new-set.php
+      - ginaraemichaels.com/x-new/new-set.php
+      - gndbondage.com/x-new/new-set.php
+      - goldieblairxxx.com/x-new/new-set.php
+      - gtszone.com/x-new/new-set.php
+      - hosednhelpless.com/x-new/new-set.php
+      - hotfattygirl.com/x-new/new-set.php
+      - ivanboulder.com/x-new/new-set.php
+      - izzabellarobbins.com/x-new/new-set.php
+      - jackiebound.com/x-new/new-set.php
+      - jennsteelexxx.com/x-new/new-set.php
+      - jimhunterslair.com/x-new/new-set.php
+      - joycealexander.net/x-new/new-set.php
+      - knotrightties.com/x-new/new-set.php
+      - ladyoclips.com/x-new/new-set.php
+      - laurenkiley.com/x-new/new-set.php
+      - leagueofamazingwomen.com/x-new/new-set.php
+      - leggybondage.com/x-new/new-set.php
+      - lewrubens.com/x-new/new-set.php
+      - lisaharlotte.com/x-new/new-set.php
+      - lovebondagettes.com/x-new/new-set.php
+      - lovelyhell.com/x-new/new-set.php
+      - lynnwinters.com/x-new/new-set.php
+      - maidensinmayhem.com/x-new/new-set.php
+      - milfgigi.com/x-new/new-set.php
+      - missvictoriaransom.com/x-new/new-set.php
+      - misswhitneymorgan.com/x-new/new-set.php
+      - mistresslunablack.com/x-new/new-set.php
+      - myprettyfeet8.com/x-new/new-set.php
+      - naughtynina.net/x-new/new-set.php
+      - nyxonsbondagefiles.com/x-new/new-set.php
+      - officeperils.com/x-new/new-set.php
+      - oldschoolbondage.com/x-new/new-set.php
+      - rope-bondage.com/x-new/new-set.php
+      - ropemarked.com/x-new/new-set.php
+      - roxierae.com/x-new/new-set.php
+      - salenakent.com/x-new/new-set.php
+      - sandrasilvers.com/x-new/new-set.php
+      - sashastarxxx.com/x-new/new-set.php
+      - sereneisley.com/x-new/new-set.php
+      - sexiravenrae.com/x-new/new-set.php
+      - southbounderotica.net/x-new/new-set.php
+      - stellalibertyvideos.com/x-new/new-set.php
+      - super-becca.com/x-new/new-set.php
+      - sydneyscreams4u.com/x-new/new-set.php
+      - texastied.com/x-new/new-set.php
+      - thatmissquin24.com/x-new/new-set.php
+      - theknottydiary.com/x-new/new-set.php
+      - tiedinheels.com/x-new/new-set.php
+      - toon-man.com/x-new/new-set.php
+      - tucsontied.com/x-new/new-set.php
+      - wmwfetishfun.com/x-new/new-set.php
+      - woofbound.com/x-new/new-set.php
+      - zonahbellum.com/x-new/new-set.php
+      - zonahbellum.net/x-new/new-set.php
+    scraper: sceneScraper
+
+xPathScrapers:
+  sceneScraper:
+    common:
+      $description: //div[@class="album-details"]/div/p[@style="border:0px solid red;"]
+      # dates are written "November 27th, 2026", or month first as "12/17/26", "12-4-26" or "07.10.2020"
+      $date: (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(st|nd|rd|th)?, \d{4}|\b\d{1,2}[./-]\d{1,2}[./-](\d{4}|\d{2})
+    scene:
+      Title:
+        selector: //div[@class="span12"]/h3
+        postProcess:
+          # some sites escape quotes in titles, e.g. Jolie\'s Strappado
+          - replace:
+              - regex: '\\([''"\\])'
+                with: "$1"
+      Details:
+        # the description is either inside the marker paragraph or in the elements after it
+        selector: $description[normalize-space()] | $description/following-sibling::*[normalize-space()]
+        concat: "\n\n"
+        postProcess:
+          # paragraphs containing only &nbsp; become empty values
+          - replace:
+              - regex: '\n{3,}'
+                with: "\n\n"
+              - regex: '^\s+|\s+$'
+                with: ""
+      Date:
+        # Some sites put the date at the end of the title ("... New 12/17/26"), on the first line of the
+        # description ("November 27th, 2026") or in a "Date of Production: 03/24/2010" line
+        # (avoids "(a | b)[1][...]" and "not(normalize-space())", which Stash's XPath library evaluates wrongly)
+        selector: >-
+          //div[@class="span12"]/h3[matches(normalize-space(.), "($date)$")]
+          | $description[matches(normalize-space(.), "^($date)")]
+          | $description[normalize-space() = ""]/following-sibling::*[normalize-space()][1][matches(normalize-space(.), "^($date)")]
+          | $description[contains(., "Date of Production:")]
+          | $description/following-sibling::*[contains(., "Date of Production:")]
+        postProcess:
+          - replace:
+              # keep the first date as "month/day/year"
+              - regex: '(?s)^.*?(?:(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})(?:st|nd|rd|th)?, (\d{4})|\b(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})).*$'
+                with: "${1}${4}/${2}${5}/${3}${6}"
+              - regex: '/(\d{2})$'
+                with: "/20$1"
+              - regex: '^January/'
+                with: '1/'
+              - regex: '^February/'
+                with: '2/'
+              - regex: '^March/'
+                with: '3/'
+              - regex: '^April/'
+                with: '4/'
+              - regex: '^May/'
+                with: '5/'
+              - regex: '^June/'
+                with: '6/'
+              - regex: '^July/'
+                with: '7/'
+              - regex: '^August/'
+                with: '8/'
+              - regex: '^September/'
+                with: '9/'
+              - regex: '^October/'
+                with: '10/'
+              - regex: '^November/'
+                with: '11/'
+              - regex: '^December/'
+                with: '12/'
+          - parseDate: 1/2/2006
+      Image:
+        selector: //meta[@name="twitter:image"]/@content
+        postProcess:
+          - replace:
+              - regex: " "
+                with: "%20"
+      Studio:
+        Name:
+          # images are served from https://xsiteability.com/x/users/<site>/
+          selector: //meta[@name="twitter:image"]/@content
+          postProcess:
+            - replace:
+                - regex: '^.*/x/users/([^/]+)/.*$'
+                  with: "$1"
+            - map:
+                4tomiko: "4Tomiko"
+                ajmarion: "AJ Marion"
+                amimercury: "Ami Mercury"
+                annisbondage: "Annis Bondage"
+                antonproductions: "Anton Productions"
+                asslegsthighsandties: "Ass Legs Thighs and Ties"
+                bondageagency: "Bondage Agency"
+                bondagebymch: "Bondage by MCH"
+                bondagecrossdresser: "Bondage Crossdresser"
+                bondagedivas: "Vesta's Bondage Divas"
+                boundguys: "Bound Guys"
+                boundinthemidwest: "Bound In The Midwest"
+                brendasbound: "Brendas Bound"
+                captivechrissymarie: "Captive Chrissy Marie"
+                capturedcrimefighters: "Captured Crimefighters"
+                carissadumond: "Carissa Dumond"
+                carolinepierce: "Caroline Pierce"
+                catherinesterling: "Catherine Sterling"
+                chrissinalovegag: "Chrissina Lovegag"
+                christinacarter: "Christina Carter Bondage"
+                christinasapphire: "Christina Sapphire"
+                chromebound: "Chromebound"
+                cinchedandsecured: "Cinched & Secured"
+                clubsinful: "Club Sinful"
+                collegecaptures: "College Captures"
+                coyotebondage: "Coyote Bondage"
+                darlacrane: "Darla Crane"
+                desperatepleasures: "Desperate Pleasures XXX"
+                dgbondage: "DG Bondage"
+                didtown: "DID Town"
+                dizdat: "DizDat"
+                dpstonefetish: "DP Stone Fetish"
+                ericarossbound: "Erica Ross Bound"
+                escapevideos: "Escape Videos"
+                faythonfire: "Fayth On Fire"
+                gialove: "Gia Love"
+                ginaraemichaels: "Gina Rae Michaels"
+                gndbondage: "Girl Next Door Bondage"
+                goldieblairxxx: "Goldie Blair"
+                gtszone: "GTS Zone"
+                hosednhelpless: "Hosed N Helpless"
+                hotfattygirl: "Hot Fatty Girl"
+                ivanboulder: "Ivan Boulder"
+                izzabellarobbins: "Izzabella Robbins"
+                jennsteelexxx: "Jenn Steele XXX"
+                jimhunterslair: "Hunter's Lair"
+                joycealexander: "Joyce Alexander"
+                knotrightties: "Knot Right Ties"
+                ladyoclips: "Lady O Clips"
+                laurenkiley: "Lauren Kiley"
+                leagueofamazingwomen: "League Of Amazing Women"
+                leggybondage: "Leggy Bondage"
+                lewrubens: "Lew Rubens"
+                lisaharlotte: "Lisa Harlotte"
+                lovebondagettes: "Love Bondagettes"
+                lovelyhell: "Lovely Hell"
+                lynnwinters: "Lynn Winters"
+                maidensinmayhem: "Maidens In Mayhem"
+                maladaptivebehavior: "Jackie Bound"
+                milfgigi: "Milf Gigi Bondage"
+                missvictoriaransom: "Miss Victoria Ransom"
+                misswhitneymorgan: "Miss Whitney Morgan"
+                mistresslunablack: "Mistress Luna Black"
+                myprettyfeet8: "My Pretty Feet 8"
+                naughtynina: "Naughty Nina"
+                nyxonsbondagefiles: "Nyxons Bondage Files"
+                officeperils: "Office Perils"
+                oldschoolbondage: "Old School Bondage"
+                rope-bondage: "Rope-Bondage"
+                ropemarked: "Rope Marked"
+                roxierae: "Roxie Rae Fetish"
+                salenakent: "Salena Kent"
+                sandrasilvers: "Sandra Silvers"
+                sashastarxxx: "Sasha Star XXX"
+                sereneisley: "Serene Isley's Bound Beauties"
+                sexiravenrae: "Sexi Raven Rae"
+                southbounderotica: "SouthBound Erotica"
+                stellalibertyvideos: "Stella Liberty"
+                super-becca: "Super Becca"
+                sydneyscreams4u: "Sydney Screams"
+                texastied: "Texas Tied"
+                thatmissquin24: "That Miss Quin 24"
+                theknottydiary: "The Knotty Diary"
+                tiedcuffed: "Cuff Key Bondage"
+                tiedinheels: "Tied in Heels"
+                toon-man: "Toon-Man"
+                tucsontied: "Tucson Tied"
+                wmwfetishfun: "WMW Fetish Fun"
+                woofbound: "Woof Bound"
+                zonahbellum: "Zonah Bellum"
