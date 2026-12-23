@@ -113,8 +113,13 @@ xPathScrapers:
               - regex: '\\([''"\\])'
                 with: "$1"
       Details:
-        # the description is either inside the marker paragraph or in the elements after it
-        selector: $description[normalize-space()] | $description/following-sibling::*[normalize-space()]
+        # The description is either inside the marker paragraph or in the elements after it.
+        # Stash drops <br> inside an element, gluing the lines together, so split elements with <br>
+        # into their largest parts without one.
+        # (a single path, since Stash's XPath library returns the parts of a union one after another, not in page order)
+        selector: >-
+          ($description | $description/following-sibling::*)/descendant-or-self::node()[not(self::br)][not(.//br)]
+          [parent::*[.//br or p[@style="border:0px solid red;"]]]
         concat: "\n\n"
         postProcess:
           # paragraphs containing only &nbsp; become empty values
