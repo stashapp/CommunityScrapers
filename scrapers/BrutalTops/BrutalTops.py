@@ -2,6 +2,7 @@ import base64
 import io
 import re
 import sys
+from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin
 
 from py_common import log
@@ -25,6 +26,25 @@ def get(url: str) -> requests.Response:
     response = requests.get(url, headers=HEADERS, timeout=30)
     response.raise_for_status()
     return response
+
+
+def upload_date(image_urls: list[str]) -> str | None:
+    """
+    The pages show no release date: the Last-Modified header of the cover and
+    first gallery image is the closest thing available (the site updates weekly,
+    mostly on Thursdays). Re-uploaded covers only move the date later, so the
+    earliest one wins
+    """
+    dates = []
+    for image_url in image_urls:
+        try:
+            response = requests.head(image_url, headers=HEADERS, timeout=30, allow_redirects=True)
+            response.raise_for_status()
+            if modified := response.headers.get("Last-Modified"):
+                dates.append(parsedate_to_datetime(modified))
+        except Exception as e:
+            log.warning(f"Could not get a date from {image_url}: {e}")
+    return min(dates).strftime("%Y-%m-%d") if dates else None
 
 
 def stitch_cover(strip_urls: list[str]) -> str | None:
@@ -64,10 +84,8 @@ def scene_from_url(url: str) -> ScrapedScene:
         texts = [t for t in info.xpath(".//text()") if t.strip()]
         title = clean(texts[0]).strip('"') if texts else ""
     if session:
-        scene["code"] = session
-    if title and session:
-        scene["title"] = f"{title} (Session {session})"
-    elif title or session:
+        scene["code"] = f"Session {session}"
+    if title or session:
         scene["title"] = title or f"Session {session}"
 
     if info is not None:
@@ -103,6 +121,10 @@ def scene_from_url(url: str) -> ScrapedScene:
         scene["image"] = urljoin(url, full[0])
     elif strips:
         scene["image"] = strips[0]
+
+    date_sources = [urljoin(url, u) for u in (strips[:1] + full[:1])]
+    if date := upload_date(date_sources):
+        scene["date"] = date
 
     return scene
 
