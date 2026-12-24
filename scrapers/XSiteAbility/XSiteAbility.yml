@@ -1,5 +1,5 @@
 name: XSiteAbility
-# scrapes: 4Tomiko, AJ Marion, Ami Mercury, Annis Bondage, Anton Productions, Ass Legs Thighs and Ties, Bondage Agency, Bondage by MCH, Bondage Crossdresser, Bound Guys, Bound In The Midwest, Brendas Bound, Captive Chrissy Marie, Captured Crimefighters, Carissa Dumond, Caroline Pierce, Catherine Sterling, Chrissina Lovegag, Christina Carter Bondage, Christina Sapphire, Chromebound, Cinched & Secured, Club Sinful, College Captures, Coyote Bondage, Cuff Key Bondage, Darla Crane, Desperate Pleasures XXX, DG Bondage, DID Town, DizDat, DP Stone Fetish, Erica Ross Bound, Escape Videos, Fayth On Fire, Gia Love, Gina Rae Michaels, Girl Next Door Bondage, Goldie Blair, GTS Zone, Hosed N Helpless, Hot Fatty Girl, Hunter's Lair, Ivan Boulder, Izzabella Robbins, Jackie Bound, Jenn Steele XXX, Joyce Alexander, Knot Right Ties, Lady O Clips, Lauren Kiley, League Of Amazing Women, Leggy Bondage, Lew Rubens, Lisa Harlotte, Love Bondagettes, Lovely Hell, Lynn Winters, Maidens In Mayhem, Milf Gigi Bondage, Miss Victoria Ransom, Miss Whitney Morgan, Mistress Luna Black, My Pretty Feet 8, Naughty Nina, Nyxons Bondage Files, Office Perils, Old School Bondage, Rope Marked, Rope-Bondage, Roxie Rae Fetish, Salena Kent, Sandra Silvers, Sasha Star XXX, Serene Isley's Bound Beauties, Sexi Raven Rae, SouthBound Erotica, Stella Liberty, Super Becca, Sydney Screams, Texas Tied, That Miss Quin 24, The Knotty Diary, Tied in Heels, Toon-Man, Tucson Tied, Vesta's Bondage Divas, WMW Fetish Fun, Woof Bound, Zonah Bellum
+# scrapes: 4Tomiko, AJ Marion, Ami Mercury, Annis Bondage, Anton Productions, Ass Legs Thighs and Ties, Bedroom Bondage by Lorelei, Bondage Agency, Bondage by MCH, Bondage Crossdresser, Bondage Down South, Bound Guys, Bound In The Midwest, Brendas Bound, Captive Chrissy Marie, Captured Crimefighters, Carissa Dumond, Caroline Pierce, Catherine Sterling, Chrissina Lovegag, Christina Carter Bondage, Christina Sapphire, Chromebound, Cinched & Secured, Club Sinful, College Captures, Coyote Bondage, Cuff Key Bondage, Darla Crane, Desperate Pleasures XXX, DG Bondage, DID Town, DizDat, DP Stone Fetish, Erica Ross Bound, Escape Videos, Fayth On Fire, Gia Love, Gina Rae Michaels, Girl Next Door Bondage, Goldie Blair, GTS Zone, Hosed N Helpless, Hot Fatty Girl, Hunter's Lair, Ivan Boulder, Izzabella Robbins, Jackie Bound, Jenn Steele XXX, Joyce Alexander, Knot Right Ties, Lady O Clips, Lauren Kiley, League Of Amazing Women, Leggy Bondage, Lew Rubens, Lisa Harlotte, Love Bondagettes, Lovely Hell, Lynn Winters, Maidens In Mayhem, Milf Gigi Bondage, Miss Victoria Ransom, Miss Whitney Morgan, Mistress Luna Black, My Pretty Feet 8, Naughty Nina, Nyxons Bondage Files, Office Perils, Old School Bondage, Rope Marked, Rope-Bondage, Roxie Rae Fetish, Salena Kent, Sandra Silvers, Sasha Star XXX, Serene Isley's Bound Beauties, Sexi Raven Rae, South Bound Erotica, Stella Liberty, Super Becca, Sydney Screams, Texas Tied, That Miss Quin 24, The Knotty Diary, Tied in Heels, Toon-Man, Tucson Tied, Vesta's Bondage Divas, WMW Fetish Fun, Woof Bound, Zonah Bellum
 
 sceneByURL:
   - action: scrapeXPath
@@ -14,6 +14,7 @@ sceneByURL:
       - bondagebymch.com/x-new/new-set.php
       - bondagecrossdresser.com/x-new/new-set.php
       - bondagedivas.com/x-new/new-set.php
+      - bondagedownsouth.com/x-new/new-set.php
       - boundguys.com/x-new/new-set.php
       - boundinthemidwest.com/x-new/new-set.php
       - brendasbound.com/x-new/new-set.php
@@ -94,6 +95,7 @@ sceneByURL:
       - tucsontied.com/x-new/new-set.php
       - wmwfetishfun.com/x-new/new-set.php
       - woofbound.com/x-new/new-set.php
+      - xsiteability.com/x-new/new-set.php
       - zonahbellum.com/x-new/new-set.php
       - zonahbellum.net/x-new/new-set.php
     scraper: sceneScraper
@@ -191,10 +193,12 @@ xPathScrapers:
                 annisbondage: "Annis Bondage"
                 antonproductions: "Anton Productions"
                 asslegsthighsandties: "Ass Legs Thighs and Ties"
+                bedroombondage: "Bedroom Bondage by Lorelei"
                 bondageagency: "Bondage Agency"
                 bondagebymch: "Bondage by MCH"
                 bondagecrossdresser: "Bondage Crossdresser"
                 bondagedivas: "Vesta's Bondage Divas"
+                bondagedownsouth: "Bondage Down South"
                 boundguys: "Bound Guys"
                 boundinthemidwest: "Bound In The Midwest"
                 brendasbound: "Brendas Bound"
@@ -261,7 +265,7 @@ xPathScrapers:
                 sashastarxxx: "Sasha Star XXX"
                 sereneisley: "Serene Isley's Bound Beauties"
                 sexiravenrae: "Sexi Raven Rae"
-                southbounderotica: "SouthBound Erotica"
+                southbounderotica: "South Bound Erotica"
                 stellalibertyvideos: "Stella Liberty"
                 super-becca: "Super Becca"
                 sydneyscreams4u: "Sydney Screams"

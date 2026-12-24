@@ -12,9 +12,11 @@ Serene Isley's Bound Beauties, Vesta's Bondage Divas and some scenes of The Knot
 | Annis Bondage                 | https://annisbondage.com/x-new/new-set.php?setid=169186           |
 | Anton Productions             | https://antonproductions.net/x-new/new-set.php?setid=161935       |
 | Ass Legs Thighs and Ties      | https://asslegsthighsandties.com/x-new/new-set.php?setid=170348   |
+| Bedroom Bondage by Lorelei    | https://xsiteability.com/x-new/new-set.php?setid=24863&user=bedroombondage |
 | Bondage Agency                | https://bondageagency.com/x-new/new-set.php?setid=145260          |
 | Bondage by MCH                | https://bondagebymch.com/x-new/new-set.php?setid=148301           |
 | Bondage Crossdresser          | https://bondagecrossdresser.com/x-new/new-set.php?setid=170676    |
+| Bondage Down South            | https://bondagedownsouth.com/x-new/new-set.php?setid=104810       |
 | Bound Guys                    | https://boundguys.com/x-new/new-set.php?setid=103830              |
 | Bound In The Midwest          | https://boundinthemidwest.com/x-new/new-set.php?setid=113456      |
 | Brendas Bound                 | https://brendasbound.com/x-new/new-set.php?setid=67578            |
@@ -82,7 +84,7 @@ Serene Isley's Bound Beauties, Vesta's Bondage Divas and some scenes of The Knot
 | Sasha Star XXX                | https://sashastarxxx.com/x-new/new-set.php?setid=169941           |
 | Serene Isley's Bound Beauties | https://sereneisley.com/x-new/new-set.php?setid=104173            |
 | Sexi Raven Rae                | https://sexiravenrae.com/x-new/new-set.php?setid=110573           |
-| SouthBound Erotica            | https://southbounderotica.net/x-new/new-set.php?setid=104373      |
+| South Bound Erotica           | https://southbounderotica.net/x-new/new-set.php?setid=104373      |
 | Stella Liberty                | https://stellalibertyvideos.com/x-new/new-set.php?setid=169909    |
 | Super Becca                   | https://super-becca.com/x-new/new-set.php?setid=163677            |
 | Sydney Screams                | https://sydneyscreams4u.com/x-new/new-set.php?setid=170698        |
