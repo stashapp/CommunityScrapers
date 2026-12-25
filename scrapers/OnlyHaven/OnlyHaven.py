@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timezone
 from typing import Any
 
@@ -10,6 +11,7 @@ from py_common import log
 from py_common.deps import ensure_requirements
 from py_common.types import (
     Gender,
+    PerformerSearchResult,
     ScrapedGallery,
     ScrapedImage,
     ScrapedPerformer,
@@ -31,6 +33,9 @@ IMG = "https://img.cum.st"
 POST_URL_RE = re.compile(
     r"cum\.st/creators/(?P<service>onlyfans|fansly)/(?P<creator>\d+)/(?P<kind>post|dm)/(?P<id>[\w-]+)"
 )
+CREATOR_URL_RE = re.compile(
+    r"cum\.st/creators/(?P<service>onlyfans|fansly)/(?P<creator>\d+)(?!/(?:post|dm)/)(?:[/?#]|$)"
+)
 SHA256_RE = re.compile(r"(?<![0-9a-f])([0-9a-f]{64})(?![0-9a-f])", re.IGNORECASE)
 MENTION_RE = re.compile(r"(?<![\w@])@([A-Za-z0-9_.-]{3,})")
 
@@ -47,8 +52,19 @@ session = requests.Session()
 session.headers.update({"User-Agent": "stash-scraper/1.0", "Accept": "application/json"})
 
 
+def get(path: str, **kwargs: Any) -> requests.Response:
+    for attempt in range(5):
+        res = session.get(f"{API}/{path}", timeout=20, **kwargs)
+        if res.status_code != 429:
+            return res
+        wait = min(float(res.headers.get("Retry-After") or 2**attempt), 30)
+        log.debug(f"Rate limited, retrying {path} in {wait}s")
+        time.sleep(wait)
+    return res
+
+
 def api(path: str) -> Any:
-    res = session.get(f"{API}/{path}", timeout=20)
+    res = get(path)
     if res.status_code == 404:
         log.debug(f"Not found: {path}")
         return None
@@ -60,6 +76,10 @@ def api(path: str) -> Any:
 
 def creator_url(service: str, username: str) -> str:
     return f"{NETWORKS[service][1]}/{username}"
+
+
+def creator_page_url(service: str, creator_id: str) -> str:
+    return f"{SITE}/creators/{service}/{creator_id}"
 
 
 def post_urls(service: str, creator_id: str, kind: str, post_id: str, username: str) -> list[str]:
@@ -86,11 +106,17 @@ def to_performer(service: str, creator_id: str, profile: dict) -> ScrapedPerform
     username = profile["name"]
     performer: ScrapedPerformer = {
         "name": username,
-        "urls": [creator_url(service, username), f"{SITE}/creators/{service}/{creator_id}"],
+        "urls": [creator_url(service, username), creator_page_url(service, creator_id)],
         "image": f"{IMG}/creator/{service}/{creator_id}/avatar.webp",
     }
     if gender := GENDERS.get(profile.get("gender") or ""):
         performer["gender"] = gender
+    if tags := [
+        ScrapedTag(name=n)
+        for tag in profile.get("communityTags") or profile.get("creatorTags") or []
+        if (n := tag_name(tag))
+    ]:
+        performer["tags"] = tags
     return performer
 
 
@@ -169,6 +195,53 @@ def to_scraped_scene(service: str, creator_id: str, kind: str, post_id: str, tar
     return scene
 
 
+def performer_by_name(name: str) -> list[PerformerSearchResult]:
+    res = get("creators", params={"q": name})
+    if not res.ok:
+        log.error(f"API error {res.status_code} searching creators for {name}")
+        return []
+    results: list[PerformerSearchResult] = []
+    for creator in res.json().get("creators") or []:
+        service = creator.get("service")
+        creator_id = creator.get("id")
+        creator_name = creator.get("name") or creator.get("displayName")
+        if service in NETWORKS and creator_id and creator_name:
+            result: dict[str, Any] = {
+                "name": creator_name,
+                "urls": [creator_page_url(service, str(creator_id))],
+                "image": f"{IMG}/creator/{service}/{creator_id}/avatar.webp",
+            }
+            if gender := GENDERS.get(creator.get("gender") or ""):
+                result["gender"] = gender
+            if tags := [
+                ScrapedTag(name=tag.replace("-", " ").replace("_", " "))
+                for tag in creator.get("creatorTags") or []
+                if isinstance(tag, str) and tag
+            ]:
+                result["tags"] = tags
+            results.append(result)  # type: ignore[arg-type]
+    return results
+
+
+def performer_from_url(url: str) -> ScrapedPerformer | None:
+    if not (m := CREATOR_URL_RE.search(url)):
+        log.error(f"Not a cum.st creator URL: {url}")
+        return None
+    service, creator_id = m["service"], m["creator"]
+    if not (profile := api(f"{service}/user/{creator_id}/profile")):
+        return None
+    return to_performer(service, creator_id, profile)
+
+
+def performer_from_fragment(fragment: dict) -> ScrapedPerformer | None:
+    urls = fragment.get("urls") or ([fragment["url"]] if fragment.get("url") else [])
+    for url in urls:
+        if CREATOR_URL_RE.search(url):
+            return performer_from_url(url)
+    log.warning("No cum.st creator URL on this performer")
+    return None
+
+
 def from_url(url: str) -> ScrapedScene | None:
     if not (m := POST_URL_RE.search(url)):
         log.error(f"Not a cum.st post/DM URL: {url}")
@@ -220,6 +293,12 @@ def without_image(scene: ScrapedScene | None) -> ScrapedGallery | ScrapedImage |
 if __name__ == "__main__":
     op, args = scraper_args()
     match op, args:
+        case "performer-by-name", {"name": name} if name:
+            result = performer_by_name(name)
+        case "performer-by-url", {"url": url} if url:
+            result = performer_from_url(url)
+        case "performer-by-fragment", fragment:
+            result = performer_from_fragment(fragment)
         case "scene-by-url", {"url": url} if url:
             result = from_url(url)
         case "scene-by-fragment", fragment:

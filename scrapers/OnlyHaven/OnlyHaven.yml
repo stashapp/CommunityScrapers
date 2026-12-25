@@ -1,5 +1,25 @@
 name: OnlyHaven (cum.st)
 # requires: py_common
+performerByURL:
+  - action: script
+    url:
+      - cum.st/creators/
+    script:
+      - python
+      - OnlyHaven.py
+      - performer-by-url
+performerByFragment:
+  action: script
+  script:
+    - python
+    - OnlyHaven.py
+    - performer-by-fragment
+performerByName:
+  action: script
+  script:
+    - python
+    - OnlyHaven.py
+    - performer-by-name
 sceneByURL:
   - action: script
     url:
