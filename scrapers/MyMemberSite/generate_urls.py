@@ -14,6 +14,7 @@ def fetch_site_urls() -> list[str]:
     current_page: int = 1
     site_urls: list[str] = [
         'beverlybluexxx.com',
+        'bondagebimbos.com/',
         'deemariexxx.com',
         'mymember.site',
     ]

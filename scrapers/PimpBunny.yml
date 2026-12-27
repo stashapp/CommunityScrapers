@@ -4,45 +4,70 @@ sceneByURL:
     url:
       - pimpbunny.com/videos/
     scraper: sceneScraper
+sceneByFragment:
+  action: scrapeXPath
+  queryURL: https://pimpbunny.com/videos/{filename}/
+  queryURLReplace:
+    filename:
+      - regex: \.[^.]+$
+        with: ""
+      - regex: "[^a-zA-Z0-9]+"
+        with: "-"
+      - regex: "(^-|-$)"
+        with: ""
+  scraper: sceneScraper
 performerByURL:
   - action: scrapeXPath
     url:
       - pimpbunny.com/onlyfans-creators/
       - pimpbunny.com/onlyfans-models/
+      - pimpbunny.com/models/
     scraper: performerScraper
 
 xPathScrapers:
   sceneScraper:
     common:
-      $models: //ul[contains(@class, "pages-view-video-models")]
-      $jsonld: //script[@type="application/ld+json"]
+      $models: //*[contains(@class, "_heading-panel_")]//*[contains(@class, "_name_")]
     scene:
-      Title: //div[contains(@class, "pages-view-video-video-text")]
-      Details: //div[contains(@class, "pages-view-video-description")]
+      Title: //*[contains(@class, "_heading-panel_")]//*[contains(@class, "heading-h1")]
+      Details: //meta[@property="og:description"]/@content
       Date:
-        selector: $jsonld
+        selector: //meta[@property="video:release_date"]/@content
+        postProcess:
+          - parseDate: 2006-01-02
+      Image:
+        selector: //meta[@property="og:image"]/@content
         postProcess:
           - replace:
-              - regex: .*"uploadDate"\s*:\s*"(\d{4}-\d{2}-\d{2})".*
-                with: $1
-          - parseDate: 2006-01-02
-      Image: //meta[@property="og:image"]/@content
+              - regex: /\d+x\d+/\d+\.jpg$
+                with: /preview.jpg
       URLs: //link[@rel="canonical"]/@href
       Studio:
         Name:
           fixed: PimpBunny
       Performers:
-        Name: $models//div[contains(@class, "pages-view-video-model-title")]//a
-        URLs: $models//div[contains(@class, "pages-view-video-model-title")]//a/@href
+        Name: $models/text()
+        URLs:
+          selector: $models/ancestor-or-self::a/@href
+          postProcess:
+            - replace:
+                - regex: ^/
+                  with: https://pimpbunny.com/
       Tags:
-        Name: //ul[contains(@class, "pages-view-video-categories")]//a
+        Name: //meta[@property="video:tag"]/@content
   performerScraper:
     performer:
-      Name: //div[contains(@class, "blocks-model-view-title")]//h1
-      Images: //div[contains(@class, "blocks-model-view-thumbnail")]//img/@data-original
+      Name: //h1
+      Details: //main//*[contains(@class, "_description_")]
+      Images:
+        selector: //meta[@property="og:image"]/@content
+        postProcess:
+          - replace:
+              - regex: \?.*
+                with: ""
       Tags:
-        Name: //div[contains(@class,"model-view-top-lists")]/a
-      URLs: //link[@rel="canonical"]/@href | //div[contains(@class,"model-view-social-bar")]//a/@href
+        Name: //main//a[contains(@href, "/articles/top-lists/")]
+      URLs: //link[@rel="canonical"]/@href | //main//a[starts-with(@href, "http")]/@href
 
 driver:
   useSurf: true

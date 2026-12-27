@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 from py_common import cache, log
 from py_common.deps import ensure_requirements
-from py_common.graphql import configuration
+from py_common.graphql import callGraphQL
 from py_common.types import (
     PerformerSearchResult,
     ScrapedPerformer,
@@ -89,6 +89,17 @@ def normalize_url(url: str | None) -> str | None:
     return "https://www.clips4sale.com" + url
 
 
+def clip_id_of(scene: ScrapedScene) -> str | None:
+    return next(
+        (
+            m.group(1)
+            for url in scene.get("urls", [])
+            if (m := re.search(r"/studio/\d+/(\d+)/", url))
+        ),
+        None,
+    )
+
+
 def first_json_line(response: requests.Response) -> dict | None:
     if not (lines := response.text.splitlines()):
         return None
@@ -99,10 +110,12 @@ def first_json_line(response: requests.Response) -> dict | None:
 def get_user_agent() -> str:
     default_ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
     try:
-        config = configuration() or {}
+        result = callGraphQL("{ configuration { scraping { scraperUserAgent } } }")
     except (requests.RequestException, ValueError):
         return default_ua
-    return dig(config, "scraping", "scraperUserAgent") or default_ua
+    return (
+        dig(result or {}, "configuration", "scraping", "scraperUserAgent") or default_ua
+    )
 
 
 scraper = requests.Session()
@@ -235,8 +248,6 @@ def to_scraped_scene(clip: dict, detailed: bool = False) -> ScrapedScene:
     scene: ScrapedScene = {"studio": studio}
     if title:
         scene["title"] = title
-    if clip_id := dig(clip, "id"):
-        scene["code"] = str(clip_id)
     if date := parse_date(dig(clip, "date_display")):
         scene["date"] = date
     if link := normalize_url(dig(clip, "link")):
@@ -314,7 +325,7 @@ def scene_from_url(url: str) -> ScrapedScene | None:
     log.debug(f"Direct fetch failed, searching for: {search_query}")
     results = scene_search(search_query, detailed=True)
     for res in results:
-        if dig(res, "code") == clip_id:
+        if clip_id_of(res) == clip_id:
             return res
     return results[0] if results else None
 

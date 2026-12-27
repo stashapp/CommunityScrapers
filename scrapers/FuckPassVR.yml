@@ -1,8 +1,8 @@
 name: FuckPassVR
 sceneByName:
   action: scrapeXPath
-  scraper: sceneByName
-  queryURL: https://www.fuckpassvr.com/destination?s={}
+  scraper: search
+  queryURL: https://www.fuckpassvr.com/scenes?q={}
 sceneByQueryFragment:
   action: scrapeXPath
   scraper: fuckpassvrScraper
@@ -10,97 +10,111 @@ sceneByQueryFragment:
 sceneByURL:
   - action: scrapeXPath
     url:
+      - fuckpassvr.com/scenes/
       - fuckpassvr.com/video/
     scraper: fuckpassvrScraper
 performerByName:
   action: scrapeXPath
-  scraper: sceneByName
-  queryURL: https://www.fuckpassvr.com/destination?s={}
+  scraper: search
+  queryURL: https://www.fuckpassvr.com/models?q={}
 performerByURL:
   - action: scrapeXPath
     url:
+      - fuckpassvr.com/models/
       - fuckpassvr.com/vr-pornstars/
     scraper: fuckpassvrScraper
 xPathScrapers:
-  sceneByName:
+  search:
     common:
-      $card: //div[contains(@class, "videos__element")]
+      $scene: //article[@class="card"]//h3[@class="card__title"]/a
+      $model: //article[@class="mCard"]/a[@class="mCard__link"]
     performer:
-      Name: $card//a[contains(@href, "/vr-pornstars/")]/@title
-      URLs: $card//a[contains(@href, "/vr-pornstars/")]/@href
+      Name: $model//b
+      URLs:
+        selector: $model/@href
+        postProcess: &prependDomain
+          - replace:
+              - regex: ^/
+                with: https://www.fuckpassvr.com/
     scene:
-      Title: $card//a[@class="videos__videoTitle"]
-      URLs: $card//a[@class="videos__videoTitle"]/@href
-      Image: $card//img/@src
+      Title: $scene
+      URLs:
+        selector: $scene/@href
+        postProcess: *prependDomain
+      Image:
+        selector: //article[@class="card"]//div[@class="card__art"]/img/@src
+        postProcess: *prependDomain
   fuckpassvrScraper:
+    common:
+      $vital: //dl[@class="vitals"]/div/dt
     performer:
-      Name:
-        selector: //h1[@id="fpvr-bioHero-title"]/text()
+      Name: //div[@class="mHero__body"]/h1
+      Birthdate:
+        # The visible date abbreviates September as "Sept"
+        selector: //script[@type="application/ld+json"][contains(., '"birthDate"')]
         postProcess:
           - replace:
-              - regex: \.\s*$
-                with:
-      Measurements: //span[contains(@class,"fpvr-bioStat__label") and text()="Measurements"]/preceding-sibling::span[contains(@class,"fpvr-bioStat__num")]/text()
-      Height: //span[contains(@class,"fpvr-bioStat__label") and text()="Height"]/preceding-sibling::span[contains(@class,"fpvr-bioStat__num")]/text()
-      Weight: //span[contains(@class,"fpvr-bioStat__label") and text()="Weight"]/preceding-sibling::span[contains(@class,"fpvr-bioStat__num")]/text()
-      EyeColor: //span[contains(@class,"fpvr-bioStat__label") and text()="Eye Color"]/preceding-sibling::span[contains(@class,"fpvr-bioStat__num")]/text()
-      HairColor: //span[contains(@class,"fpvr-bioStat__label") and text()="Hair Color"]/preceding-sibling::span[contains(@class,"fpvr-bioStat__num")]/text()
-      Country: //span[contains(@class,"fpvr-bioStat__label") and text()="Country"]/preceding-sibling::span[contains(@class,"fpvr-bioStat__num")]/text()
-      Image: //meta[@property="og:image"]/@content
-      Gender:
-        fixed: Female
-      URLs: //link[@rel="canonical"]/@href
-    scene:
-      Title: //h1[@class="scene-info__title"]/text()
-      Details:
-        selector: //meta[@property="og:description"]/@content
+              - regex: .*"birthDate":"([^"]+)".*
+                with: $1
+      Country: $vital[text()="From"]/following-sibling::dd
+      Height:
+        selector: $vital[text()="Height"]/following-sibling::dd
         postProcess:
           - replace:
-              # maintain line breaks
-              - regex: (<br>|</p>)
-                with: "\n"
-              # strip any remaining tags
-              - regex: <[^>]+>
+              - regex: ^(\d+) cm.*
+                with: $1
+      Measurements: $vital[text()="Stats"]/following-sibling::dd
+      Images:
+        # The preview image is a cropped copy, and a placeholder for models without a photo
+        selector: //meta[@property="og:image"]/@content
+        postProcess:
+          - replace:
+              - regex: /model-photos/sfw/
+                with: /model-photos/
+              - regex: .*/og-image\.png$
                 with: ""
-          - javascript: |
-              if (value && value.length) {
-                // HTML entity decode
-                const map = {
-                  '&amp;': '&',
-                  '&lt;': '<',
-                  '&gt;': '>',
-                  '&quot;': '"',
-                  '&#39;': "'"
-                };
-                return value.replace(/&(?:amp|lt|gt|quot|#39);/g, m => map[m]);
-              }
+      URLs: //link[@rel="canonical"][contains(@href, "/models/")]/@href
+    scene:
+      Title: //div[@class="sceneTitleRow"]/h1
+      Details:
+        selector: //div[@class="prose"]/p
+        concat: "\n\n"
       Tags:
         Name:
-          selector: //div[@class="scene-cats__pills"]/a | //h4[@class="scene-cats__label"]
+          selector: //div[@class="detail"]//div[@class="rowList"]/a[@class="chip"] | //meta[@property="og:type"][@content="video.other"]/@content
           postProcess:
             - replace:
                 # this is a "hack" to add a fixed tag to the list of tags, since every scene is VR
-                - regex: ^Categories$
+                - regex: ^video\.other$
                   with: Virtual Reality
       Performers:
-        Name: //a[@class="scene-cast__hostessPill"]/@title
-      Image:
-        selector: &imageSel //div[@class='video__videoWrapper']/pornhall-player/@poster
-        postProcess:
-          - replace:
-              - regex: "'"
-                with: ""
+        Name: //div[@class="detail"]//p[@class="sub"]//a[contains(@href, "/models/")]
+        URLs:
+          selector: //div[@class="detail"]//p[@class="sub"]//a[contains(@href, "/models/")]/@href
+          postProcess: *prependDomain
+      Image: //meta[@property="og:image"][contains(@content, "/api/media/")]/@content
       Studio:
         Name:
           fixed: FuckPassVR
       Date:
-        selector: //span[@class="scene-cast__date"]/text()
-        postProcess:
-          - parseDate: Jan 2, 2006
-      Code:
-        selector: *imageSel
+        # The visible date abbreviates September as "Sept"
+        selector: //script[@type="application/ld+json"][contains(., '"uploadDate"')]
         postProcess:
           - replace:
-              - regex: .*/scenes/([^/]*)/.*
+              - regex: .*"uploadDate":"([^"]+)".*
                 with: $1
-      URLs: //link[@rel="canonical"]/@href
+      Code:
+        selector: //meta[@property="og:image"][contains(@content, "/api/media/")]/@content
+        postProcess:
+          - replace:
+              - regex: .*/api/media/([^/]+)/.*
+                with: $1
+      URLs: //link[@rel="canonical"][contains(@href, "/scenes/")]/@href
+driver:
+  cookies:
+    - CookieURL: https://www.fuckpassvr.com
+      Cookies:
+        - Name: agegate
+          Value: "1"
+          Domain: .fuckpassvr.com
+          Path: /

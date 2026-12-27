@@ -1,21 +1,14 @@
-import base64
-import hashlib
 import json
-import os
 import re
 import sys
-import time
 
 from py_common import log
-from py_common.cache import cache_to_disk
 from py_common.deps import ensure_requirements
 from py_common.types import ScrapedGroup, ScrapedScene, ScrapedStudio
 from py_common.util import dig, scraper_args
 
-ensure_requirements("requests", "Crypto:pycryptodome")
+ensure_requirements("requests")
 import requests  # noqa: E402
-from Crypto.Cipher import AES  # noqa: E402
-from Crypto.Util.Padding import pad  # noqa: E402
 
 API = "https://ns-api.nakedsword.com/frontend"
 NETWORK = "Falcon | NakedSword"
@@ -29,52 +22,15 @@ URL_PATTERN = re.compile(
 )
 
 
-@cache_to_disk(ttl=24 * 60 * 60)
-def site_config(host: str) -> dict | None:
-    # Each white-label site ships its API passphrase and property id in its JS bundle
-    page = requests.get(f"https://www.{host}/", headers=HEADERS, timeout=30).text
-    if not (bundle := re.search(r"/static/js/main\.[0-9a-f]+\.chunk\.js", page)):
-        log.error(f"Could not find the JS bundle for {host}")
-        return None
-    js = requests.get(
-        f"https://www.{host}{bundle.group(0)}", headers=HEADERS, timeout=30
-    ).text
-    passphrase = re.search(r'REACT_APP_PASSPHRASE:"([^"]+)"', js)
-    property_id = re.search(r'REACT_APP_PROPERTY_ID:"([^"]+)"', js)
-    if not (passphrase and property_id):
-        log.error(f"Could not find the API configuration for {host}")
-        return None
-    return {"passphrase": passphrase.group(1), "property_id": property_id.group(1)}
-
-
-def ident(config: dict) -> str:
-    # Mirrors the site's CryptoJS scheme: AES-CBC with a PBKDF2-SHA512 key over a timestamped payload
-    payload = json.dumps(
-        {"date": int(time.time() * 1000), "propertyId": config["property_id"]},
-        separators=(",", ":"),
-    )
-    salt, iv = os.urandom(256), os.urandom(16)
-    key = hashlib.pbkdf2_hmac(
-        "sha512", config["passphrase"].encode(), salt, 999, dklen=32
-    )
-    ciphertext = AES.new(key, AES.MODE_CBC, iv).encrypt(pad(payload.encode(), 16))
-    token = json.dumps(
-        {
-            "ciphertext": base64.b64encode(ciphertext).decode(),
-            "salt": salt.hex(),
-            "iv": iv.hex(),
-        },
-        separators=(",", ":"),
-    )
-    return base64.b64encode(token.encode()).decode()
-
-
 def fetch_movie(host: str, movie_id: str) -> dict | None:
-    if not (config := site_config(host)):
+    # Each white-label site hands out its own short-lived API identification token
+    ident = requests.get(f"https://www.{host}/api/xident", headers=HEADERS, timeout=30)
+    if not ident.ok:
+        log.error(f"Could not get an API token from {host}: {ident.status_code}")
         return None
     res = requests.get(
         f"{API}/movies/{movie_id}/details",
-        headers={**HEADERS, "x-ident": ident(config)},
+        headers={**HEADERS, "x-ident": ident.text.strip()},
         timeout=30,
     )
     if not res.ok:

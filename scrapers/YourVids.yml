@@ -15,11 +15,39 @@ performerByURL:
 xPathScrapers:
   sceneScraper:
     common:
-      $richText: //div[@id="desktopDescriptionFull"]/div[contains(@class, "rich-text-content")] | //div[not(//div[@id="desktopDescriptionFull"])]//div[@id="desktopDescriptionPreview"]/div[contains(@class, "rich-text-content")]
-      $creator: //div[contains(@class, "video-creator-group")]
+      $creator: //div[contains(@class, "video-creator-group")]//a[contains(@class, "video-creator-identity")]
+      $details: //div[@id="videoDescription"]/div[contains(@class, "rich-text-content")]
+      $breaks: count(preceding-sibling::br) - count(preceding-sibling::text()[normalize-space()][1]/preceding-sibling::br)
     scene:
-      Title: //div[contains(@class, "video-details")]//h1/text()
-      Details: $richText
+      Title: //div[contains(@class, "video-details")]//h1
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
+      Details:
+        selector: >-
+          $details/text()[normalize-space() and $breaks >= 2]
+          | //div[@id="videoDescription"]/@id
+          | $details
+          | $details/text()[normalize-space()]
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const nodes = value.split("\n");
+              const marker = nodes.indexOf("videoDescription");
+              const full = nodes[marker + 1];
+              const lists = [nodes.slice(0, marker), nodes.slice(marker + 2)];
+              const separators = ["\n\n", "\n"];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^\s*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest !== null) return (position ? separators[i] : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0]) || full;
       Date:
         selector: //meta[@property="video:release_date"]/@content
         postProcess:
@@ -28,17 +56,16 @@ xPathScrapers:
                 with: $1
           - parseDate: "2006-01-02"
       Image: //meta[@property="og:image"]/@content
-      URL: //link[@rel="canonical"]/@href
+      URLs: //link[@rel="canonical"]/@href
       Studio:
-        Name:
-          selector: $creator//h3/text()
-        URLs: $creator//a[contains(@class, "video-creator-identity")]/@href
+        Name: $creator/@title
+        URLs: $creator/@href
       Performers:
-        Name: $creator//h3/text()
-        URLs: $creator//a[contains(@class, "video-creator-identity")]/@href
+        Name: $creator/@title
+        URLs: $creator/@href
       Tags:
         Name:
-          selector: //a[contains(@href, "/vids?tag")]/text()
+          selector: //a[contains(@href, "/vids/tag/")]
           postProcess:
             - replace:
                 - regex: ^#
@@ -48,13 +75,15 @@ xPathScrapers:
     common:
       $bio: //div[@id="content-bio"]
     performer:
-      Name: //h1[@id="creatorName"]/text()
-      Disambiguation: //p[@id="creatorSubtitle"]/text()
-      Details: $bio//div[contains(@class, "rich-text-content")]//p/text()
-      Country: //p[text()="Location"]/following-sibling::p/text()
-      Ethnicity: //p[text()="Ethnicity"]/following-sibling::p/text()
+      Name: //h1[@id="creatorName"]
+      Disambiguation: //p[@id="creatorSubtitle"]
+      Details:
+        selector: $bio//div[contains(@class, "rich-text-content")]//p
+        concat: "\n\n"
+      Country: //p[text()="Location"]/following-sibling::p
+      Ethnicity: //p[text()="Ethnicity"]/following-sibling::p
       Gender:
-        selector: //p[text()="Pronouns"]/following-sibling::p/text()
+        selector: //p[text()="Pronouns"]/following-sibling::p
         postProcess:
           - map:
               She/Her: female
@@ -67,7 +96,7 @@ xPathScrapers:
       Images: (//div[contains(@class, "skeleton-avatar")]/img/@src)[1]
       Tags:
         Name:
-          selector: $bio//a[contains(@href, "/creators?tag")]/text()
+          selector: $bio//a[contains(@href, "/creators/tag/")]
           postProcess:
             - replace:
                 - regex: ^#
@@ -76,7 +105,7 @@ xPathScrapers:
 driver:
   headers:
     - Key: User-Agent
-      Value: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+      Value: stash-scraper/1.0
   cookies:
     - CookieURL: "https://yourvids.com/"
       Cookies:

@@ -29,6 +29,8 @@ xPathScrapers:
   sceneScraper:
     common:
       $canonical: //link[@rel="canonical"]/@href
+      $details: //*[@id="movie-detail-mobile"]/div/p
+      $breaks: count(preceding-sibling::br) - count(preceding-sibling::text()[normalize-space()][1]/preceding-sibling::br)
     scene:
       Title:
         # og:title is "<title> - <performer>"
@@ -38,7 +40,36 @@ xPathScrapers:
               - regex: ^(.*) - [^-]*$
                 with: $1
       URLs: $canonical
-      Details: //*[@id="movie-detail-mobile"]/div
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
+      Details:
+        selector: >-
+          $details/text()[normalize-space() and ($breaks >= 2 or (../preceding-sibling::p and not(preceding-sibling::text()[normalize-space()])))]
+          | //*[@id="movie-detail-mobile"]/@id
+          | $details/text()[normalize-space()]
+          | //*[@id="movie-detail-mobile"]/div/@class
+          | $details
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const nodes = value.split("\n");
+              const first = nodes.indexOf("movie-detail-mobile");
+              const second = nodes.indexOf("movie-description", first);
+              const full = nodes.slice(second + 1).join(" ");
+              const lists = [nodes.slice(0, first), nodes.slice(first + 1, second)];
+              const separators = ["\n\n", "\n"];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^\s*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest !== null) return (position ? separators[i] : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0]) || nodes.slice(second + 1).join("\n\n");
       Date:
         selector: //*[@id="movie-info"]//span[contains(.,"配信日")]/following-sibling::span/text()
         postProcess:

@@ -2,19 +2,39 @@ name: "PornstarPlatinum"
 sceneByURL:
   - action: scrapeXPath
     url:
+      - pornstarplatinum.com/model/
       - pornstarplatinum.com/tour/model/
     scraper: sceneScraper
 xPathScrapers:
   sceneScraper:
     common:
       $panel: //div[@class="panel-content"]
+      $title: //div[contains(@class,"video-slider-meta")]/h3
     scene:
-      Title: //div[contains(@class,"video-slider-meta")]/h3
+      Title: $title
       Date: $panel/div[contains(@class,"video-author")]/span[2]
       Details: $panel/p
       Tags:
         Name: $panel//div[@class="tagcloud"]/a
       Studio:
+        Name: //meta[@property="og:site_name"][$title[text()]]/@content
+      Image:
+        selector: $title
+        postProcess:
+          - &searchByTitle
+            javascript: |
+              return "https://tour.pornstarplatinum.com/scenes.php?search=" + encodeURIComponent(value);
+          - subScraper: //div[@id="videos-list"][count(div[contains(@class,"item")])=1]//a[@class="thumbnail-link"]/img/@src
+          - replace:
+              - regex: \.jpg$
+                with: -full.jpg
+      Performers:
         Name:
-          fixed: "Pornstar Platinum"
-      Image: //div[@class="otplayer-wrapper text-center f"]/a/img[not(contains(@src,"trailer-placeholder"))]/@src
+          selector: $title
+          postProcess:
+            - *searchByTitle
+            - subScraper: //div[@id="videos-list"][count(div[contains(@class,"item")])=1]//div[contains(@class,"marker")]
+driver:
+  headers:
+    - Key: User-Agent
+      Value: stash-scraper/1.0

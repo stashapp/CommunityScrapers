@@ -19,8 +19,7 @@ xPathScrapers:
       $image: //img[contains(@class, "update_thumb")]
     scene:
       Title: &title //meta[@property='og:title']/@content
-      Details: &details //p[@class="description" and not(contains(.,"Deprecated"))]
-      URL: &url //link[@rel="canonical"]/@href
+      URLs: &url //link[@rel="canonical"]/@href
       Date: &date
         selector: //div[@class="content-date"]
         postProcess:
@@ -41,13 +40,11 @@ xPathScrapers:
       Performers: &performers
         Name:
           selector: //h3[@class="item-name"]/span
-          split: "&"
+          split: " & "
 
     gallery:
       Title: *title
-      Details: *details
-      URL: *url
+      URLs: *url
       Date: *date
       Studio: *studio
       Performers: *performers
-# Last Updated May 25, 2024

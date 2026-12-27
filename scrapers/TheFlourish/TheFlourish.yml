@@ -2,7 +2,9 @@ name: The Flourish
 sceneByURL:
   - action: scrapeXPath
     url:
-      - milfcandy.com/trailers/    
+      - curvyculturexxx.com/trailers/
+      - gilfgasms.com/trailers/
+      - milfcandy.com/trailers/
       - theflourishxxx.com/trailers/
       - theflourishamateurs.com/trailers/
       - theflourishfetish.com/trailers/
@@ -13,15 +15,21 @@ xPathScrapers:
     common:
       $details: //div[contains(@class, 'modelDetails')]
     scene:
-      Title: //div[contains(@class,'title')]/h2/text()
-      URL: //link[@rel="canonical"]/@href
-      Details: $details/div[@class='description']/p
+      Title: //div[contains(@class,'title')]/h2
+      URLs: //link[@rel="canonical"]/@href
+      Details:
+        selector: $details/div[@class='description']/p
+        concat: "\n\n"
       Image:
-        selector: //div[@class='player-thumb']/img/@src
+        selector: //base[//div[@class='player-thumb']//img[contains(@src, 'contentthumbs')]]/@href | //div[@class='player-thumb']//img[contains(@src, 'contentthumbs')]/@src
+        concat: __SEP__
         postProcess:
           - replace:
-              - regex: ^
-                with: https://tour.theflourishxxx.com
+              - regex: (https://[^/]+)/?__SEP__(.+)
+                with: $1$2
+              # the -Nx tiers are upscaled from this one
+              - regex: -[1-4]x\.
+                with: -full.
       Date:
         selector: $details//p[1]/text()[contains(.,"Added:")]
         postProcess:
@@ -30,13 +38,26 @@ xPathScrapers:
                 with: $1 $2 $3
           - parseDate: January 2 2006
       Tags:
-        Name:
-          selector: $details//ul[@class='tags']/li/a/text()
+        Name: $details//ul[@class='tags']/li/a
       Performers:
         Name:
-          selector: $details//a[contains(@href,'/models/')]/text()
+          selector: $details//a[contains(@href,'/models/')]
+          postProcess:
+            - replace:
+                # a stray database id in one model's name
+                - regex: \s*\(Id:\s*\d+\)\w*$
+                  with: ""
+        URLs: $details//a[contains(@href,'/models/')]/@href
       Studio:
-        Name: //meta[@name="author"]/@content
-        URL: //base/@href
-
-# Last Updated June 08, 2022
+        Name:
+          selector: //meta[@name="author"]/@content
+          postProcess:
+            - map:
+                CURVY CULTURE XXX: Curvy Culture
+                MILF CANDY: MILF Candy
+                THE FLOURISH AMATEURS: The Flourish Amateurs
+                THE FLOURISH POV - Point of Views: The Flourish POV
+                THE FLOURISH XXX: The Flourish XXX
+        URLs: //base/@href
+driver:
+  useSurf: true

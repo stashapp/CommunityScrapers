@@ -106,7 +106,7 @@ def to_scraped_scene(row: dict[str, str], channel: str | None) -> ScrapedScene:
     }
     if title := row["title"].strip():
         scene["title"] = title
-    if details := row["description"].strip():
+    if details := " ".join(row["description"].split()):
         scene["details"] = details
     if date := row["date"][:10]:
         scene["date"] = date
@@ -135,10 +135,7 @@ def scene_from_page(url: str) -> ScrapedScene | None:
     scene: ScrapedScene = {"title": title, "urls": [url]}
     if channel := CHANNELS.get(host(url)):
         scene["studio"] = {"name": channel, "parent": {"name": NETWORK}}
-    description = page.xpath('string(//div[contains(@class,"up_description")])')
-    if details := "\n".join(
-        " ".join(line.split()) for line in description.strip().split("\n")
-    ):
+    if details := text_of(page, '//div[contains(@class,"up_description")]'):
         scene["details"] = details
     if image := page.xpath("string(//video[@id='video-player']/@poster)"):
         scene["image"] = image

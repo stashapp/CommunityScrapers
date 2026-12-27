@@ -7,6 +7,10 @@ sceneByURL:
 performerByURL:
   - action: scrapeXPath
     url:
+      - avjiali.com/actor/
+    scraper: actorScraper
+  - action: scrapeXPath
+    url:
       - avjiali.com
     scraper: performerScraper
 sceneByName:
@@ -20,147 +24,88 @@ sceneByQueryFragment:
 xPathScrapers:
   sceneScraper:
     scene:
-      Title: //h1
+      Title: //div[@class="scene-head"]/h1
       Date:
-        selector: //div[@class="video-date"]
+        selector: //script[@type="application/ld+json"][contains(., "uploadDate")]
         postProcess:
           - replace:
-              - regex: (\d+)(st|nd|rd|th)
-                with: "$1"
-          - parseDate: January 02, 2006
+              - regex: (?s).*"uploadDate":"(\d{4}-\d{2}-\d{2}).*
+                with: $1
+          - parseDate: 2006-01-02
       Performers:
-        Name: //div[@class="cat"][1]/a[starts-with(@href, 'https://avjiali.com/model')]
-        URLs: //div[@class="cat"][1]/a/@href
+        Name: //div[@class="scene-head"]/ul[@class="chips"]/li[@class="g" or @class="a"]/a
+        URLs: //div[@class="scene-head"]/ul[@class="chips"]/li[@class="g" or @class="a"]/a/@href
+        Gender:
+          selector: //div[@class="scene-head"]/ul[@class="chips"]/li[@class="g" or @class="a"]/a/@href
+          postProcess:
+            - replace:
+                - regex: .+/(model|actor)/.+
+                  with: $1
+            - map:
+                model: Female
+                actor: Male
       Tags:
-        Name: //div[@class="cat"][2]/a
+        Name: //p[@class="tags"]/a
       Details:
-        selector: //p[span[@class="readmore"]]
-        postProcess:
-          - replace:
-              - regex: ... Read More
-                with:
+        selector: //div[@class="desc"]/p | //div[@class="desc"][not(p)]
+        concat: "\n\n"
       Image:
         selector: //video/@poster
-        postProcess:
+        # The image cache serves the uncropped original when asked for a size larger than it
+        postProcess: &original
           - replace:
-              - regex: ^//
-                with: "https://"
+              - regex: /cache/[^/]+/
+                with: /cache/9999x9999/
       URLs: //link[@rel="canonical"]/@href
       Studio:
         Name:
           fixed: AV Jiali
   performerScraper:
     common:
-      $profile: //div[@class="model-profile"]
+      $profile: //dl[@class="profile"]/dt
     performer:
-      Name:
-        selector: $profile[contains(strong, "Name:")]//text()
-        postProcess:
-          - replace:
-              - regex: .*Name:\s*(.*)\s*$
-                with: $1
-              - regex: None
-                with:
-      Aliases:
-        selector: $profile[contains(strong, "Chinese name:")]//text()
-        postProcess:
-          - replace:
-              - regex: .*Chinese name:\s*(.*)\s*$
-                with: $1
-              - regex: None
-                with:
-      Birthdate:
-        selector: $profile[contains(strong, "Birth date:")]//text()
-        postProcess:
-          - replace:
-              - regex: .*Birth date:\s*(.*)\s*$
-                with: $1
-          - parseDate: January 2, 2006
-          - parseDate: 2006-01-02
-      Measurements:
-        selector: $profile[contains(strong, "Body:")]//text()
-        postProcess:
-          - replace:
-              - regex: .*Body:\s*(.*)\s*$
-                with: $1
-              - regex: B(\d*)-W(\d*)-H(\d*)
-                with: $1-$2-$3
-              - regex: --
-                with:
-              - regex: None
-                with:
-      Weight:
-        selector: $profile[contains(strong, "Weight:")]//text()
-        postProcess:
-          - replace:
-              - regex: .*Weight:\s*(.*)\s*$
-                with: $1
-              - regex: (\d+)kg
-                with: $1
-              - regex: None
-                with:
+      Name: //div[@class="mhead"]/h1
+      Aliases: $profile[.="Chinese name"]/following-sibling::dd[1]
+      Country: $profile[.="From"]/following-sibling::dd[1]
       Height:
-        selector: $profile[contains(strong, "Height:")]//text()
+        selector: $profile[.="Height"]/following-sibling::dd[1]
         postProcess:
           - replace:
-              - regex: .*Height:\s*(.*)\s*$
+              - regex: (\d+) ?cm.*
                 with: $1
-              - regex: (\d+)cm.*
+      Weight:
+        selector: $profile[.="Weight"]/following-sibling::dd[1]
+        postProcess:
+          - replace:
+              - regex: (\d+) ?kg.*
                 with: $1
-              - regex: None
-                with:
+      Measurements: $profile[.="Bust"]/following-sibling::dd[1]
+      HairColor: $profile[.="Hair"]/following-sibling::dd[1]
+      EyeColor: $profile[.="Eyes"]/following-sibling::dd[1]
       Details:
-        selector: //p[span[@class="readmore"]]
-        postProcess:
-          - replace:
-              - regex: ... Read More
-                with:
-      Piercings:
-        selector: $profile[contains(strong, "Piercings:")]//text()
-        postProcess:
-          - replace:
-              - regex: .*Piercings:\s*(.*)\s*$
-                with: $1
-              - regex: None|^No$|No Piercing.*
-                with:
-      Tattoos:
-        selector: $profile[contains(strong, "Tattoo:")]//text()
-        postProcess:
-          - replace:
-              - regex: .*Tattoo:\s*(.*)\s*$
-                with: $1
-              - regex: None|^No$|No Tattoo.*
-                with:
-      HairColor:
-        selector: $profile[contains(strong, "Hair color:")]//text()
-        postProcess:
-          - replace:
-              - regex: (?i).*hair color:?\s*(.*)\s*$
-                with: $1
-              - regex: None
-                with:
-      URLs: //link[@rel="canonical"][1]/@href
+        selector: //div[@class="bio"]/p
+        concat: "\n\n"
+      URLs: //link[@rel="canonical"]/@href
       Images:
-        selector: //div[@class="model-photo"]/img[@class="rounded"]/@src
-        postProcess:
-          - replace:
-              - regex: ^//
-                with: https://
-              - regex: 460x640
-                with: 690x960
+        selector: //div[@class="pic"]/img/@src
+        postProcess: *original
       Ethnicity:
         fixed: Asian
       Gender:
         fixed: Female
-      Country:
-        fixed: Taiwan
+  actorScraper:
+    performer:
+      Name: //main/div[contains(@class, "ptop")]/h1
+      Gender:
+        fixed: Male
+      URLs: //link[@rel="canonical"]/@href
   sceneSearch:
     common:
-      $videos: //div[@class="thumb"]/a
+      $videos: //li[@class="card"]
     scene:
-      Title: $videos/@title
-      URLs: $videos/@href
-      Image: $videos/img/@src
+      Title: $videos/h3/a
+      URLs: $videos/h3/a/@href
+      Image: $videos/a[@class="thumb"]/img/@src
       Studio:
         Name:
-          fixed: AVJiali
+          fixed: AV Jiali

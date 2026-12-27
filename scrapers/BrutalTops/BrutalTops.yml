@@ -1,0 +1,10 @@
+name: Brutal Tops
+# requires: py_common
+sceneByURL:
+  - action: script
+    url:
+      - brutaltops.com/fhg
+    script:
+      - python
+      - BrutalTops.py
+      - scene-by-url

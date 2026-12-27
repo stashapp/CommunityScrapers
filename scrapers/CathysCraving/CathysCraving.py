@@ -213,8 +213,11 @@ def scene_from_url(url: str) -> ScrapedScene | None:
         scene["details"] = description
     if cast := performers(tree):
         scene["performers"] = cast
-    if categories := tags(tree):
-        scene["tags"] = categories
+    # Every scene page requires a member login
+    scene["tags"] = [*tags(tree), {"name": "Members Only"}]
+    # Month-only "When" dates may be production dates rather than release dates
+    if len(scene.get("date", "")) == len("YYYY-MM"):
+        scene["tags"].append({"name": "Estimated Date"})
     if cover := image(tree):
         scene["image"] = cover
     return scene

@@ -11,9 +11,11 @@ galleryByURL:
     scraper: galleryScraper
 xPathScrapers:
   sceneScraper:
+    common: &common
+      $description: //span[@class="latest_update_description"]
+      $keywords: //meta[@name="keywords"]/@content
     scene:
-      Title: &title
-        selector: //span[@class="update_title"]
+      Title: &title //span[@class="update_title"]
       Date: &date
         selector: //span[@class="update_date"]
         postProcess:
@@ -21,21 +23,43 @@ xPathScrapers:
       Performers: &performers
         Name: //span[@class="tour_update_models"]/a
       Details: &details
-        selector: //span[@class="latest_update_description"]
+        selector: $description/p | $description[not(p)]
+        concat: "\n\n"
+        postProcess:
+          - javascript: |
+              return value
+                .replace(/([\p{Ll}\d)][.!?…:]["”]?)(?=[\p{Lu}“])/gu, "$1 ")
+                .replace(/([.!?…])(?=[\uD83C-\uD83E])/g, "$1 ");
       Image:
         selector: //meta[@property="og:image"]/@content
+        postProcess:
+          - replace:
+              - regex: (-[1-4]x)?\.jpg$
+                with: -full.jpg
       Studio: &studio
         Name:
-          fixed: College-Uniform
+          fixed: College Uniform
       Tags: &tags
         Name:
-          selector: //meta[@name="keywords"]/@content
+          selector: $keywords
           postProcess:
             - replace:
-                - regex: ',[^,]+\sId\s\d+'
+                - regex: (?:^|,)(?:[^,]+\sId\s\d+|CU\d+)\b
+                  with:
+                - regex: ^,
                   with:
           split: ","
+      Code: &code
+        selector: $keywords
+        postProcess:
+          - replace:
+              - regex: ^(?:.*,)?(CU\d+)(?:,.*)?$
+                with: $1
+              - regex: ^.*[^CU0-9].*$
+                with:
+      URLs: &urls //link[@rel="canonical"]/@href
   galleryScraper:
+    common: *common
     gallery:
       Title: *title
       Details: *details
@@ -43,4 +67,5 @@ xPathScrapers:
       Studio: *studio
       Date: *date
       Tags: *tags
-# Last Updated January 11, 2025
+      Code: *code
+      URLs: *urls

@@ -160,13 +160,11 @@ xPathScrapers:
         concat: "\n\n"
       Image: *image
       Code:
-        selector: //script[contains(., "trailersource")]
+        selector: //script[contains(., "player.src")]
         postProcess:
-          - replace:
-              - regex: (?s).*\/(\w{3}\d{4})\/trailersource.*
-                with: $1
-              - regex: (?s)^\(function.*
-                with: ""
+          - javascript: |
+              const m = value.match(/\/(\w{3}\d{4})\/trailer(?:source)?\//);
+              return m ? m[1] : "";
       Date:
         selector: $scene//div[@class="releasedate"]
         postProcess:

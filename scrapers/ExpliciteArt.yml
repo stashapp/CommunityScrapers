@@ -14,50 +14,32 @@ galleryByURL:
 
 xPathScrapers:
   sceneScraper:
-    common:
+    common: &common
       $info: //div[@class="player-info-row"]
     scene:
-      Details: //div[@class="player-info-desc"]/p/text()
+      Title: &title //div[@class="header"]//h1
+      Details: &details //div[@class="player-info-desc"]/p/text()
+      URLs: &urls //link[@rel="canonical"]/@href
       Image:
-        selector: //div[@class="contents-player"]/div/script/text()
+        selector: //div[@class="contents-player"]/div/script
         postProcess:
           - replace:
               - regex: .+(image:\s")([^"]+).+
                 with: $2
-      Performers:
+      Performers: &performers
         Name: $info//a[contains(@href,"pornstars")]
-      Tags:
-        Name: $info/span[@class="tags"]/a[contains(@href,"channel")]/text()
-      Studio:
+      Tags: &tags
+        Name: $info/span[@class="tags"]/a[contains(@href,"channel")]
+      Studio: &studio
         Name:
           fixed: Explicite Art
-      Title: //div[@class="header"]//h1 #//head/title
-      Date:
-        selector: $info
-        postProcess:
-          - replace:
-              - regex: '^.+?(\d+)\sdays\sago.*$'
-                with: $1
-          - subtractDays: true
 
   galleryScraper:
-    common:
-      $info: //div[@class="player-info-row"]
+    common: *common
     gallery:
-      Details: //div[@class="player-info-desc"]/p/text()
-      Performers:
-        Name: $info//a[contains(@href,"pornstars")]
-      Tags:
-        Name: //div[@class="player-info-row"]/span[@class="tags"]/a[contains(@href,"channel")]/text()
-      Studio:
-        Name:
-          fixed: Explicite Art
-      Title: //div[@class="header"]//h1 #//head/title
-      Date:
-        selector: $info
-        postProcess:
-          - replace:
-              - regex: '^.+?(\d+)\sdays\sago.*$'
-                with: $1
-          - subtractDays: true
-# Last Updated May 27, 2025
+      Title: *title
+      Details: *details
+      URLs: *urls
+      Performers: *performers
+      Tags: *tags
+      Studio: *studio

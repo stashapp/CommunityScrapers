@@ -27,7 +27,42 @@ sceneByURL:
           with: $1/
     scraper: secondarySite
 
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - adultprime.com/pornstar/
+    scraper: performerScraper
+
 xPathScrapers:
+  performerScraper:
+    common:
+      $info: //div[@class="performer-container"]
+      $row: //div[@class="performer-container"]//div[@class="performer-info-row"]
+    performer:
+      Name: //div[@class="portal-content-wrapper"]/h1
+      URLs: //link[@rel="canonical"]/@href
+      Images:
+        selector: $info//div[@class="ratio-square" and not(contains(@style, "avatar.gif"))]/@style
+        postProcess:
+          - replace:
+              - regex: .*url\(['"]?([^'")]+)['"]?\).*
+                with: $1
+      HairColor:
+        selector: $row/span[contains(., "Hair color:")]
+        postProcess:
+          - replace:
+              - regex: .*Hair color:\s*
+                with: ""
+      EyeColor:
+        selector: $row/span[contains(., "Eye color:")]
+        postProcess:
+          - replace:
+              - regex: .*Eye color:\s*
+                with: ""
+      Details:
+        selector: $info//div[contains(@class, "performer-description-row")]/span[@class="performer-info-label"]/text()
+        concat: "\n\n"
+
   searchMainSite:
     common:
       $scenes: //ul[@id="studio-videos-container"]
@@ -48,6 +83,8 @@ xPathScrapers:
   mainSite:
     common:
       $scene: //div[@class="update-info-container"]
+      $details: //p[contains(@class, "ap-limited-description-text")]
+      $parts: //p[contains(@class, "ap-limited-description-text")]/node()[not(self::br)][normalize-space()]
     scene:
       Title: //div[@class="ap-breadcrumbs"]//li[contains(@class, "active-crumb")]
       Date:
@@ -56,11 +93,27 @@ xPathScrapers:
           - parseDate: 02-01-2006
       URLs: &url //link[@rel="canonical"]/@href
       Details:
-        selector: //p[contains(@class, "ap-limited-description-text")]
+        selector: >-
+          $parts[count(preceding-sibling::br) - count(preceding-sibling::node()[not(self::br)][normalize-space()][1]/preceding-sibling::br) >= 2]
+          | $details/@class
+          | $details
+        concat: "\n"
         postProcess:
-          - replace:
-              - regex: ([?!.])(\w)
-                with: "$1\n\n$2"
+          - javascript: |
+              const nodes = value.split("\n");
+              const marker = nodes.findIndex((node) => node.includes("ap-limited-description-text"));
+              let full = nodes[marker + 1];
+              let position = 0;
+              for (const start of nodes.slice(0, marker)) {
+                const at = full.indexOf(start, position);
+                if (at < 0) continue;
+                const before = full.slice(0, at).trimEnd();
+                full = before + "\n\n" + full.slice(at);
+                position = before.length + 2 + start.length;
+              }
+              return full
+                .replace(/([\p{Ll}\d)][.!?…:]["”]?)(?=[\p{Lu}“])/gu, "$1 ")
+                .replace(/([.!?…])(?=[\uD83C-\uD83E])/g, "$1 ");
       Image:
         selector: //div[@id="theatre-row"]//video/@poster | //div[@id="theatre-row"]//div[contains(@class, "video-wrapper")]//div[contains(@style,"background-image:") and not(contains(@style,"player-placeholder.gif"))]/@style
         postProcess:

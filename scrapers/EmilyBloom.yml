@@ -1,4 +1,4 @@
-name: 'Emily Bloom'
+name: "Emily Bloom"
 
 sceneByURL:
   - action: scrapeXPath
@@ -6,7 +6,7 @@ sceneByURL:
       - emilybloom.com/updates/
       - emilybloom.com/members/scenes/
     scraper: sceneScraper
-    queryURL: '{url}'
+    queryURL: "{url}"
     queryURLReplace:
       url:
         - regex: emilybloom.com/members/scenes/([\w-]+)_[\w^_]+.html$
@@ -25,22 +25,22 @@ xPathScrapers:
       Performers:
         Name: //span[contains(@class,'tour_update_models')]/a
       Image:
-        selector: //div[contains(@class,'update_image')]/div[1]/a/img/@src0_4x
+        selector: //img[contains(@class,'large_update_thumb')]/@src0_1x
         postProcess:
           - replace:
+              - regex: (-[1-4]x)?\.jpg$
+                with: -full.jpg
               - regex: ^
                 with: https://emilybloom.com/
       Studio:
         Name:
           fixed: Emily Bloom
-        URL:
+        URLs:
           fixed: https://emilybloom.com
       Tags:
-        Name:
-          selector: //span[contains(@class,'update_tags')]/a
+        Name: //span[contains(@class,'update_tags')]/a
       Date:
         selector: //span[contains(@class,'availdate')]
         postProcess:
           - parseDate: 01/02/2006
-      URL: //link[@rel="canonical"]/@href
-# Last Updated 01/24/2023
+      URLs: //link[@rel="canonical"]/@href

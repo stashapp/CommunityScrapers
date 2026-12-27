@@ -6,6 +6,7 @@ import sys
 import time
 from urllib.parse import quote, urljoin, urlparse
 
+from Clips4Sale.Clips4Sale import clip_id_of
 from Clips4Sale.Clips4Sale import scene_from_url as c4s_scene_from_url
 from py_common import log
 from py_common.deps import ensure_requirements
@@ -30,7 +31,7 @@ def clips4sale_date(url: str) -> str | None:
     if not (match := re.search(r"clips4sale\.com/studio/\d+/(\d+)/", url)):
         return None
     # scene_from_url falls back to a title search that can return another clip
-    if (clip := c4s_scene_from_url(url)) and clip.get("code") == match.group(1):
+    if (clip := c4s_scene_from_url(url)) and clip_id_of(clip) == match.group(1):
         return clip.get("date")
     log.debug(f"No Clips4Sale date for {url}")
     return None

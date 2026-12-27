@@ -1,7 +1,7 @@
-from inspect import stack
 from pathlib import Path
 
 import py_common.log as log
+from py_common.util import caller_path
 
 
 def get_config(default: str | None = None) -> "CustomConfig":
@@ -19,38 +19,33 @@ def get_config(default: str | None = None) -> "CustomConfig":
         log.warning("No config specified")
         return config
 
-    # Note: chained configs were removed until we find a use case for them
-
-    # The paths of every script in the callstack: in the above example this would be:
-    # this script                    the api script              the site script
-    # "/scrapers/py_common/util.py", "/scrapers/api/scraper.py", "/scrapers/site/site.py"
-    # In a single script scraper this would just be:
-    # this script                    the site script
-    # "/scrapers/py_common/util.py", "/scrapers/site/site.py"
-    paths = [frame.filename for frame in stack() if not frame.filename.startswith("<")]
-    if len(paths) < 2:
-        log.warning(
-            "Expected at least 2 paths in the stack: "
-            "the current file and the script that called it"
-        )
-        log.warning("Not persisting config")
+    if not (current_path := caller_path()):
+        log.warning("No calling script to keep a config next to, not persisting config")
         return config
 
     # We can output the path of the script that called this function
     # to help with debugging config issues
-    current_path = Path(paths[1]).absolute()
     prefix = str(Path(current_path.parent.name, current_path.name))
 
-    configs = [Path(p).parent / ("config.ini") for p in paths][1:]
-
-    # See git history if you want the chained configs version
-    config_path = configs[0]
+    config_path = current_path.with_name("config.ini")
     if not config_path.exists():
         log.debug(f"[{prefix}] First run, creating default config at {config_path}")
         config_path.write_text(str(config), encoding="utf-8")
     else:
         log.debug(f"[{prefix}] Reading config from {config_path}")
-        config.update(config_path.read_text(encoding="utf-8"))
+        text = config_path.read_text(encoding="utf-8")
+        defaults = list(reversed(config.config_dict))
+        found = config.update(text)
+        if missing := [key for key in defaults if key not in found]:
+            log.info(f"[{prefix}] Adding new options to config: {', '.join(missing)}")
+            additions = "\n".join(
+                line
+                for key in missing
+                for line in [*config.comments[key], f"{key} = {config[key]}"]
+            )
+            config_path.write_text(
+                f"{text.rstrip()}\n\n{additions.strip()}\n", encoding="utf-8"
+            )
 
     return config
 
@@ -122,7 +117,8 @@ class CustomConfig:
         self.comments = {chunk.key: chunk.comments for chunk in chunks}
         self.trailing_comments = trailing_comments
 
-    def update(self, config_string: str):
+    def update(self, config_string: str) -> set[str]:
+        "Applies the given config on top of this one and returns the keys it set"
         new_chunks, new_trailing_comments = chunkify(config_string)
         for chunk in new_chunks:
             if chunk.key not in self.config_dict:
@@ -131,6 +127,7 @@ class CustomConfig:
         for line in new_trailing_comments:
             if line not in self.trailing_comments:
                 self.trailing_comments.append(line)
+        return {chunk.key for chunk in new_chunks}
 
     def __getattr__(self, name):
         if name in self.config_dict:

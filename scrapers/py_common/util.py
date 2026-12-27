@@ -1,12 +1,13 @@
+import base64
 import json
 import re
 import sys
 from argparse import ArgumentParser
 from collections.abc import Callable, Mapping, Sequence
 from functools import cache, reduce
+from inspect import currentframe
 from pathlib import Path
 from typing import Any, Literal, TypeVar, cast, overload
-from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 _MISSING = object()
@@ -254,16 +255,54 @@ def lb_to_kg(value: str) -> str:
     return str(rounded) if rounded > 0 else ""
 
 
+def image_data_url(response: Any) -> str | None:
+    """
+    Converts a fetched image response (requests, curl_cffi, ...) into a data URL,
+    which Stash accepts anywhere it takes an image URL: use this for images that
+    Stash can't download itself, like ones behind Cloudflare or a member cookie
+
+    Returns None if the response is not an image, e.g. a challenge page
+
+    >>> from types import SimpleNamespace
+    >>> image_data_url(SimpleNamespace(headers={"Content-Type": "image/png; x=y"}, content=b"abc"))
+    'data:image/png;base64,YWJj'
+    >>> image_data_url(SimpleNamespace(headers={"Content-Type": "text/html"}, content=b"abc"))
+    """
+    mime = response.headers.get("Content-Type", "image/jpeg").split(";")[0].strip()
+    if not mime.startswith("image/"):
+        return None
+    return f"data:{mime};base64,{base64.b64encode(response.content).decode()}"
+
+
 def is_valid_url(url):
     """
     Checks if an URL is valid by making a HEAD request and ensuring the response code is 2xx
+
+    >>> is_valid_url("not a url")
+    False
     """
     try:
         req = Request(url, method="HEAD")
-        with urlopen(req) as response:
+        with urlopen(req, timeout=10) as response:
             return 200 <= response.getcode() < 300
-    except URLError:
+    # OSError covers URLError and timeouts, ValueError a malformed URL
+    except (OSError, ValueError):
         return False
+
+
+def caller_path() -> Path | None:
+    """
+    The file that called the function calling this one: how py_common helpers find the
+    scraper they are working for, so its config and cache can be kept next to it
+
+    Returns None when there is no such file, as in an interactive session
+    """
+    frame = currentframe()
+    for _ in range(2):
+        frame = frame and frame.f_back
+    if not frame or (filename := frame.f_code.co_filename).startswith("<"):
+        return None
+    return Path(filename).absolute()
 
 
 @cache
@@ -463,17 +502,64 @@ def scraper_args(**kwargs: Any) -> tuple[ScraperOperation, dict[str, Any]]:
     return args.pop("operation"), args
 
 
+def find_country(place: str) -> str | None:
+    """
+    Finds the country in a free-text place such as a birthplace or a nationality
+
+    Understands country names, demonyms and US states, with or without commas
+
+    >>> find_country("Berlin, Germany")
+    'Germany'
+    >>> find_country("Prague Czech Republic")
+    'Czech Republic'
+    >>> find_country("Albuquerque New Mexico")
+    'USA'
+    >>> find_country("Bexley, U.K.")
+    'United Kingdom'
+    >>> find_country("Chicago IL")
+    'USA'
+    >>> find_country("Mexico, MO")
+    'USA'
+    >>> find_country("Rio de Janeiro")
+    """
+    parts = [part.strip() for part in place.replace(".", "").split(",")]
+    # Places go from specific to general, so the country is at the end
+    for i, part in reversed(list(enumerate(parts))):
+        # A lone two-letter code is as likely an ISO country code (CA, DE, IN) as a state
+        if i and part.lower() in _US_state_codes:
+            return "USA"
+        words = part.split()
+        # Lowercase state codes are ordinary words: "de", "la", "in"
+        if (
+            len(words) > 1
+            and words[-1].isupper()
+            and words[-1].lower() in _US_state_codes
+        ):
+            return "USA"
+        # Longest first so that "New Mexico" is not mistaken for Mexico
+        for start in range(len(words)):
+            if (tail := " ".join(words[start:]).lower()) in _countries:
+                return _countries[tail]
+
+
 def guess_nationality(country: str) -> str:
     """
     Tries to guess the country from a string
 
     Returns the original string if no match is found
+
+    >>> guess_nationality("Los Angeles, CA")
+    'USA'
+    >>> guess_nationality("CA")
+    'CA'
+    >>> guess_nationality("Dominican")
+    'Dominican Republic'
+    >>> guess_nationality("Riga Latvia")
+    'Latvia'
+    >>> guess_nationality("Sevastopol Crimea")
+    'Sevastopol Crimea'
     """
-    for c in country.split(","):
-        c = c.strip().lower()
-        if c in demonyms:
-            return demonyms[c]
-    return country
+    return find_country(country) or country
 
 
 US_states = [
@@ -580,6 +666,8 @@ US_states = [
     "Wyoming",
 ]
 
+_US_state_codes = {s.lower() for s in US_states if len(s) == 2}
+
 demonyms = {
     # https://en.wikipedia.org/wiki/List_of_adjectival_and_demonymic_forms_for_countries_and_nations
     "abkhaz": "Abkhazia",
@@ -659,7 +747,7 @@ demonyms = {
     "czech": "Czech Republic",
     "danish": "Denmark",
     "djiboutian": "Djibouti",
-    "dominican": "Dominica",
+    "dominican": "Dominican Republic",
     "dutch": "Netherlands",
     "ecuadorian": "Ecuador",
     "egyptian": "Egypt",
@@ -878,5 +966,19 @@ demonyms = {
     "zimbabwean": "Zimbabwe",
     "åland island": "Åland Islands",
     "united states": "USA",
-    **{s.lower(): "USA" for s in US_states},
+    **{s.lower(): "USA" for s in US_states if len(s) > 2},
+}
+
+_countries = {
+    # Demonyms go last so that Georgia stays the US state
+    **{name.lower(): name for name in demonyms.values()},
+    "czechia": "Czech Republic",
+    "great britain": "United Kingdom",
+    "holland": "Netherlands",
+    "korea": "South Korea",
+    "the netherlands": "Netherlands",
+    "uk": "United Kingdom",
+    "united states of america": "USA",
+    "us": "USA",
+    **demonyms,
 }

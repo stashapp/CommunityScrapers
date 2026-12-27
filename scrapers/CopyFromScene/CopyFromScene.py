@@ -34,7 +34,24 @@ def get_name(data: dict):
 if sys.argv[1] == "gallery_query":
     fragment = json.loads(sys.stdin.read())
     log.debug("input: " + json.dumps(fragment))
-    result = graphql.getGallery(fragment["id"])
+    query = """
+    query FindGallery($id: ID!) {
+        findGallery(id: $id) {
+            scenes {
+                title
+                details
+                urls
+                date
+                code
+                studio { name }
+                performers { name }
+                tags { name }
+            }
+        }
+    }
+    """
+    response = graphql.callGraphQL(query, {"id": fragment["id"]}) or {}
+    result = response.get("findGallery")
     if not result:
         log.info(f"Could not determine details for gallery: `{fragment['id']}`")
         print("{}")

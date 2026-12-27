@@ -51,11 +51,41 @@ sceneByURL:
 
 xPathScrapers:
   sceneScraper:
+    common:
+      $details: //div[contains(@class, "videoDescription")]/p
+      $breaks: count(preceding-sibling::br) - count(preceding-sibling::text()[normalize-space()][1]/preceding-sibling::br)
     scene:
       Title: //h1
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
       Details:
-        selector: //div[contains(@class, "videoDescription")]//node()[(self::p and not(br) and normalize-space()) or (self::text() and normalize-space() and ../br)]
-        concat: "\n\n"
+        selector: >-
+          $details/text()[normalize-space() and ($breaks >= 2 or (../preceding-sibling::p and not(preceding-sibling::text()[normalize-space()])))]
+          | //meta[@property="og:title"]/@property
+          | $details/text()[normalize-space()]
+          | //meta[@property="og:image"]/@property
+          | $details
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const nodes = value.split("\n");
+              const first = nodes.indexOf("og:title");
+              const second = nodes.indexOf("og:image", first);
+              const full = nodes.slice(second + 1).join(" ");
+              const lists = [nodes.slice(0, first), nodes.slice(first + 1, second)];
+              const separators = ["\n\n", "\n"];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^\s*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest !== null) return (position ? separators[i] : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0]) || nodes.slice(second + 1).join("\n\n");
       Date:
         selector: //div[@class="contentT"]/ul[@class="contentInfo"]/li[./i[contains(@class, "fa-calendar")]]
         postProcess:

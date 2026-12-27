@@ -1,4 +1,3 @@
-import base64
 import json
 import re
 import sys
@@ -7,7 +6,7 @@ from datetime import datetime
 from py_common import log
 from py_common.deps import ensure_requirements
 from py_common.types import ScrapedPerformer
-from py_common.util import guess_nationality, scraper_args
+from py_common.util import guess_nationality, image_data_url, scraper_args
 
 ensure_requirements("lxml", "curl_cffi")
 
@@ -52,6 +51,9 @@ def bio(tree, *headings: str) -> str | None:
 
 
 def parse_date(value: str) -> str | None:
+    # "??/??/1997" still gives a year; "05/27/????" and "07/18/19??" give nothing usable
+    if "?" in value:
+        return m.group(1) if (m := re.fullmatch(r"\?\?/\?\?/(\d{4})", value)) else None
     # "August 8, 1944 (would be 82 years old)", "March 13, 1988 (details)"
     if date := re.match(r"\w+ \d{1,2}, \d{4}", value):
         for date_format in ("%B %d, %Y", "%b %d, %Y"):
@@ -81,8 +83,7 @@ def headshot(url: str) -> str | None:
     if not (response := client.get(url)).ok:
         log.warning(f"Unable to fetch headshot {url}: HTTP {response.status_code}")
         return None
-    mime = response.headers.get("content-type", "image/jpeg")
-    return f"data:{mime};base64,{base64.b64encode(response.content).decode()}"
+    return image_data_url(response)
 
 
 def to_scraped_performer(tree) -> ScrapedPerformer:

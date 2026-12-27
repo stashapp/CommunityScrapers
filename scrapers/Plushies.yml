@@ -28,13 +28,31 @@ xPathScrapers:
   sceneScraper:
     scene:
       Title: //div[@class="vidImgTitle"]/h4
-      Details: //div[@class="vidImgContent text_light"]/p
+      Details:
+        selector: //div[@class="vidImgContent text_light"]//*[(self::p or self::h2) and normalize-space()]
+        concat: "\n\n"
+        postProcess:
+          # The source newlines between sentences do not survive scraping
+          - javascript: |
+              return value
+                .replace(/([\p{Ll}\d)][.!?…:]["”]?)(?=[\p{Lu}“])/gu, "$1 ")
+                .replace(/([.!?…])(?=[\uD83C-\uD83E])/g, "$1 ");
+          - replace:
+              # some descriptions are pasted in with their markdown code fence
+              - regex: '^```\w*\s*'
+                with: ""
       Performers:
-        Name: //p[@class="link_light"]/a[@class="link_bright infolink"]
+        Name: //div[contains(@class, "gallery_info")]//a[@class="link_bright infolink"]
+        URLs: //div[contains(@class, "gallery_info")]//a[@class="link_bright infolink"]/@href
       Tags:
         Name: //div[@class="blogTags"]//a
       Image:
         selector: //meta[@property="og:image"]/@content
+        postProcess:
+          - replace:
+              # the -Nx tiers are 7:5 crops of the original
+              - regex: -[1-4]x\.jpg$
+                with: -full.jpg
       Studio:
         Name:
           fixed: Plushies

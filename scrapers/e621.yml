@@ -1,5 +1,23 @@
 name: e621
 # fork of danbooru
+sceneByFragment:
+  action: scrapeJson
+  scraper: postScraper
+  queryURL: "{filename}"
+  queryURLReplace:
+    filename:
+      - regex: ^([0-9a-f]{32})\.\w+$
+        with: https://e621.net/posts.json?md5=$1&mode=extended
+
+imageByFragment:
+  action: scrapeJson
+  scraper: postScraper
+  queryURL: "{checksum}"
+  queryURLReplace:
+    checksum:
+      - regex: ^
+        with: https://e621.net/posts.json?mode=extended&md5=
+
 sceneByURL:
   - action: scrapeJson
     url: &urls
@@ -23,6 +41,18 @@ imageByURL:
         - regex: .+/posts/(\d+).*
           with: https://e621.net/posts/$1.json?mode=extended
 
+galleryByURL:
+  - action: scrapeJson
+    url:
+      - https://e621.net/pools/
+      - https://e926.net/pools/
+    scraper: poolScraper
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: .+/pools/(\d+).*
+          with: https://e621.net/pools/$1.json
+
 jsonScrapers:
   postScraper:
     image:
@@ -38,9 +68,34 @@ jsonScrapers:
       Studio: &artist
         Name: tags.artist.#(!="avoid_posting")#|#(!="conditional_dnp")#|#(!%"*_warning")#|#(!="unknown_artist")#|#(!="unknown_artist_signature")#|#(!="anonymous_artist")#|#(!="third-party_edit")#|0
       Tags: &tags_general
-        Name: tags.general
-      URLs: &source sources
-      Details: &description description
+        Name: "{tags.general,tags.copyright,tags.species,tags.meta,tags.lore}.@values.@flatten"
+      URLs: &source
+        selector: '[id,sources.#(!%"-*")#]|@flatten'
+        postProcess:
+          - replace:
+              - regex: ^(\d+)$
+                with: https://e621.net/posts/$1
+      Details: &description
+        selector: description
+        postProcess: &dtext
+          - javascript: |
+              const absolute = (url) => (url.startsWith("/") ? "https://e621.net" + url : url);
+              return value
+                .replace(/\r\n?/g, "\n")
+                .replace(/^h[1-6]\.[ \t]*/gim, "")
+                .replace(/"([^"]+)":\[([^\]]+)\]/g, (_, text, url) => `${text} (${absolute(url)})`)
+                .replace(/"([^"]+)":((?:https?:\/\/|\/)\S+)/g, (_, text, url) => `${text} (${absolute(url)})`)
+                .replace(/\[\[(https?:\/\/[^\]|]+)\|([^\]]+)\]\]/g, "$2 ($1)")
+                .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2")
+                .replace(/\[\[([^\]]+)\]\]/g, "$1")
+                .replace(/\{\{([^}]+)\}\}/g, "$1")
+                .replace(/\[section(?:,expanded)?=([^\]]+)\]/gi, "$1\n")
+                .replace(/\[\/?(?:b|i|u|s|o|tn|sup|sub|spoiler|quote|code|nodtext|table|thead|tbody|tr|td|th|section(?:,expanded)?|color(?:=[^\]]*)?)\]/gi, "")
+                .replace(/[ \t]+$/gm, "")
+                .replace(/\n{3,}/g, "\n\n")
+                .trim();
+      Code: id
+      Photographer: uploader_name
     scene:
       Date: *date
       Performers: *character
@@ -48,6 +103,29 @@ jsonScrapers:
       Tags: *tags_general
       URLs: *source
       Details: *description
+      Code: id
+      Director: uploader_name
+
+  poolScraper:
+    gallery:
+      Code: id
+      Title:
+        selector: name
+        postProcess:
+          - replace:
+              - regex: _
+                with: " "
+      URLs:
+        selector: id
+        postProcess:
+          - replace:
+              - regex: ^
+                with: https://e621.net/pools/
+      Date: *date
+      Details:
+        selector: description
+        postProcess: *dtext
+      Photographer: creator_name
 
 # TODO: take these credentials from scraper settings once Stash supports them, see https://github.com/stashapp/stash/issues/4433
 driver:

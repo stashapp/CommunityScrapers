@@ -4,6 +4,12 @@ sceneByURL:
     url:
       - cockyboys.com/scenes/
     scraper: sceneScraper
+    # Without type=vids the page renders the photo-gallery view, which lacks CB_TOUR_POSTER
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^([^?#]+).*$
+          with: $1?type=vids
 performerByURL:
   - action: scrapeXPath
     url:
@@ -11,8 +17,12 @@ performerByURL:
     scraper: performerScraper
 xPathScrapers:
   sceneScraper:
+    common:
+      $details: //div[@class="movieDesc"][h2]
+      $models: //div[@class="movieModels"]//a[@class="name gothamy"]
     scene:
       Title: //meta[@property="og:title"]/@content
+      URLs: //meta[@property="og:url"]/@content
       Date:
         selector: //strong[contains(text(),"Released:")]/following-sibling::text()
         postProcess:
@@ -20,24 +30,51 @@ xPathScrapers:
       Tags:
         Name: //strong[contains(text(),"Categorized Under:")]/following-sibling::a
       Performers:
-        Name: //div[@id='tags']//a[contains(@href, 'set')]
+        Name: $models
         URLs:
-          selector: //div[@id='tags']//a[contains(@href, 'set')]/@href
+          selector: $models/@href
           postProcess:
             - replace:
-                - regex: ^
-                  with: https://cockyboys.com
+                - regex: ^/
+                  with: https://cockyboys.com/
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
       Details:
-        selector: //div[@class="movieDesc"]
+        selector: >-
+          $details/node()[normalize-space() and not(self::h2) and count(preceding-sibling::br) - count(preceding-sibling::node()[normalize-space()][1]/preceding-sibling::br) >= 2]
+          | $details/@class
+          | $details/node()[normalize-space() and not(self::h2) and count(preceding-sibling::br) - count(preceding-sibling::node()[normalize-space()][1]/preceding-sibling::br) = 1]
+          | //div[@class="movieLeft"]/@class
+          | $details
+          | $details/node()[normalize-space() and not(self::h2)]
+        concat: "\n"
         postProcess:
-          - replace:
-              - regex: Description\s*
-                with:
+          - javascript: |
+              const nodes = value.split("\n");
+              const first = nodes.indexOf("movieDesc");
+              const second = nodes.indexOf("movieLeft", first);
+              const full = nodes[second + 1].replace(/^\s*Description\s*/, "");
+              const lists = [nodes.slice(0, first), nodes.slice(first + 1, second), nodes.slice(second + 2)];
+              const separators = ["\n\n", "\n"];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^\s*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest !== null) return (position ? separators[i] || gap : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0, 0]) || full;
       Image:
-        selector: //meta[@property="og:image"]/@content
+        # -full.jpg only exists for scenes that also have a player poster; older scenes only have the og:image thumbnail
+        selector: //meta[@property="og:image"]/@content | //script[contains(., 'CB_TOUR_POSTER = "http')]
+        concat: __SEP__
         postProcess:
           - replace:
-              - regex: \.jpg$
+              - regex: (?s)\.jpg__SEP__.*
                 with: -full.jpg
       Studio:
         Name: //meta[@property="og:site_name"]/@content
@@ -47,4 +84,8 @@ xPathScrapers:
       Gender:
         # CockyBoys only has profile pages for male performers
         fixed: Male
-      Images: //div[@id="modelInfo"]/img/@src
+      URLs: //meta[@property="og:url"]/@content
+      Details:
+        selector: //div[@id="modelStuff"]/p
+        concat: "\n\n"
+      Images: //div[@id="modelInfo"]/img[contains(@src, "/contentthumbs/")]/@src

@@ -35,6 +35,8 @@ xPathScrapers:
     common:
       $scene: //table[contains(@class, "ppss-scene")]
       $heading: //table[contains(@class, "ppss-scene")]//*[contains(@class, "entryHeading")]
+      $details: //table[contains(@class, "ppss-scene")]//td[@class="blog_wide_new_text" or @class="entryBlurb"]
+      $breaks: count(preceding-sibling::br) - count(preceding-sibling::node()[normalize-space()][1]/preceding-sibling::br)
     scene:
       Title:
         selector: $heading/a[1]
@@ -63,9 +65,37 @@ xPathScrapers:
         selector: $scene//*[@class="blog-title-right" or @class="entryDatestamp"]
         postProcess:
           - parseDate: 02 Jan 2006
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
       Details:
-        selector: $scene//td[@class="blog_wide_new_text" or @class="entryBlurb"]
+        selector: >-
+          $details/node()[normalize-space() and $breaks >= 2]
+          | $details/@class
+          | $details/node()[normalize-space() and $breaks = 1]
+          | $scene/@class
+          | $details
+          | $details/node()[normalize-space()]
+        concat: "\n"
         postProcess:
+          - javascript: |
+              const nodes = value.split("\n");
+              const first = nodes.findIndex((node) => node === "blog_wide_new_text" || node === "entryBlurb");
+              const second = nodes.findIndex((node, i) => i > first && node.includes("ppss-scene"));
+              const full = nodes[second + 1];
+              const lists = [nodes.slice(0, first), nodes.slice(first + 1, second), nodes.slice(second + 2)];
+              const separators = ["\n\n", "\n"];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^\s*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest !== null) return (position ? separators[i] || gap : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0, 0]) || full;
           - *utf8AsCp1252
       Image: $scene//img[contains(@src, "bcdn.ifeelmyself.com")]/@src | $scene//video/@poster
       URLs:
@@ -146,3 +176,7 @@ xPathScrapers:
               F: Female
               m: Male
               M: Male
+driver:
+  headers:
+    - Key: User-Agent
+      Value: stash-scraper/1.0

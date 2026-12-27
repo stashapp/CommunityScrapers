@@ -1,0 +1,81 @@
+name: Porn18
+
+sceneByURL:
+  - action: scrapeXPath
+    url:
+      - porn18.com/videos/
+    scraper: sceneScraper
+
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - porn18.com/models/
+    scraper: performerScraper
+
+xPathScrapers:
+  sceneScraper:
+    common:
+      $info: //div[@id="tab_video_info"]//div[@class="item"]
+    scene:
+      Title: //div[@class="headline"]/h2
+      Details: $info[contains(text(), "Description:")]/em
+      Tags:
+        Name: $info[contains(text(), "Categories:")]/a
+      Performers:
+        Name: $info[contains(text(), "Models:")]/a
+        URLs: $info[contains(text(), "Models:")]/a/@href
+      Studio:
+        Name:
+          fixed: Porn18
+      Image: //div[@class="player-holder"]//img/@src
+      URLs: //link[@rel="canonical"]/@href
+
+  performerScraper:
+    common:
+      $bio: //ul[@class="model-list"]/li
+    performer:
+      Name: //div[@class="bm-right"]/div[@class="headline"]/h2
+      Aliases: $bio[span[contains(text(), "Alias:")]]/text()
+      Tattoos:
+        selector: $bio[span[contains(text(), "Tattoos:")]]/text()
+        postProcess: &dropNone
+          - replace:
+              - regex: ^None$
+                with: ""
+      Piercings:
+        selector: $bio[span[contains(text(), "Body Art:")]]/text()
+        postProcess: *dropNone
+      Measurements:
+        selector: $bio[span[contains(text(), "Tits Size:")]]/text()
+        postProcess:
+          - replace:
+              - regex: /.*
+                with: ""
+      HairColor: $bio[span[contains(text(), "Hair Color:")]]/text()
+      EyeColor: $bio[span[contains(text(), "Eye Color:")]]/text()
+      Country:
+        selector: $bio[span[contains(text(), "Country:")]]/text()
+        postProcess:
+          - replace:
+              - regex: ^N/A$
+                with: ""
+      Height:
+        selector: $bio[span[contains(text(), "Height:")]]/text()
+        postProcess:
+          - replace:
+              - regex: \D+
+                with: ""
+      Weight:
+        selector: $bio[span[contains(text(), "Weight:")]]/text()
+        postProcess:
+          - replace:
+              - regex: \D+
+                with: ""
+      Details:
+        selector: //div[@class="bm-right"]/div[@class="desc"]
+        postProcess:
+          - replace:
+              - regex: ^No description$
+                with: ""
+      Images: //div[@class="model-image-holder"]//img[@class="thumb"]/@src
+      URLs: //link[@rel="canonical"]/@href

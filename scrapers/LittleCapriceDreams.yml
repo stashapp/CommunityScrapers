@@ -14,7 +14,12 @@ xPathScrapers:
       Image:
         selector: $project//iframe[contains(@class, "bunny-cdn-content-iframe")]/@src
         postProcess:
-          - subScraper: //meta[@property="og:image"]/@content
+          - javascript: |
+              const guid = value.match(/\/(?:lcd-player|embed)\/\d+\/([0-9a-f-]{36})/);
+              const poster = value.match(/[?&]poster=([^&]+)/);
+              return guid && poster
+                ? `https://trailer.littlecaprice-dreams.com/${guid[1]}/${poster[1]}`
+                : "";
       URLs: //meta[@property="og:url"]/@content
       Studio:
         Name:

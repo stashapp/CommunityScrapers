@@ -10,7 +10,9 @@ xPathScrapers:
     scene:
       Title: //h3[@class="post__title"]
       URLs: //meta[@name="og:url"]/@content
-      Details: //div[@class="post__text"]
+      Details:
+        selector: //div[@class="post__text"]/text()
+        concat: "\n\n"
       Date:
         selector: //span[@class="post__date-text"]
         postProcess:

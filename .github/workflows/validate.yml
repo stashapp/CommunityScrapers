@@ -19,3 +19,15 @@ jobs:
     - run: deno task test
     # catches packaging errors before they reach the deploy
     - run: deno task build
+
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.14"
+    - run: python -m doctest py_common/deps.py py_common/jav.py py_common/rsc.py py_common/util.py
+      working-directory: scrapers
+    # pyflakes only: undefined names, unused imports and variables
+    - run: pipx run ruff check --select F scrapers

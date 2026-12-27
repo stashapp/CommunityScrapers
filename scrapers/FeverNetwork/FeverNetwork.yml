@@ -31,11 +31,11 @@ xPathScrapers:
               });
               var ref = stream.match(/VideoDetail_description__\w+","children":"(\$?)([^"\\]*(?:\\.[^"\\]*)*)"/);
               if (!ref) return "";
-              if (!ref[1]) return JSON.parse('"' + ref[2] + '"');
+              if (!ref[1]) return JSON.parse('"' + ref[2] + '"').replace(/\r\n?/g, "\n");
               var row = stream.match(new RegExp("(?:^|\\n)" + ref[2] + ":T([0-9a-f]+),"));
               if (!row) return "";
               var bytes = unescape(encodeURIComponent(stream.slice(row.index + row[0].length)));
-              return decodeURIComponent(escape(bytes.slice(0, parseInt(row[1], 16))));
+              return decodeURIComponent(escape(bytes.slice(0, parseInt(row[1], 16)))).replace(/\r\n?/g, "\n");
       Tags:
         Name:
           selector: //div[contains(@class, "VideoDetail_pills")]/a

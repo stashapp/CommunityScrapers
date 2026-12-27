@@ -13,7 +13,9 @@ xPathScrapers:
   sceneScraper:
     scene:
       Title: //div[@class="content-title"]/h1
-      Details: //div[contains(@class,"more-desc") and not(contains(@class,"active"))]
+      Details:
+        selector: //div[contains(@class,"more-desc")]/*[normalize-space()]
+        concat: "\n\n"
       Date:
         selector: //div[@class="content-date"]/div[@class="label"]
         postProcess:
@@ -30,5 +32,5 @@ xPathScrapers:
         Name: //div[@class="content-models"]//a/span
   performerScraper:
     performer:
-      Name: //div[contains(@class, "title-col")]/h1
-      Image: //div[@class="model-avatar"]/img/@src
+      Name: //div[@class="model-avatar"]/img/@alt
+      Images: //div[@class="model-avatar"]/img/@src

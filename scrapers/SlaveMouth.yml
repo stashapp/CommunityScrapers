@@ -9,14 +9,14 @@ sceneByURL:
 xPathScrapers:
   sceneScraper:
     scene:
-      Title: //h3[contains(concat(" ", normalize-space(@class), " "), " mas_title ")]/text()
-      Details: //div[contains(concat(" ", normalize-space(@class), " "), " description ")]/p[contains(concat(" ", normalize-space(@class), " "), " mas_longdescription ")]/text()
+      Title: //h3[contains(concat(" ", normalize-space(@class), " "), " mas_title ")]
+      Details: //div[contains(concat(" ", normalize-space(@class), " "), " description ")]/p[contains(concat(" ", normalize-space(@class), " "), " mas_longdescription ")]
       Date:
         selector: //div[contains(concat(" ", normalize-space(@class), " "), " lch ")]/span[contains(concat(" ", normalize-space(@class), " "), " lc_info ")]/text()[2]
         postProcess:
           - parseDate: January 2, 2006
       Image:
-        selector: //div[contains(concat(" ", normalize-space(@class), " "), " jwpContainer ")]/script/text()
+        selector: //div[contains(concat(" ", normalize-space(@class), " "), " jwpContainer ")]/script
         postProcess:
           - replace:
               - regex: .+splash:\ \'(.+\.jpg).+
@@ -34,6 +34,19 @@ xPathScrapers:
                   with: $1
       Performers:
         Name:
-          selector: //div[contains(concat(" ", normalize-space(@class), " "), " lch ")]/span[contains(concat(" ", normalize-space(@class), " "), " lc_info ")]/text()
+          selector: '//script[contains(., "referer: ")]'
+          postProcess:
+            - replace:
+                - regex: (?s).*referer:\ '[^']*/session/([^/']*)/.*
+                  with: $1
+                - regex: (?i)^(behind-the-scenes?(-discussion)?|directors-cut)$|^.*-BTS-with-|-Uncensored$|-aka-.*$
+                  with: ""
+                - regex: (?i)-(and|vs|with)-
+                  with: ","
+                - regex: "[-_]"
+                  with: " "
           split: ","
       Code: //div[@id="caseContainer"]/@data-lid
+
+driver:
+  useSurf: true

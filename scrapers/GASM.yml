@@ -3,20 +3,30 @@ sceneByURL:
   - action: scrapeXPath
     url:
       - gasm.com/post/details/
+      - gasm.com/app.php/post/details/
+      - gasm.com/scenes/
+      - gasm.com/app.php/scenes/
       - harmonyvision.com/post/details/
+      - harmonyvision.com/app.php/post/details/
+      - harmonyvision.com/scenes/
+      - harmonyvision.com/app.php/scenes/
     scraper: sceneScraper
   - action: scrapeXPath
     url:
       - gasm.com/dvd/
       - gasm.com/movies/
+      - gasm.com/app.php/movies/
       - harmonyvision.com/movies/
+      - harmonyvision.com/app.php/movies/
     scraper: dvdSceneScraper
 groupByURL:
   - action: scrapeXPath
     url:
       - gasm.com/dvd/
       - gasm.com/movies/
+      - gasm.com/app.php/movies/
       - harmonyvision.com/movies/
+      - harmonyvision.com/app.php/movies/
     scraper: movieScraper
 xPathScrapers:
   sceneScraper:

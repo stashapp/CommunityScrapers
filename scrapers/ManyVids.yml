@@ -59,7 +59,6 @@ jsonScrapers:
   sceneSearch:
     scene:
       Title: vids.#.title
-      Code: vids.#.id
       URLs:
         selector: "vids.#.{id,slug}.@values"
         postProcess:
@@ -82,7 +81,6 @@ jsonScrapers:
         selector: data.description
         postProcess:
           - *decodeEntities
-      Code: data.id
       URLs:
         selector: data.url
         postProcess:

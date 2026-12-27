@@ -162,6 +162,10 @@ xPathScrapers:
       Details: &details
         selector: //div[@class="trailerpage_info"]/p/text()
         concat: " "
+        postProcess:
+          # The source newlines between sentences do not survive scraping
+          - javascript: |
+              return value.replace(/([\p{Ll}\d)][.!?…]["”]?)(?=\p{Lu})/gu, "$1 ");
       Performers: &performers
         Name: //div[@class="setdesc"]//a[contains(@href, "models") and not(contains(@class, "read-more"))]
       Studio: &studioClub
@@ -285,7 +289,7 @@ xPathScrapers:
               }
               return value;
           - replace:
-              - regex: \s*Read More in Members Area\s*$
+              - regex: '[\s\x{00A0}]*Read More( in Members Area)?\s*$'
                 with: ""
       Performers: &performersMain
         Name: //div[@class="setdesc"]//a[contains(@href, "models") and not(contains(@class, "read-more"))]
@@ -384,7 +388,7 @@ xPathScrapers:
           - parseDate: January 2, 2006
       Details: &detailsVR
         selector: //div[contains(@class,"trailerpage_description")]//*/text()
-        concat: "\n\n"
+        concat: "\n"
       Performers: &performersVR
         Name: //div[@class="trailer_toptitle_left"]//a
       Studio: *studio

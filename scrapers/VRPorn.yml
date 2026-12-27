@@ -4,7 +4,8 @@ name: VRPorn
 sceneByURL:
   - action: scrapeXPath
     url:
-      - vrporn.com/
+      - /vrporn.com/
+      - .vrporn.com/
     scraper: sceneScraper
 
 sceneByName:
@@ -20,7 +21,8 @@ sceneByQueryFragment:
 performerByURL:
   - action: scrapeXPath
     url:
-      - vrporn.com/pornstars/
+      - /vrporn.com/pornstars/
+      - .vrporn.com/pornstars/
     scraper: performerScraper
 
 xPathScrapers:
@@ -39,16 +41,13 @@ xPathScrapers:
         concat: "\n"
       Tags:
         Name:
-          selector: >
-            //div[contains(@class,"tags")]//a/text()
-            |
-            //a[contains(@class, "btn-tag")]/text()
+          selector: //a[contains(@class,"ui-detail-video__tag")]
           postProcess:
             - replace:
                 - regex: Adult VR
                   with: Virtual Reality
       Performers:
-        Name: //a[@class="ui-card-model__name"]/text()
+        Name: //a[@class="ui-card-model__name"]
         URLs:
           selector: //a[@class="ui-card-model__name"]/@href
           postProcess:
@@ -57,16 +56,15 @@ xPathScrapers:
                   with: https://vrporn.com/
       Studio:
         Name: //div[contains(@class,"studio")]/a/@title
-      Image:
-        selector: //meta[@property="og:image:url"]/@content
-      URL: //link[@rel="canonical"]/@href
+      Image: //meta[@property="og:image:url"]/@content
+      URLs: //link[@rel="canonical"]/@href
 
   sceneSearch:
     common:
       $card: //article
     scene:
       Title: $card/header/a/@title
-      URL:
+      URLs:
         selector: $card/header/a/@href
         postProcess:
           - replace:

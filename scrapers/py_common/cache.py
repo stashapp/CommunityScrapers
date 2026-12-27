@@ -1,11 +1,12 @@
 from datetime import datetime, timedelta
 from functools import wraps
 import hashlib
-from inspect import stack
 from pathlib import Path
 import json
+import os
 import threading
 import py_common.log as log
+from py_common.util import caller_path
 
 _locks: dict[Path, threading.Lock] = {}
 _locks_guard = threading.Lock()
@@ -27,18 +28,31 @@ def _read_cache(cache_file: Path) -> dict:
         return {}
 
 
+def _write_cache(cache_file: Path, data: dict):
+    # Stash runs scrapers as separate processes, so the file is swapped in whole:
+    # a reader never sees a half-written one
+    # shortcut: two processes writing at once still lose one entry, add a file lock if that ever matters
+    temp_file = cache_file.with_name(f"cache.{os.getpid()}.tmp")
+    try:
+        temp_file.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        temp_file.replace(cache_file)
+    except OSError as e:
+        # Windows refuses the swap while another process has the file open
+        log.debug(f"Failed to write cache file '{cache_file}': {e}")
+        temp_file.unlink(missing_ok=True)
+
+
 def cache_to_disk(ttl: int):
     """
     Caches the result of the decorated function for ttl seconds
     """
-    paths = [frame.filename for frame in stack() if not frame.filename.startswith("<")]
-    if len(paths) < 2:
-        log.warning(
-            "Expected at least 2 paths in the stack: "
-            "the current file and the script that called it"
-        )
+    if not (caller := caller_path()):
+        log.warning("No calling script to keep a cache next to, not caching")
+        return lambda func: func
 
-    cache_file = Path(paths[1]).absolute().with_name("cache.json")
+    cache_file = caller.with_name("cache.json")
     lock = _lock_for(cache_file)
 
     def decorator(func):
@@ -70,13 +84,17 @@ def cache_to_disk(ttl: int):
                 # re-read rather than reusing the copy from above: another
                 # thread may have written its own entry to this same file
                 # while this thread's call was in flight
-                data = _read_cache(cache_file)
+                now = datetime.now()
+                data = {
+                    key: entry
+                    for key, entry in _read_cache(cache_file).items()
+                    if datetime.fromisoformat(entry["expires"]) > now
+                }
                 data[synthetic_key] = {
-                    "expires": (datetime.now() + timedelta(seconds=ttl)).isoformat(),
+                    "expires": (now + timedelta(seconds=ttl)).isoformat(),
                     "data": result,
                 }
-                json_data = json.dumps(data, ensure_ascii=False, indent=2)
-                cache_file.write_text(json_data, encoding="utf-8")
+                _write_cache(cache_file, data)
             return result
 
         return wrapper

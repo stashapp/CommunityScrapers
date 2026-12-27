@@ -1,4 +1,3 @@
-import base64
 import json
 import re
 import sys
@@ -15,14 +14,14 @@ from py_common.types import (
     PerformerSearchResult,
     ScrapedPerformer,
 )
-from py_common.util import scraper_args
+from py_common.util import image_data_url, scraper_args
 
 ensure_requirements("lxml")
 from lxml import html
 
 BASE_URL = "https://www.babepedia.com"
 
-scraper = StashRequests(cloudflare=True)
+scraper = StashRequests()
 
 ETHNICITIES: dict[str, Ethnicity] = {
     "caucasian": "Caucasian",
@@ -86,7 +85,12 @@ def bio_field(tree, label: str, selector: str = "") -> str | None:
 def parse_date(text: str) -> str | None:
     # "9th of July 1991"
     if m := re.search(r"(\d+)(?:st|nd|rd|th) of (\w+) (\d{4})", text):
-        return datetime.strptime(" ".join(m.groups()), "%d %B %Y").date().isoformat()
+        try:
+            return (
+                datetime.strptime(" ".join(m.groups()), "%d %B %Y").date().isoformat()
+            )
+        except ValueError:
+            pass
     log.warning(f"Unrecognised date skipped: {text}")
     return None
 
@@ -100,20 +104,26 @@ def to_ethnicity(value: str) -> Ethnicity | None:
 def image_data_uri(url: str) -> str | None:
     # Stash can't get past Babepedia's Cloudflare on its own, so images are fetched here
     res = scraper.get(url)
-    if res.ok and (mime := res.headers.get("Content-Type", "")).startswith("image/"):
-        return f"data:{mime};base64,{base64.b64encode(res.content).decode()}"
+    if res.ok and (data := image_data_url(res)):
+        return data
     log.warning(f"Image did not load, skipped: {url}")
     return None
 
 
-def performer_from_url(url: str) -> ScrapedPerformer:
+def performer_from_url(url: str) -> ScrapedPerformer | None:
     res = scraper.get(url)
     res.raise_for_status()
     tree = html.fromstring(res.text)
 
+    # An unknown profile redirects to the search page with a 200
+    if not (name := tree.xpath('string(//h1[@id="babename"])').strip()):
+        log.error(f"No performer profile at {url} (ended up at {res.url})")
+        return None
+
     performer: ScrapedPerformer = {
-        "name": tree.xpath('//h1[@id="babename"]')[0].text.strip(),
-        "urls": [url],
+        "name": name,
+        # Spelling variants redirect to the canonical profile; res.url would percent-encode "Zoé"
+        "urls": tree.xpath('//link[@rel="canonical"]/@href')[:1] or [res.url],
         "gender": "FEMALE",
     }
     if aliases := tree.xpath('//h2[@id="aka"][1]/text()'):

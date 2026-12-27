@@ -16,9 +16,11 @@ xPathScrapers:
         selector: /html/head/link[@rel="canonical"]/@href
         postProcess:
           - replace:
-            - regex: .+-(\d+)\..+
-              with: $1
-      Details: $sceneWrapper//div[contains(concat(" ", normalize-space(@class), " "), " content-desc ")][2]
+              - regex: .+-(\d+)\..+
+                with: $1
+      Details:
+        selector: $sceneWrapper//div[contains(concat(" ", normalize-space(@class), " "), " content-desc ")][2]/p
+        concat: "\n\n"
       Date:
         selector: $sceneWrapper//div[contains(concat(" ", normalize-space(@class), " "), " content-date ")]/div[contains(concat(" ", normalize-space(@class), " "), " label ")]
         postProcess:
@@ -28,16 +30,12 @@ xPathScrapers:
         selector: /html/head/link[@rel="canonical"]/@href
         postProcess:
           - replace:
-            - regex: .+-(\d+)\..+
-              with: https://alexlegend.com/media/misc/homepage_thumbs/$1.jpg
+              - regex: .+-(\d+)\..+
+                with: https://alexlegend.com/media/misc/homepage_thumbs/$1.jpg
       Studio:
         Name:
           fixed: AlexLegend
       Tags:
-        Name:
-          selector: $sceneWrapper//div[contains(concat(" ", normalize-space(@class), " "), " content-tags ")]/a
+        Name: $sceneWrapper//div[contains(concat(" ", normalize-space(@class), " "), " content-tags ")]/a
       Performers:
-        Name:
-          selector: $sceneWrapper//div[contains(concat(" ", normalize-space(@class), " "), " main__models ")]/a[@title]
-
-# Last Updated June 11, 2025
+        Name: $sceneWrapper//div[contains(concat(" ", normalize-space(@class), " "), " main__models ")]/a[@title]

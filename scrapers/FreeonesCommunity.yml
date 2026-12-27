@@ -2,7 +2,7 @@ name: FreeonesCommunity
 
 performerByName:
   action: scrapeXPath
-  queryURL: https://www.freeones.com/performers?q={}&v=teasers&s=relevance&l=96&m%5BcanPreviewFeatures%5D=0
+  queryURL: https://www.freeones.com/?s={}
   scraper: performerSearch
 
 performerByURL:
@@ -10,11 +10,17 @@ performerByURL:
     url:
       - freeones.xxx
       - freeones.com
+    # the redirect from older URLs leaves CDP with an empty page
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^https?://(?:www\.)?freeones\.(?:com|xxx)/([^/?#]+).*$
+          with: https://www.freeones.com/$1/bio/
     scraper: performerScraper
 
 sceneByName:
   action: scrapeXPath
-  queryURL: https://www.freeones.com/vod?q={}
+  queryURL: https://www.freeones.com/?s={}
   scraper: sceneSearch
 
 sceneByQueryFragment:
@@ -26,129 +32,120 @@ sceneByURL:
   - action: scrapeXPath
     url:
       - www.freeones.com
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^https?://(?:www\.)?freeones\.com/(?:vod|movie)/([^/?#]+).*$
+          with: https://www.freeones.com/movie/$1/
     scraper: sceneScraper
 
 groupByURL:
   - action: scrapeXPath
     url:
       - www.freeones.com
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^https?://(?:www\.)?freeones\.com/(?:vod|movie)/([^/?#]+).*$
+          with: https://www.freeones.com/movie/$1/
     scraper: movieScraper
 
 xPathScrapers:
   performerSearch:
+    common:
+      $card: //div[@data-type="performer"]/a[contains(@class, "performer-card__portrait")]
     performer:
-      Name: //div[@id="search-result"]//p[@data-test="subject-name"]/text()
+      Name: $card/img/@alt
       URLs:
-        selector: //div[@id="search-result"]//div[@data-test="teaser-subject"]/a/@href
+        selector: $card/@href
         postProcess:
           - replace:
-              - regex: ^
-                with: https://www.freeones.com
-              - regex: /feed$
-                with: /bio
+              - regex: $
+                with: bio/
   sceneSearch:
     common:
-      $movieTitle: //div[@data-test="teaser-vod"]//img
+      $movie: //div[@data-type="movie"]/a/img
     scene:
-      Title: $movieTitle/@alt
-      Image: $movieTitle/@src
-      URLs:
-        selector: //div[@data-test="teaser-vod"]/a/@href
-        postProcess:
-          - replace:
-              - regex: ^
-                with: "https://www.freeones.com"
+      Title: $movie/@alt
+      Image: $movie/@src
+      URLs: $movie/../@href
 
   sceneScraper:
     common:
-      $commonRoot: //*[@id="description"]
-      $performerName: //a[@data-test="link_Cast"]
-      $canonical: //link[@rel="alternate" and @hreflang="x-default"]/@href
+      $metadata: //div[@class="movie-metadata__item"]/dt
     scene:
-      Title: //h1
-      URLs: $canonical
-      Image: //*[@id="fxgp-gallery"]/a[1]/@href
-      Details: $commonRoot//div[contains(concat(' ',normalize-space(@class),' '),' pb-2 ')]
+      Title: //h1[contains(@class, "movie-title")]/span
+      URLs: //link[@rel="alternate" and @hreflang="x-default"]/@href
+      Image: (//a[contains(@class, "lightgallery-item")])[1]/@href
       Studio:
-        Name: $commonRoot//span[@data-test="link_span_Studio"]
-      Director: $commonRoot//span[@data-test="link_span_Director"]
+        Name: $metadata[.="Studio:"]/following-sibling::dd/a
+      Director: $metadata[.="Directed by:"]/following-sibling::dd/a
       Date:
-        selector: //div[contains(concat(' ',normalize-space(@class),' '),' mid-content-pr-past-date ')]
+        selector: //div[contains(@class, "movie-release")]/span
         postProcess:
           - replace:
-              - regex: .+?(\w+\s\d{1,2},\s\d{4}).+
+              - regex: .*?(\w+\s\d{1,2},\s\d{4}).*
                 with: $1
-          - parseDate: January 2, 2006
-      Groups:
-        Name: //h1
-        URLs: $canonical
+          - parseDate: Jan 2, 2006
       Performers:
-        Name: $performerName/span
+        Name: //span[@class="cast-carousel__name"]
       Tags:
-        Name: //li[@class="list-inline-item"]/a
+        Name: //div[@class="movie-taxonomy"]//a
 
   movieScraper:
     common:
-      $commonRoot: //*[@id="description"]
-      $performerName: //a[@data-test="link_Cast"]
+      $metadata: //div[@class="movie-metadata__item"]/dt
     group:
-      Name: //h1
-      Synopsis: $commonRoot//div[contains(concat(' ',normalize-space(@class),' '),' pb-2 ')]
-      Duration: $commonRoot//span[@data-test="link_span_Duration"]
+      Name: //h1[contains(@class, "movie-title")]/span
+      URLs: //link[@rel="alternate" and @hreflang="x-default"]/@href
+      Duration: $metadata[.="Duration:"]/following-sibling::dd
       Studio:
-        Name: $commonRoot//span[@data-test="link_span_Studio"]
-      Director: $commonRoot//span[@data-test="link_span_Director"]
+        Name: $metadata[.="Studio:"]/following-sibling::dd/a
+      Director: $metadata[.="Directed by:"]/following-sibling::dd/a
       Date:
-        selector: //div[contains(concat(' ',normalize-space(@class),' '),' mid-content-pr-past-date ')]
+        selector: //div[contains(@class, "movie-release")]/span
         postProcess:
           - replace:
-              - regex: .+?(\w+\s\d{1,2},\s\d{4}).+
+              - regex: .*?(\w+\s\d{1,2},\s\d{4}).*
                 with: $1
-          - parseDate: January 2, 2006
-      FrontImage: //*[@id="fxgp-gallery"]/a[1]/@href
-      BackImage: //*[@id="fxgp-gallery"]/a[2]/@href
+          - parseDate: Jan 2, 2006
+      FrontImage: (//a[contains(@class, "lightgallery-item")])[1]/@href
+      BackImage: (//a[contains(@class, "lightgallery-item")])[2]/@href
 
   performerScraper:
+    common:
+      $field: //div[@data-fxgp-bio-field-container and not(@data-field-value="N/A")]
     performer:
-      Name:
-        selector: //h1
-        postProcess:
-          - replace:
-              - regex: (.+)\sidentifies.+
-                with: $1
+      Name: $field[@data-field-key="name"]/@data-field-value
       URLs: >
         //link[@rel="alternate" and @hreflang="x-default"]/@href
-        | //form//a[contains(@href,'instagram.com/')]/@href
-        | //form//a[contains(@href,'twitter.com/')]/@href
+        | //div[starts-with(@class, "follow ")]//a[starts-with(@href, "http")]/@href
       Birthdate:
-        selector: //span[@data-test="link_span_dateOfBirth"]/text()
+        selector: $field[@data-field-key="dateOfBirth"]/@data-field-value
         postProcess:
-          - parseDate: January 2, 2006
+          - parseDate: 02/01/2006
       Ethnicity:
-        selector: //span[@data-test="link_span_ethnicity"]
+        selector: $field[@data-field-key="ethnicity"]/@data-field-value
         postProcess:
           - map:
-              Asian: Asian
-              Caucasian: White
-              Black: Black
-              Latin: Hispanic
+              asian: Asian
+              caucasian: White
+              black: Black
+              latin: Hispanic
       Country:
-        selector: //a[@data-test="link_placeOfBirth"][contains(@href, 'country')]/span/text()
+        selector: $field[@data-field-key="country"]/@data-field-value
         postProcess:
           - map:
               United States: "USA"
-      EyeColor: //span[@data-test="link_span_eye_color"]
+      EyeColor: $field[@data-field-key="eyeColor"]/@data-field-value
       Height:
-        selector: //span[@data-test="link_span_height"]
+        selector: $field[@data-field-key="height"]/@data-field-value
         postProcess:
           - replace:
               - regex: \scm
                 with: ""
-          - map:
-              Unknown: ""
-              "12": ""
       Measurements:
-        selector: //span[(@data-test='link_span_bra') or (@data-test='link_span_waist') or (@data-test='link_span_hip')]
+        selector: $field[@data-field-key="bra" or @data-field-key="measurements.waist" or @data-field-key="measurements.hip"]/@data-field-value
         concat: "|"
         postProcess:
           - javascript: |
@@ -158,54 +155,60 @@ xPathScrapers:
                   const cm = part.trim().match(/^(\d+)\s*cm$/);
                   return cm ? String(Math.round(Number(cm[1]) / 2.54)) : part.trim();
                 })
-                .filter((part) => part && part !== "Unknown")
+                .filter(Boolean)
                 .join("-");
       FakeTits:
-        selector: //span[@data-test="link_span_boobs"]
+        selector: $field[@data-field-key="boobs"]/@data-field-value
         postProcess:
           - map:
-              Unknown: ""
-              Fake: "Yes"
-              Natural: "No"
-      CareerStart: //span[@data-test="link_span_careerStart"]
-      CareerEnd: //span[@data-test="link_span_careerEnd"][not(normalize-space(//span[@data-test="link_span_careerStatus"])="Active")]
-      Aliases:
-        selector: //span[@data-test='link_span_aliases']/text()
-        concat: ", "
-      Tattoos:
-        selector: //span[@data-test="link_span_tattooLocations"]
-        postProcess:
-          - map:
-              Unknown: ""
-      Piercings:
-        selector: //span[@data-test="link_span_piercingLocations"]
-        postProcess:
-          - map:
-              Unknown: ""
-      Images: //div[contains(@class,'image-container')]//a/img/@src
-      Gender:
-        selector: //h1/*[1]/*[1]/text()
+              fake: "Yes"
+              natural: "No"
+      CareerStart:
+        selector: $field[@data-field-key="careerStart"]/@data-field-value
         postProcess:
           - replace:
-              - regex: ".+ identifies as (.+)"
-                with: "$1"
+              - regex: ^(\d{4}).*
+                with: $1
+              - regex: ^\D.*
+                with: ""
+      CareerEnd:
+        selector: $field[@data-field-key="careerStart" and not(//div[@data-field-key="careerStatus"]/@data-field-value="active")]/@data-field-value
+        postProcess:
+          - replace:
+              - regex: .*\D(\d{4})$
+                with: $1
+              - regex: .*\D$
+                with: ""
+      Aliases: $field[@data-field-key="aliases"]/@data-field-value
+      Tattoos: $field[@data-field-key="tattooLocations"]/@data-field-value
+      Piercings: $field[@data-field-key="piercingLocations"]/@data-field-value
+      Images: //meta[@property="og:image"]/@content
+      Gender:
+        selector: //h1[contains(@class, "performer-title")]/following-sibling::i/@class
+        postProcess:
+          - replace:
+              - regex: .*fa-venus.*
+                with: female
+              - regex: .*fa-mars.*
+                with: male
+              # the icon does not say which way a trans performer identifies
+              - regex: .*fa-transgender.*
+                with: ""
       #Details: //div[@data-test="biography"]
       DeathDate:
-        selector: //div[contains(text(),'Passed away on')]
+        selector: $field[@data-field-key="deceasedDate"]/@data-field-value
         postProcess:
-          - replace:
-              - regex: Passed away on (.+) at the age of \d+
-                with: $1
-          - parseDate: January 2, 2006
-      HairColor: //span[@data-test="link_span_hair_color"]
+          - parseDate: 02/01/2006
+      HairColor: $field[@data-field-key="hairColor"]/@data-field-value
       Weight:
-        selector: //span[@data-test="link_span_weight"]
+        selector: $field[@data-field-key="weight"]/@data-field-value
         postProcess:
           - replace:
               - regex: \skg
                 with: ""
 
 driver:
+  useCDP: true
   headers:
     - Key: User-Agent
       Value: stash-scraper/1.0

@@ -28,9 +28,11 @@ xPathScrapers:
               const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
               let m;
               if ((m = value.match(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})/))) return m[1];
-              if ((m = value.trim().match(/^(\w{3}) (\d{1,2}), (\d{4})$/)) && months.includes(m[1])) {
-                const month = String(months.indexOf(m[1]) + 1).padStart(2, "0");
-                return `${m[3]}-${month}-${m[2].padStart(2, "0")}`;
+              if ((m = value.trim().match(/^(\w{3})\s+(\d{1,2})(?:,\s*(\d{4}))?$/)) && months.includes(m[1])) {
+                const month = months.indexOf(m[1]);
+                let year = m[3] ? Number(m[3]) : new Date().getFullYear();
+                if (!m[3] && new Date(year, month, Number(m[2])) > Date.now() + 86400000) year -= 1;
+                return `${year}-${String(month + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
               }
               return "";
       Details: &details //div[@class="description-view"]
@@ -83,7 +85,7 @@ xPathScrapers:
           - replace:
               - regex: ((\d+)\s(.*))
                 with: $2
-      Image:
+      Images:
         selector: //img[@id="main_photo"]/@src | //img[@id="profile_avatar"]/@src
         postProcess:
           - replace: # main photo 250px size modifier can be removed to get full size image; 300px avatar can be fetched instead of the 90px one

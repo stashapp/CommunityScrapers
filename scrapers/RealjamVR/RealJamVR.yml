@@ -63,7 +63,9 @@ xPathScrapers:
             - replace:
                 - regex: \d+:\d+:\d+
                   with: Virtual Reality
-      Details: &details //div[contains(@class, "collapse-content-wrapper")]/div[contains(@class, "collapse-content")]
+      Details: &details
+        selector: //div[contains(@class, "collapse-content-wrapper")]/div[contains(@class, "collapse-content")]/*
+        concat: "\n\n"
       Image: //*[@id="video-player"]//@poster
       Studio: &studio
         Name:

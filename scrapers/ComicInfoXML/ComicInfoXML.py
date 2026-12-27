@@ -71,7 +71,7 @@ def query_xml(xml_file):
 
 if sys.argv[1] == "query":
     fragment = json.loads(sys.stdin.read())
-    if not (gallery_path := graphql.getGalleryPath(fragment["id"])):
+    if not (gallery_path := graphql.get_gallery_path(fragment["id"])):
         log.error(f"No gallery path found for gallery with ID {fragment['id']}")
         print("null")
         sys.exit(1)

@@ -157,12 +157,6 @@ xPathScrapers:
               - regex: .*(?:'video_date_published'\s*:\s*')(\d+)'.+
                 with: $1
           - parseDate: "20060102"
-      Code:
-        selector: //meta[@property="og:url"]/@content
-        postProcess:
-          - replace:
-              - regex: .*[=/]
-                with:
       Tags:
         Name: $videoDetails//a[@data-label="category"] | $videoDetails//a[@data-label="tag"]
       Performers:

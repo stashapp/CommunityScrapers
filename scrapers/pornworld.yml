@@ -26,7 +26,7 @@ xPathScrapers:
     common:
       $details: //div[contains(concat(' ',normalize-space(@class),' '),' scene-details ')]
     scene:
-      Title: &title
+      Title:
         selector: //h1
         postProcess:
           - replace:
@@ -43,17 +43,14 @@ xPathScrapers:
         Name: $details//h1/following-sibling::p[1]/a
         URLs:
           selector: $details//h1/following-sibling::p[1]/a/@href
-          postProcess:
+          postProcess: &absoluteURL
             - replace:
-                - regex: (.+)
-                  with: https:$1
+                - regex: ^(//[^/]+)?/
+                  with: https://pornworld.com/
       Studio:
         Name:
           fixed: Porn World
       Image: $details//video/@poster
       URLs:
         selector: //link[@rel = 'canonical']/@href
-        postProcess:
-          - replace:
-              - regex: (.+)
-                with: https:$1
+        postProcess: *absoluteURL

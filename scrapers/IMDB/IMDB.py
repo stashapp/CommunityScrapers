@@ -22,6 +22,9 @@ scraper = proxy.StashRequests()
 
 BASE_URL = "https://www.imdb.com"
 
+# Without a stated language IMDB localises titles by the requesting IP
+COOKIES = {"lc-main": "en_US"}
+
 
 def is_waf_challenged(res) -> bool:
     # IMDB fronts with AWS WAF: non-browser clients get HTTP 202 with an
@@ -30,7 +33,9 @@ def is_waf_challenged(res) -> bool:
         return True
     if any(k.lower() == "x-amzn-waf-action" for k in res.headers):
         return True
-    return not res.text.strip()
+    # FlareSolverr cannot report status or headers: it hands back the interstitial
+    # as a 200, so only the body tells it apart from a real (Next.js) page
+    return "__NEXT_DATA__" not in res.text
 
 
 def send(request, url: str, **kwargs):
@@ -45,14 +50,16 @@ def get_tree(url: str) -> html.HtmlElement | None:
     # Plain request first: py_common's cookie cache replays the
     # aws-waf-token cookie + user agent from a previous FlareSolverr
     # solve, so most requests never need the browser
-    res = send(scraper.get, url, timeout=15)
+    res = send(scraper.get, url, timeout=15, cookies=COOKIES)
     if res is None or is_waf_challenged(res):
         log.info(f"AWS WAF challenge on {url}, solving via FlareSolverr")
-        res = send(proxy.flaresolverr_req, url, proxy=proxy.PROXY_URL)
+        res = send(
+            proxy.flaresolverr_req, url, proxy=proxy.PROXY_URL, cookies=COOKIES, wait=5
+        )
         if res is not None and is_waf_challenged(res):
             # byparr hands back the interstitial it loaded, but its browser did earn the
             # aws-waf-token, which py_common replays on the next plain request
-            res = send(scraper.get, url, timeout=15)
+            res = send(scraper.get, url, timeout=15, cookies=COOKIES)
     if res is None or is_waf_challenged(res):
         log.error(f"AWS WAF challenge unsolved for {url}")
         return None
@@ -336,9 +343,26 @@ def performer_from_url(url: str) -> ScrapedPerformer | None:
     return performer
 
 
+def to_search_result(item: dict) -> PerformerSearchResult:
+    result: PerformerSearchResult = {
+        "name": item["nameText"],
+        "url": f"{BASE_URL}/name/{item['nameId']}/",
+    }
+    # Same hints IMDB shows under each search result, e.g. "Actor, The French Connection (1971)"
+    known_for = dig(item, "knownFor", "titleText")
+    if known_for and (year := dig(item, "knownFor", "yearRange", "year")):
+        known_for = f"{known_for} ({year})"
+    profession = next(iter(item.get("primaryProfessions") or []), None)
+    if hints := [hint for hint in (profession, known_for) if hint]:
+        result["disambiguation"] = ", ".join(hints)
+    return result
+
+
 def performer_by_name(name: str) -> list[PerformerSearchResult]:
     query = urllib.parse.quote(name)
-    if (tree := get_tree(f"{BASE_URL}/search/name/?name={query}")) is None:
+    # IMDB leaves adult performers out of name searches unless asked
+    search_url = f"{BASE_URL}/search/name/?name={query}&adult=include"
+    if (tree := get_tree(search_url)) is None:
         return []
 
     # The search page is client-side rendered: the server HTML carries the
@@ -347,10 +371,7 @@ def performer_by_name(name: str) -> list[PerformerSearchResult]:
     items = dig(props, "searchResults", "nameResults", "nameListItems")
     if items is not None:
         return [
-            {
-                "name": item["nameText"],
-                "url": f"{BASE_URL}/name/{item['nameId']}/",
-            }
+            to_search_result(item)
             for item in items
             if item.get("nameId") and item.get("nameText")
         ]

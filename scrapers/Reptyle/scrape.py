@@ -145,15 +145,17 @@ def format_date(raw: int | str) -> str:
 
 def upgrade_image(image_url: str) -> str:
     log.debug(f"Attempting to upgrade image: {image_url}")
-    # members/full - 1600x900
-    # bio_big - 1500x844
-    # shared/hi - 1280x720
-    # shared/med - 765x430
-    for replacement in ["members/full", "bio_big", "shared/hi"]:
+    # Which variants exist depends on network and era, so they are tried best first
+    # bio_big - MYLF 2021-2025 only: 1500x844, 1600x900 from 2023
+    # members/full - 1280x720, 1600x900 from 2023, missing from 2026
+    # shared/hi - 912x516, 1280x720 from 2021, 1600x900 from 2023, up to 3000x1688 from 2026
+    # shared/med - 765x430, same file as shared/hi from 2026
+    for replacement in ["bio_big", "members/full", "shared/hi"]:
         newurl = image_url.replace("shared/med", replacement)
         try:
             log.debug(f"Trying {newurl}")
-            if scraper.head(newurl, timeout=2.5).ok:
+            # the CDN redirects every path, existing or not, and HEAD doesn't follow by default
+            if scraper.head(newurl, timeout=2.5, allow_redirects=True).ok:
                 log.debug(f"Found better image at {newurl}")
                 return newurl
         except Exception as e:  # noqa: BLE001 any failure means no better image here
@@ -170,7 +172,7 @@ def upgrade_image(image_url: str) -> str:
 
     try:
         log.debug(f"Trying {tourHi}")
-        if scraper.head(tourHi, timeout=1).ok:
+        if scraper.head(tourHi, timeout=1, allow_redirects=True).ok:
             log.debug(f"Found better image at {tourHi}")
             return tourHi
     except Exception as e:  # noqa: BLE001 any failure means no better image here
@@ -245,48 +247,77 @@ def guess_extra_tags(scene: ScrapedScene) -> Generator[str, None, None]:
     if "Compilation" in studio_tags:
         return
 
-    genders = sorted(
-        [dig(p, "gender", default="") for p in dig(scene, "performers", default=[])],
-        reverse=True,
-    )
+    genders = [
+        dig(p, "gender", default="") for p in dig(scene, "performers", default=[])
+    ]
+    if guess := group_makeup(
+        genders.count("MALE"), genders.count("FEMALE"), len(genders)
+    ):
+        log.trace(f"Adding '{guess}' tag based on scene performer makeup")
+        yield guess
 
-    # currently only accounts for MALE and FEMALE because PSM doesn't
-    # seem to feature anything outside of the binary on their sites
-    guess = None
-    match genders:
-        case ["MALE", "FEMALE"]:
-            guess = "Twosome (Straight)"
-        case ["FEMALE", "FEMALE"]:
-            guess = "Twosome (Lesbian)"
-        case ["MALE", "MALE"]:
-            guess = "Twosome (Gay)"
 
-        case ["MALE", "FEMALE", "FEMALE"]:
-            guess = "Threesome (BGG)"
-        case ["MALE", "MALE", "FEMALE"]:
-            guess = "Threesome (BBG)"
-        case ["FEMALE", "FEMALE", "FEMALE"]:
-            guess = "Threesome (Lesbian)"
-        case ["MALE", "MALE", "MALE"]:
-            guess = "Threesome (Gay)"
+GROUP_SIZES = {
+    2: "Twosome",
+    3: "Threesome",
+    4: "Foursome",
+    5: "Fivesome",
+    6: "Sixsome",
+    7: "Sevensome",
+    8: "Eightsome",
+}
 
-        case ["MALE", "MALE", "FEMALE", "FEMALE"]:
-            guess = "Foursome (BBGG)"
-        case ["MALE", "MALE", "MALE", "FEMALE"]:
-            guess = "Foursome (BBBG)"
-        case ["MALE", "FEMALE", "FEMALE", "FEMALE"]:
-            guess = "Foursome (BGGG)"
-        case ["MALE", "MALE", "FEMALE", "FEMALE"]:
-            guess = "Foursome (BBGG)"
-        case ["FEMALE", "FEMALE", "FEMALE", "FEMALE"]:
-            guess = "Foursome (Lesbian)"
-        case ["MALE", "MALE", "MALE", "MALE"]:
-            guess = "Foursome (Gay)"
+# StashDB's "Group Makeup" tags for an exact headcount: anything else falls back to a broader tag
+EXACT_MAKEUPS = {
+    "Twosome (Straight)",
+    "Twosome (Gay)",
+    "Twosome (Lesbian)",
+    "Threesome (BBG)",
+    "Threesome (BGG)",
+    "Threesome (Gay)",
+    "Threesome (Lesbian)",
+    "Foursome (BBBG)",
+    "Foursome (BBGG)",
+    "Foursome (BGGG)",
+    "Foursome (Gay)",
+    "Foursome (Lesbian)",
+    "Fivesome (BBBBG)",
+    "Fivesome (BBBGG)",
+    "Fivesome (BBGGG)",
+    "Fivesome (BGGGG)",
+    "Fivesome (Gay)",
+    "Fivesome (Lesbian)",
+    "Sixsome (BBBBBG)",
+    "Sixsome (BBBBGG)",
+    "Sixsome (BBBGGG)",
+    "Sixsome (Lesbian)",
+    "Sevensome (BBBBBBG)",
+    "Sevensome (BBBBBGG)",
+    "Eightsome (BBBBBBGG)",
+}
 
-    if not guess:
-        return
-    log.trace(f"Adding '{guess}' tag based on scene performer makeup")
-    yield guess
+
+def group_makeup(boys: int, girls: int, total: int) -> str | None:
+    # PSM doesn't seem to feature anything outside of the binary on their sites,
+    # and a lone credit is as likely an uncredited partner as a solo scene
+    if total < 2 or boys + girls != total:
+        return None
+    match boys, girls:
+        case (1, 1):
+            mix = "Straight"
+        case (_, 0):
+            mix = "Gay"
+        case (0, _):
+            mix = "Lesbian"
+        case _:
+            mix = "B" * boys + "G" * girls
+    if (exact := f"{GROUP_SIZES.get(total)} ({mix})") in EXACT_MAKEUPS:
+        return exact
+    if girls == 1 and boys >= 4:
+        return "Gangbang"
+    if boys == 1 and girls >= 4:
+        return "Reverse Gangbang"
+    return f"Orgy ({mix if mix in ('Gay', 'Lesbian') else 'Mixed'})"
 
 
 def to_scraped_performer(performer_from_api: dict[str, Any]) -> ScrapedPerformer:

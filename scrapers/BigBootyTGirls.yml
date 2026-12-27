@@ -12,27 +12,27 @@ galleryByURL:
 xPathScrapers:
   sceneScraper:
     scene:
-      Title: &title //div[@class="titleBlock2 clear"]/h3/text()
+      Title: &title //div[@class="titleBlock2 clear"]/h3
       Date: &date
-        selector: //span[@class="availdate"]/text()
+        selector: //span[@class="availdate"]
         postProcess:
           - parseDate: 01/02/2006
-      Details: &details //span[@class="latest_update_description"]/text()
+      Details: &details //span[@class="latest_update_description"]
       Tags: &tags
-        Name: //span[@class="update_tags"]/a/text()
+        Name: //span[@class="update_tags"]/a
       Performers: &performers
-        Name: //span[@class="tour_update_models"]/a/text()
-      Image:
-        selector: &imageSel //meta[@property="og:image"]/@content
-      Studio:
+        Name: //span[@class="tour_update_models"]/a
+      Image: &imageSel //meta[@property="og:image"]/@content
+      Studio: &studio
         Name:
-          fixed: BigBootyTGirls
+          fixed: Big Booty TGirls
       Code: &code
         selector: *imageSel
         postProcess:
           - replace:
               - regex: .*/content/([^/]+).*
                 with: $1
+      URLs: &canonical //link[@rel="canonical"]/@href
   galleryScraper:
     gallery:
       Title: *title
@@ -40,9 +40,6 @@ xPathScrapers:
       Details: *details
       Tags: *tags
       Performers: *performers
-      Studio:
-        Name:
-          fixed: BigBootyTGirls
+      Studio: *studio
       Code: *code
-
-# Last Updated August 7, 2025
+      URLs: *canonical

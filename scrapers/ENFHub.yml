@@ -33,11 +33,11 @@ xPathScrapers:
   sceneScraper:
     scene:
       Title: //h1
-      Details: //p[contains(@class,"whitespace-pre-wrap")]
+      Details: //p[contains(@class,"whitespace-pre-wrap")]/text()
       Image: //meta[@property="og:image"]/@content
       URLs: //meta[@property="og:url"]/@content
       Tags:
-        Name: //div[contains(@class,"flex flex-wrap gap-2 mt-2")]/a[contains(@href,"/tags/")]
+        Name: //div[@data-watch-chips]//a[contains(@href,"/tags/")]
       Date:
         selector: //script[@type="application/ld+json"][contains(.,"uploadDate")]
         postProcess:

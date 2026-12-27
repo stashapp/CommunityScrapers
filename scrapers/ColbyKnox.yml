@@ -34,3 +34,8 @@ xPathScrapers:
       Studio:
         Name:
           fixed: Colby Knox
+
+driver:
+  useCDP: true
+  clicks:
+    - xpath: //button[@id="disclaimerAccept"]

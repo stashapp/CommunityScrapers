@@ -47,8 +47,17 @@ xPathScrapers:
               - regex: '^[\s\S]*"uploadDate":\s*"(\d{4}-\d{2}-\d{2})[\s\S]*$'
                 with: $1
           - parseDate: 2006-01-02
+      Details:
+        selector: //div[@class="video-description"]/text()
+        concat: "\n\n"
       Performers:
         Name: $tags/li[contains(@class,"vit-pornstar")]/a
+        URLs:
+          selector: $tags/li[contains(@class,"vit-pornstar")]/a/@href
+          postProcess:
+            - replace:
+                - regex: ^
+                  with: "https://www.eporner.com"
       Tags:
         Name: $tags/li[@class="vit-category" or @class="vit-tag"]/a
       Studio:

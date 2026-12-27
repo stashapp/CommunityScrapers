@@ -76,7 +76,8 @@ def studio_for(domain: str) -> ScrapedStudio | None:
 
 def clean(text: str) -> str:
     "Collapse whitespace, including the NBSP this CMS separates names with"
-    return re.sub(r"\s+", " ", text.replace("\xa0", " ")).strip()
+    # older libxml2 leaves the CMS's unterminated &nbsp entity as literal text
+    return re.sub(r"\s+", " ", re.sub(r"&nbsp;?|\xa0", " ", text)).strip()
 
 
 def without_headings(element):
@@ -99,7 +100,7 @@ def details_from(element) -> str | None:
     "The description is one block with <br> line breaks, which text_content() drops"
     if element is None:
         return None
-    markup = html.tostring(element, encoding="unicode")
+    markup = re.sub(r"\s+", " ", html.tostring(element, encoding="unicode"))
     text = html.fromstring(re.sub(r"<br\s*/?>", "\n", markup)).text_content()
     lines = "\n".join(clean(line) for line in text.split("\n"))
     return re.sub(r"\n{3,}", "\n\n", lines).strip() or None
@@ -116,7 +117,7 @@ def parse_date(text: str | None) -> str | None:
     ):
         return None
     try:
-        return datetime.strptime(f"{m[1]} {m[2]} {m[3]}", "%B %d %Y").strftime(  # noqa: DTZ007
+        return datetime.strptime(f"{m[1]} {m[2]} {m[3]}", "%B %d %Y").strftime(
             "%Y-%m-%d"
         )
     except ValueError:

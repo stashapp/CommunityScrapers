@@ -1,0 +1,32 @@
+name: Milky Peru
+# requires: py_common
+sceneByURL:
+  - action: script
+    url:
+      - milkyperu.com/trailer/
+      - milkyperu.com/en/trailer/
+    script:
+      - python
+      - MilkyPeru.py
+      - scene-by-url
+sceneByName:
+  action: script
+  script:
+    - python
+    - MilkyPeru.py
+    - scene-by-name
+sceneByQueryFragment:
+  action: script
+  script:
+    - python
+    - MilkyPeru.py
+    - scene-by-query-fragment
+performerByURL:
+  - action: script
+    url:
+      - milkyperu.com/modelo/
+      - milkyperu.com/en/modelo/
+    script:
+      - python
+      - MilkyPeru.py
+      - performer-by-url

@@ -48,14 +48,18 @@ jsonScrapers:
               const numeric = { 8216: "‘", 8217: "’", 8220: "“", 8221: "”", 8211: "–", 8212: "—", 8230: "…", 39: "'", 160: " ", 38: "&" };
               return value
                 .replace(/\[[a-z]+\]/gi, "")
-                .replace(/(?:<\/p>|<br\s*\/?>)/gi, "\n")
+                .replace(/\s+/g, " ")
+                .replace(/<br\s*\/?>/gi, "\n")
+                .replace(/<\/(?:p|h[1-6]|blockquote)>/gi, "\n\n")
+                .replace(/<\/(?:li|div)>/gi, "\n")
                 .replace(/<[^>]+>/g, "")
                 .replace(/&(#\d+|[a-z]+);/gi, (match, entity) =>
                   entity[0] === "#" ? (numeric[parseInt(entity.slice(1), 10)] ?? match) : (named[entity] ?? match)
                 )
                 .replace(/\u00a0/g, " ")
                 .replace(/[^\S\n]+/g, " ")
-                .replace(/\s*\n\s*/g, "\n")
+                .replace(/ *\n */g, "\n")
+                .replace(/\n{3,}/g, "\n\n")
                 .trim();
       Details:
         selector: 0.content.rendered

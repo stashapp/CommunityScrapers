@@ -30,3 +30,8 @@ xPathScrapers:
     scene:
       Title: $result
       URLs: $result/@href
+
+driver:
+  headers:
+    - Key: User-Agent
+      Value: stash-scraper/1.0

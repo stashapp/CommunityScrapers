@@ -1,0 +1,333 @@
+name: XSiteAbility
+# scrapes: 4Tomiko, AJ Marion, Ami Mercury, Annis Bondage, Anton Productions, Ass Legs Thighs and Ties, Bedroom Bondage by Lorelei, Bondage Agency, Bondage Crossdresser, Bondage Down South, Bondage by MCH, Bound Guys, Bound In The Midwest, Brendas Bound, Captive Chrissy Marie, Captured Crimefighters, Carissa Dumond, Caroline Pierce, Catherine Sterling, Chrissina Lovegag, Christina Carter Bondage, Christina Sapphire, Chromebound, Cinched & Secured, Club Sinful, College Captures, Coyote Bondage, Cuff Key Bondage, DG Bondage, DID Town, DP Stone Fetish, Darla Crane, Desperate Pleasures XXX, DizDat, Erica Ross Bound, Escape Videos, Fayth On Fire, GTS Zone, Gia Love, Gina Rae Michaels, Girl Next Door Bondage, Goldie Blair, Hosed N Helpless, Hot Fatty Girl, Hunter's Lair, Ivan Boulder, Izzabella Robbins, Jackie Bound, Jenn Steele XXX, Joyce Alexander, Knot Right Ties, Lady O Clips, Lauren Kiley, League Of Amazing Women, Leggy Bondage, Lew Rubens, Lisa Harlotte, Love Bondagettes, Lovely Hell, Lynn Winters, Maidens In Mayhem, Milf Gigi Bondage, Miss Victoria Ransom, Miss Whitney Morgan, Mistress Luna Black, My Pretty Feet 8, Naughty Nina, Nyxons Bondage Files, Office Perils, Old School Bondage, Rope Marked, Rope-Bondage, Roxie Rae Fetish, Salena Kent, Sandra Silvers, Sasha Star XXX, Serene Isley's Bound Beauties, Sexi Raven Rae, South Bound Erotica, Stella Liberty, Super Becca, Sydney Screams, Texas Tied, That Miss Quin 24, The Knotty Diary, Tied in Heels, Toon-Man, Tucson Tied, Vesta's Bondage Divas, WMW Fetish Fun, Woof Bound, Zonah Bellum
+
+sceneByURL:
+  - action: scrapeXPath
+    url:
+      - 4tomiko.com/x-new/new-set.php
+      - ajmarion.com/x-new/new-set.php
+      - amimercury.com/x-new/new-set.php
+      - annisbondage.com/x-new/new-set.php
+      - antonproductions.net/x-new/new-set.php
+      - asslegsthighsandties.com/x-new/new-set.php
+      - bondageagency.com/x-new/new-set.php
+      - bondagebymch.com/x-new/new-set.php
+      - bondagecrossdresser.com/x-new/new-set.php
+      - bondagedivas.com/x-new/new-set.php
+      - bondagedownsouth.com/x-new/new-set.php
+      - boundguys.com/x-new/new-set.php
+      - boundinthemidwest.com/x-new/new-set.php
+      - brendasbound.com/x-new/new-set.php
+      - captivechrissymarie.com/x-new/new-set.php
+      - capturedcrimefighters.com/x-new/new-set.php
+      - carissadumond.com/x-new/new-set.php
+      - caroline-pierce.com/x-new/new-set.php
+      - catherinesterling.com/x-new/new-set.php
+      - chrissinalovegag.com/x-new/new-set.php
+      - christinabound.com/x-new/new-set.php
+      - christinacarter.com/x-new/new-set.php
+      - christinasapphire.com/x-new/new-set.php
+      - chromebound.com/x-new/new-set.php
+      - cinchedandsecured.com/x-new/new-set.php
+      - clubsinful.com/x-new/new-set.php
+      - collegecaptures.com/x-new/new-set.php
+      - coyotebondage.com/x-new/new-set.php
+      - cuffkeybondage.com/x-new/new-set.php
+      - darla-crane.com/x-new/new-set.php
+      - desperatepleasures.com/x-new/new-set.php
+      - dgbondage.com/x-new/new-set.php
+      - didtown.com/x-new/new-set.php
+      - dizdat.com/x-new/new-set.php
+      - dpstonefetish.com/x-new/new-set.php
+      - ericarossbound.com/x-new/new-set.php
+      - escapevideos.com/x-new/new-set.php
+      - faythonfire.com/x-new/new-set.php
+      - gialove.com/x-new/new-set.php
+      - ginaraemichaels.com/x-new/new-set.php
+      - gndbondage.com/x-new/new-set.php
+      - goldieblairxxx.com/x-new/new-set.php
+      - gtszone.com/x-new/new-set.php
+      - hosednhelpless.com/x-new/new-set.php
+      - hotfattygirl.com/x-new/new-set.php
+      - ivanboulder.com/x-new/new-set.php
+      - izzabellarobbins.com/x-new/new-set.php
+      - jackiebound.com/x-new/new-set.php
+      - jennsteelexxx.com/x-new/new-set.php
+      - jimhunterslair.com/x-new/new-set.php
+      - joycealexander.net/x-new/new-set.php
+      - knotrightties.com/x-new/new-set.php
+      - ladyoclips.com/x-new/new-set.php
+      - laurenkiley.com/x-new/new-set.php
+      - leagueofamazingwomen.com/x-new/new-set.php
+      - leggybondage.com/x-new/new-set.php
+      - lewrubens.com/x-new/new-set.php
+      - lisaharlotte.com/x-new/new-set.php
+      - lovebondagettes.com/x-new/new-set.php
+      - lovelyhell.com/x-new/new-set.php
+      - lynnwinters.com/x-new/new-set.php
+      - maidensinmayhem.com/x-new/new-set.php
+      - milfgigi.com/x-new/new-set.php
+      - missvictoriaransom.com/x-new/new-set.php
+      - misswhitneymorgan.com/x-new/new-set.php
+      - mistresslunablack.com/x-new/new-set.php
+      - myprettyfeet8.com/x-new/new-set.php
+      - naughtynina.net/x-new/new-set.php
+      - nyxonsbondagefiles.com/x-new/new-set.php
+      - officeperils.com/x-new/new-set.php
+      - oldschoolbondage.com/x-new/new-set.php
+      - rope-bondage.com/x-new/new-set.php
+      - ropemarked.com/x-new/new-set.php
+      - roxierae.com/x-new/new-set.php
+      - salenakent.com/x-new/new-set.php
+      - sandrasilvers.com/x-new/new-set.php
+      - sashastarxxx.com/x-new/new-set.php
+      - sereneisley.com/x-new/new-set.php
+      - sexiravenrae.com/x-new/new-set.php
+      - southbounderotica.net/x-new/new-set.php
+      - stellalibertyvideos.com/x-new/new-set.php
+      - super-becca.com/x-new/new-set.php
+      - sydneyscreams4u.com/x-new/new-set.php
+      - texastied.com/x-new/new-set.php
+      - thatmissquin24.com/x-new/new-set.php
+      - theknottydiary.com/x-new/new-set.php
+      - tiedinheels.com/x-new/new-set.php
+      - toon-man.com/x-new/new-set.php
+      - tucsontied.com/x-new/new-set.php
+      - wmwfetishfun.com/x-new/new-set.php
+      - woofbound.com/x-new/new-set.php
+      - xsiteability.com/x-new/new-set.php
+      - zonahbellum.com/x-new/new-set.php
+      - zonahbellum.net/x-new/new-set.php
+    scraper: sceneScraper
+
+xPathScrapers:
+  sceneScraper:
+    common:
+      $description: //div[@class="album-details"]/div/p[@style="border:0px solid red;"]
+      $region: (//div[@class="album-details"]/div/p[@style="border:0px solid red;"] | //div[@class="album-details"]/div/p[@style="border:0px solid red;"]/following-sibling::*)
+      $text: descendant::text()[normalize-space()]
+      $top: ancestor-or-self::node()[preceding-sibling::node()[normalize-space()]][1]
+      $before: ancestor-or-self::node()[preceding-sibling::node()[normalize-space()]][1]/preceding-sibling::node()[normalize-space()][1]
+      $trailing: "[not(following-sibling::node()[normalize-space()])]"
+      $gap1: "[not(following-sibling::node()[1][normalize-space()])]"
+      $gap2: "[not(following-sibling::node()[2][normalize-space()])]"
+      $gap3: "[not(following-sibling::node()[3][normalize-space()])]"
+      # dates are written "November 27th, 2026", or month first as "12/17/26", "12-4-26" or "07.10.2020"
+      $date: (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(st|nd|rd|th)?, \d{4}|\b\d{1,2}[./-]\d{1,2}[./-](\d{4}|\d{2})
+    scene:
+      Title:
+        selector: //div[@class="span12"]/h3
+        postProcess:
+          - replace:
+              # some sites escape quotes in titles, e.g. Jolie\'s Strappado
+              - regex: '\\([''"\\])'
+                with: "$1"
+              - regex: '\s+(?:New\s+)?\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})$'
+                with: ""
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
+      Details:
+        selector: >-
+          $region/$text[count(ancestor-or-self::p) > count($top/ancestor::p)
+          or count($before/descendant-or-self::p) > 0
+          or count($top/preceding-sibling::node()[1][self::p] | $top/preceding-sibling::node()[2][self::p]$gap1
+          | $top/preceding-sibling::node()[3][self::p]$gap1$gap2 | $top/preceding-sibling::node()[4][self::p]$gap1$gap2$gap3) > 0
+          or count(ancestor-or-self::node()/preceding-sibling::br) - count($top/ancestor-or-self::node()/preceding-sibling::br) >= 2
+          or count($top/preceding-sibling::node()[1][self::br] | $top/preceding-sibling::node()[2][self::br]$gap1
+          | $top/preceding-sibling::node()[3][self::br]$gap1$gap2 | $top/preceding-sibling::node()[4][self::br]$gap1$gap2$gap3) >= 2
+          or count($before/br$trailing | $before/*$trailing/br$trailing | $before/*$trailing/*$trailing/br$trailing) >= 2
+          or (count(ancestor-or-self::node()/preceding-sibling::br) - count($top/ancestor-or-self::node()/preceding-sibling::br) >= 1
+          or count($before/br$trailing | $before/*$trailing/br$trailing | $before/*$trailing/*$trailing/br$trailing) >= 1)
+          and count($top/preceding-sibling::node()[1][self::br] | $top/preceding-sibling::node()[2][self::br]$gap1
+          | $top/preceding-sibling::node()[3][self::br]$gap1$gap2 | $top/preceding-sibling::node()[4][self::br]$gap1$gap2$gap3) >= 1
+          or count(ancestor-or-self::node()/preceding-sibling::br) - count($top/ancestor-or-self::node()/preceding-sibling::br) >= 1
+          and count($before/br$trailing | $before/*$trailing/br$trailing | $before/*$trailing/*$trailing/br$trailing) >= 1]
+          | $description/@style
+          | $region/$text[count(ancestor-or-self::node()/preceding-sibling::br) - count($top/ancestor-or-self::node()/preceding-sibling::br) >= 1
+          or count($top/preceding-sibling::node()[1][self::br] | $top/preceding-sibling::node()[2][self::br]$gap1
+          | $top/preceding-sibling::node()[3][self::br]$gap1$gap2 | $top/preceding-sibling::node()[4][self::br]$gap1$gap2$gap3) >= 1
+          or count($before/br$trailing | $before/*$trailing/br$trailing | $before/*$trailing/*$trailing/br$trailing) >= 1
+          or count(ancestor-or-self::div) > count($top/ancestor::div)
+          or count(ancestor-or-self::h2) > count($top/ancestor::h2)
+          or count(ancestor-or-self::h3) > count($top/ancestor::h3)
+          or count($before/descendant-or-self::div | $before/descendant-or-self::h2 | $before/descendant-or-self::h3) > 0
+          or count(ancestor-or-self::node()/preceding-sibling::hr) - count($top/ancestor-or-self::node()/preceding-sibling::hr) >= 1
+          or count($top/preceding-sibling::node()[1][self::hr] | $top/preceding-sibling::node()[2][self::hr]$gap1
+          | $top/preceding-sibling::node()[3][self::hr]$gap1$gap2 | $top/preceding-sibling::node()[4][self::hr]$gap1$gap2$gap3) >= 1]
+          | //div[@class="album-details"]/@class
+          | $region/$text
+          | //meta[@name="twitter:card"]/@name
+          | $region
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const nodes = value.split("\n");
+              const cut = (marker) => nodes.splice(0, nodes.indexOf(marker) + 1).slice(0, -1);
+              const lists = [cut("border:0px solid red;"), cut("album-details"), cut("twitter:card")];
+              const full = nodes.join("\u0001");
+              const separators = ["\n\n", "\n"];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^[\s\u0001]*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest === null) continue;
+                  const separator = separators[i] || (gap.includes("\u0001") ? "\n\n" : gap);
+                  return (position ? separator : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0, 0]) || nodes.filter(Boolean).join("\n\n");
+      Date:
+        # Some sites put the date at the end of the title ("... New 12/17/26"), on the first line of the
+        # description ("November 27th, 2026") or in a "Date of Production: 03/24/2010" line
+        # (avoids "(a | b)[1][...]" and "not(normalize-space())", which Stash's XPath library evaluates wrongly)
+        selector: >-
+          //div[@class="span12"]/h3[matches(normalize-space(.), "($date)$")]
+          | $description[matches(normalize-space(.), "^($date)")]
+          | $description[normalize-space() = ""]/following-sibling::*[normalize-space()][1][matches(normalize-space(.), "^($date)")]
+          | $description[contains(., "Date of Production:")]
+          | $description/following-sibling::*[contains(., "Date of Production:")]
+        postProcess:
+          # keep the first date as "month/day/year"
+          - javascript: |
+              const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+              const m = value.match(new RegExp(`(${months.join("|")}) (\\d{1,2})(?:st|nd|rd|th)?, (\\d{4})|\\b(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4}|\\d{2})`));
+              if (!m) return "";
+              const [month, day, year] = m[1] ? [months.indexOf(m[1]) + 1, m[2], m[3]] : [m[4], m[5], m[6]];
+              const pad = (n) => ("0" + n).slice(-2);
+              return `${year.length === 2 ? "20" + year : year}-${pad(month)}-${pad(day)}`;
+      Image:
+        selector: >-
+          //meta[@name="twitter:image"]/@content
+          | //a[contains(@href, "/previews/photos/")]/@href
+          | //a[starts-with(@href, "http")][contains(@href, "/x-new/")]/@href
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const parts = value.split("\n");
+              const thumbnail = parts.find((p) => /^https?:\/\/[^/]+\/x\/users\//.test(p));
+              const sample = parts.find((p) => p.startsWith("/x/users/") && !p.startsWith("/x/users/annisbondage/"));
+              const site = parts.map((p) => p.match(/^https?:\/\/[^/]+(?=\/x-new\/)/)).find(Boolean);
+              const image = sample && site ? site[0] + sample : thumbnail;
+              return image ? image.replace(/ /g, "%20") : "";
+      URLs:
+        selector: >-
+          //a[starts-with(@href, "https://bsky.app/intent/compose")]/@href
+          | //a[starts-with(@href, "http")][contains(@href, "/x-new/")]/@href
+          | //a[contains(@href, "set=") or contains(@href, "setID=")]/@href
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const parts = value.split("\n");
+              const share = parts.find((p) => p.startsWith("https://bsky.app/"));
+              const shared = share && decodeURIComponent(share.replace(/\+/g, " ")).match(/https?:\/\/\S+\/x-new\/new-set\.php\?\S+/);
+              if (shared) return shared[0];
+              const site = parts.map((p) => p.match(/^(https?:\/\/([^/]+))\/x-new\/([^/?]+)\//)).find(Boolean);
+              const id = parts.map((p) => p.match(/[?&]set(?:ID)?=(\d+)/i)).find(Boolean);
+              if (!site || !id) return "";
+              const user = site[2].endsWith("xsiteability.com") ? `&user=${site[3]}` : "";
+              return `${site[1]}/x-new/new-set.php?setid=${id[1]}${user}`;
+      Studio:
+        Name:
+          # images are served from https://xsiteability.com/x/users/<site>/
+          selector: //meta[@name="twitter:image"]/@content
+          postProcess:
+            - replace:
+                - regex: "^.*/x/users/([^/]+)/.*$"
+                  with: "$1"
+            - map:
+                4tomiko: "4Tomiko"
+                ajmarion: "AJ Marion"
+                amimercury: "Ami Mercury"
+                annisbondage: "Annis Bondage"
+                antonproductions: "Anton Productions"
+                asslegsthighsandties: "Ass Legs Thighs and Ties"
+                bedroombondage: "Bedroom Bondage by Lorelei"
+                bondageagency: "Bondage Agency"
+                bondagebymch: "Bondage by MCH"
+                bondagecrossdresser: "Bondage Crossdresser"
+                bondagedivas: "Vesta's Bondage Divas"
+                bondagedownsouth: "Bondage Down South"
+                boundguys: "Bound Guys"
+                boundinthemidwest: "Bound In The Midwest"
+                brendasbound: "Brendas Bound"
+                captivechrissymarie: "Captive Chrissy Marie"
+                capturedcrimefighters: "Captured Crimefighters"
+                carissadumond: "Carissa Dumond"
+                carolinepierce: "Caroline Pierce"
+                catherinesterling: "Catherine Sterling"
+                chrissinalovegag: "Chrissina Lovegag"
+                christinacarter: "Christina Carter Bondage"
+                christinasapphire: "Christina Sapphire"
+                chromebound: "Chromebound"
+                cinchedandsecured: "Cinched & Secured"
+                clubsinful: "Club Sinful"
+                collegecaptures: "College Captures"
+                coyotebondage: "Coyote Bondage"
+                darlacrane: "Darla Crane"
+                desperatepleasures: "Desperate Pleasures XXX"
+                dgbondage: "DG Bondage"
+                didtown: "DID Town"
+                dizdat: "DizDat"
+                dpstonefetish: "DP Stone Fetish"
+                ericarossbound: "Erica Ross Bound"
+                escapevideos: "Escape Videos"
+                faythonfire: "Fayth On Fire"
+                gialove: "Gia Love"
+                ginaraemichaels: "Gina Rae Michaels"
+                gndbondage: "Girl Next Door Bondage"
+                goldieblairxxx: "Goldie Blair"
+                gtszone: "GTS Zone"
+                hosednhelpless: "Hosed N Helpless"
+                hotfattygirl: "Hot Fatty Girl"
+                ivanboulder: "Ivan Boulder"
+                izzabellarobbins: "Izzabella Robbins"
+                jennsteelexxx: "Jenn Steele XXX"
+                jimhunterslair: "Hunter's Lair"
+                joycealexander: "Joyce Alexander"
+                knotrightties: "Knot Right Ties"
+                ladyoclips: "Lady O Clips"
+                laurenkiley: "Lauren Kiley"
+                leagueofamazingwomen: "League Of Amazing Women"
+                leggybondage: "Leggy Bondage"
+                lewrubens: "Lew Rubens"
+                lisaharlotte: "Lisa Harlotte"
+                lovebondagettes: "Love Bondagettes"
+                lovelyhell: "Lovely Hell"
+                lynnwinters: "Lynn Winters"
+                maidensinmayhem: "Maidens In Mayhem"
+                maladaptivebehavior: "Jackie Bound"
+                milfgigi: "Milf Gigi Bondage"
+                missvictoriaransom: "Miss Victoria Ransom"
+                misswhitneymorgan: "Miss Whitney Morgan"
+                mistresslunablack: "Mistress Luna Black"
+                myprettyfeet8: "My Pretty Feet 8"
+                naughtynina: "Naughty Nina"
+                nyxonsbondagefiles: "Nyxons Bondage Files"
+                officeperils: "Office Perils"
+                oldschoolbondage: "Old School Bondage"
+                rope-bondage: "Rope-Bondage"
+                ropemarked: "Rope Marked"
+                roxierae: "Roxie Rae Fetish"
+                salenakent: "Salena Kent"
+                sandrasilvers: "Sandra Silvers"
+                sashastarxxx: "Sasha Star XXX"
+                sereneisley: "Serene Isley's Bound Beauties"
+                sexiravenrae: "Sexi Raven Rae"
+                southbounderotica: "South Bound Erotica"
+                stellalibertyvideos: "Stella Liberty"
+                super-becca: "Super Becca"
+                sydneyscreams4u: "Sydney Screams"
+                texastied: "Texas Tied"
+                thatmissquin24: "That Miss Quin 24"
+                theknottydiary: "The Knotty Diary"
+                tiedcuffed: "Cuff Key Bondage"
+                tiedinheels: "Tied in Heels"
+                toon-man: "Toon-Man"
+                tucsontied: "Tucson Tied"
+                wmwfetishfun: "WMW Fetish Fun"
+                woofbound: "Woof Bound"
+                zonahbellum: "Zonah Bellum"

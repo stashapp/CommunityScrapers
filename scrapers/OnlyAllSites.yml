@@ -1,0 +1,57 @@
+name: Only All Sites
+performerByName:
+  action: scrapeJson
+  queryURL: https://www.onlytease.com/wp-json/wp/v2/model?search={}&orderby=relevance&per_page=25
+  scraper: performerSearch
+performerByURL:
+  - action: scrapeJson
+    url:
+      - footadmire.com/models/
+      - only-costumes.com/models/
+      - only-opaques.com/models/
+      - only-secretaries.com/models/
+      - only-sportswear.com/models/
+      - onlyallsites.com/models/
+      - onlysilkandsatin.com/models/
+      - onlytease.com/models/
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: ^.*?([a-z0-9-]+\.com)/models/([^/?#]+).*$
+          with: https://www.$1/wp-json/wp/v2/model?slug=$2
+    scraper: performerScraper
+jsonScrapers:
+  performerSearch:
+    performer:
+      Name: "#.acf.model_name"
+      URLs: "#.link"
+      Images:
+        selector: "#.acf.studio_shot"
+        postProcess:
+          - replace:
+              - regex: /cdn-cgi/image/[^/]+/
+                with: /
+  performerScraper:
+    performer:
+      Name: 0.acf.model_name
+      URLs: 0.link
+      Images:
+        selector: 0.acf.{studio_shot,cover_image_url}
+        postProcess:
+          - javascript: |
+              var acf = JSON.parse(value);
+              var url = acf.studio_shot || acf.cover_image_url || "";
+              return url.replace(/\/cdn-cgi\/image\/[^/]+\//, "/");
+      Height: 0.acf.height
+      Measurements:
+        selector: 0.acf.{bust_size,bust_cup,waist,hips}
+        postProcess:
+          - javascript: |
+              var m = JSON.parse(value);
+              if (!m.bust_size) return "";
+              var bust = String(m.bust_size) + (m.bust_cup || "");
+              return m.waist && m.hips ? bust + "-" + m.waist + "-" + m.hips : bust;
+driver:
+  headers:
+    - Key: User-Agent
+      Value: stash-scraper/1.0

@@ -36,7 +36,7 @@ sceneByURL:
 xPathScrapers:
   sceneScraper:
     common:
-      $ldjson: //script[@type="application/ld+json"][contains(text(), '"@type":"VideoObject"')]/text()
+      $ldjson: //script[@type="application/ld+json"][contains(text(), '"@type":"VideoObject"')]
     scene:
       Title: //h1
       Date:
@@ -54,7 +54,7 @@ xPathScrapers:
               return d.replace(/^'|'\r\n/g, "").replace(/\r\n/g, "\n");
       # fragile but it works
       Tags:
-        Name: //div/ul/li/a/span | //div[@style]/p/a[starts-with(@href,"/tags")]/text()
+        Name: //div/ul/li/a/span | //div[@style]/p/a[starts-with(@href,"/tags")]
       Performers:
         Name:
           selector: //a[starts-with(@href,"/pornstars/")]/span
@@ -64,7 +64,7 @@ xPathScrapers:
                   with: ""
       Studio:
         Name:
-          selector: //h2/a[starts-with(@href,"/studios/")]/text()
+          selector: //h2/a[starts-with(@href,"/studios/")]
           postProcess:
             - map:
                 DDFNetworkVR: DDF Network VR
@@ -83,7 +83,7 @@ xPathScrapers:
     scene:
       Title: $results//h3/a/@title
       Studio:
-        Name: $results//h3/following-sibling::p/a/text()
+        Name: $results//h3/following-sibling::p/a
       Image: $results//div/a/img[not(@class="avatar-image")]/@src
       Date:
         selector: $results//p/time/@datetime
@@ -94,6 +94,8 @@ xPathScrapers:
           - replace:
               - regex: ^
                 with: "https://www.sexlikereal.com"
+driver:
+  useSurf: true
 # to get around region/age blocking `useCDP: true` with CDP configured with VPN
 # driver:
 #   useCDP: true

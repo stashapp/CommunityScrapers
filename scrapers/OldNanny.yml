@@ -9,16 +9,20 @@ xPathScrapers:
     scene:
       Studio:
         Name:
-          fixed: Old Nanny
-      Title:
-        selector: //title/text()
-        postProcess:
-          - replace:
-              - regex: ^.+\s:\s(.+)$
-                with: $1
+          selector: //dt[text()="Site"]/following-sibling::dd/a
+          postProcess:
+            - map:
+                AgedLove: Aged Love
+                EuropeMature: Europe Mature
+                FrenzyBDSM: Frenzy BDSM
+                LatinChili: Latin Chili
+                OldNanny: Old Nanny
+                OmaHotel: Oma Hotel
+                OmaHunter: Oma Hunter
+                UsaWives: USA Wives
+      Title: //h1
       Tags:
-        Name:
-          selector: //a[@class="public-media-detail__tag"]/text()
+        Name: //a[@class="public-media-detail__tag"]
       Date:
         selector: //script[@type="application/ld+json" and contains(text(),"uploadDate")]
         postProcess:
@@ -27,7 +31,5 @@ xPathScrapers:
                 with: $1
           - parseDate: 2006-01-02
       Performers:
-        Name:
-          selector: //a[contains(@class, "public-media-detail__model")]/text()
-      Image:
-        selector: //video[contains(@class, "public-media-detail__video")]/@poster
+        Name: //a[contains(@class, "public-media-detail__model")]
+      Image: //video[contains(@class, "public-media-detail__video")]/@poster

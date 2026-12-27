@@ -1,0 +1,50 @@
+name: Lynda Leigh
+# Updates are only linked from https://lyndaleigh.com/tour/latest-updates.feed?type=rss
+sceneByURL:
+  - action: scrapeXPath
+    url:
+      - lyndaleigh.com/tour/latest-updates/item/
+    scraper: sceneScraper
+xPathScrapers:
+  sceneScraper:
+    common:
+      $caption: //div[@class="itemFullText"]//div[@class="uk-thumbnail-caption"]
+      $modal: //div[@class="itemFullText"]//div[@class="uk-modal-dialog"]
+    scene:
+      Title: $caption/u/strong
+      Code:
+        selector: //title
+        postProcess:
+          - replace:
+              - regex: ^(\d+) - .*
+                with: $1
+              - regex: ^.*\D.*$
+                with: ""
+      Details:
+        selector: $modal/p | $modal/text()[normalize-space()] | $caption/p[not(contains(., "DURATION"))]/span
+        concat: "\n\n"
+      Date:
+        selector: $caption//span[contains(., "ADDED")]/following-sibling::text()[1]
+        postProcess:
+          - parseDate: 02-Jan-06
+          - parseDate: 02-01-06
+      Tags:
+        Name: $caption//span[@class="uk-badge"]
+      Performers:
+        Name:
+          fixed: Lynda Leigh
+      Studio:
+        Name:
+          fixed: Lynda Leigh
+      Image:
+        selector: //div[@class="itemFullText"]//img[contains(@src, "-poster")]/@src
+        postProcess:
+          - replace:
+              - regex: ^/tour/(images/)?updates/
+                with: https://lyndaleigh.com/tour/updates/
+      URLs:
+        selector: //div[@class="itemBackToTop"]/a[@class="k2Anchor"]/@href
+        postProcess:
+          - replace:
+              - regex: ^(/[^#]+).*
+                with: https://lyndaleigh.com$1

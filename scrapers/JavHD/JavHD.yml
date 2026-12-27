@@ -42,15 +42,9 @@ xPathScrapers:
               - regex: .+"description":"([^"]+)".+
                 with: $1
       URLs: //link[@rel="canonical"]/@href
-      Date:
-        selector: $script
-        postProcess:
-          - replace:
-              - regex: .+datePublished":"([^"]+)",.+
-                with: $1
-          - parseDate: "2006-01-02T15:04:05-07:00"
       Performers:
-        Name: //div[@class="content-info"]/a
+        Name: //div[@class="content-info"]/a[normalize-space()!="N/A"]
+        URLs: //div[@class="content-info"]/a[normalize-space()!="N/A"]/@href
       Tags:
         Name: //section[contains(@class, "adaptive-page-video__categories")]//a/@title
       Image:

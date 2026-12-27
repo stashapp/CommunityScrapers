@@ -1,0 +1,30 @@
+# requires: py_common
+name: Slim4k
+sceneByURL:
+  - action: script
+    url:
+      - slim4k.com/videos
+    script:
+      - python
+      - Slim4k.py
+      - scene-by-url
+
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - slim4k.com/models
+    scraper: performerScraper
+
+xPathScrapers:
+  performerScraper:
+    performer:
+      Name: //h2
+      Gender:
+        fixed: Female
+      Images: //div[@class='block-model']//img/@src
+      EyeColor: //span[contains(text(),'Eye Color:')]/following-sibling::text()
+      HairColor: //span[contains(text(),'Hair Color:')]/following-sibling::text()
+      Height: //li[contains(.,'Height')]/span
+      Weight: //li[contains(.,'Weight')]/span
+      Measurements: //li[contains(.,'Parameters')]/span
+      Details: //div[@class='desc']

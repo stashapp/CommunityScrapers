@@ -50,11 +50,17 @@ xPathScrapers:
                 with:
               - regex: \s\-\s*$
                 with:
+      URLs: //link[@rel="canonical"]/@href
       Date:
         selector: $scene_info//p[@class="date"]
         postProcess:
           - parseDate: 2006-01-02
-      Details: $scene_info//p[@class="description"] | $scene_info//p
+      Details:
+        selector: $scene_info//p[@class="description"] | $scene_info//p
+        postProcess:
+          - replace:
+              - regex: \s*Read More$
+                with:
       Performers:
         Name: $scene_info//a[@class="model-name"]/@title | $scene_info//a[contains(@href,"/model")]/@title
       Tags:
@@ -83,12 +89,14 @@ xPathScrapers:
                 tagteampov: Tag Team POV
                 vlogxxx: Vlog XXX
       Image:
-        selector: $video_section//video[$scene_info]/@poster | //img[(contains(@class, "update_thumb") or contains(@class, "trailer-thumb")) and $scene_info]/@src
+        selector: //base/@href | $video_section//video[$scene_info]/@poster | //img[(contains(@class, "update_thumb") or contains(@class, "trailer-thumb")) and $scene_info]/@src
+        concat: "|"
         postProcess:
-          - replace:
-              # Remove any resizing parameters for the image, we want the original
-              - regex: "[?&]img(?:q|w|h)=[^&]+"
-                with:
+          - javascript: |
+              const [base, src] = value.split("|");
+              const url = src.startsWith("/") ? base.replace(/\/$/, "") + src : src;
+              // Remove any resizing parameters for the image, we want the original
+              return url.replace(/[?&]img(?:q|w|h)=[^&]+/g, "");
 # TODO: take these cookies from scraper settings once Stash supports them, see https://github.com/stashapp/stash/issues/4433
 driver:
   cookies:

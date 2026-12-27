@@ -1,9 +1,10 @@
 name: CzechAV
-# scrapes: Anna Loves Shemale, Creative Porn, Czech Amateurs, Czech Bang Bus, Czech Bitch, Czech Cabins, Czech Casting, Czech Couples, Czech Estrogenolit, Czech Experiment, Czech Fantasy, Czech First Video, Czech Gang Bang, Czech Garden Party, Czech Gay Amateurs, Czech Gay Casting, Czech Gay Couples, Czech Gay Fantasy, Czech Gay Massage, Czech Gay Solarium, Czech Harem, Czech Home Orgy, Czech Lesbians, Czech Massage, Czech Mega Swingers, Czech Orgasm, Czech Parties, Czech Pawn Shop, Czech Pool, Czech Sauna, Czech Snooper, Czech Solarium, Czech Spy, Czech Streets, Czech Supermodels, Czech Taxi, Czech Wife Swap, Gay Horror Porn, Horror Porn, Life Porn Stories, Monster Cock Gang, Movie Porn, Perverse Family, R51.com, Redneck John, Unreal Porn, Unusual People, X Virtual
+# scrapes: Anna Loves Shemale, CLUB bdsm, Creative Porn, Czech Amateurs, Czech Bang Bus, Czech Bitch, Czech Cabins, Czech Casting, Czech Couples, Czech Dellais, Czech Estrogenolit, Czech Experiment, Czech Fantasy, Czech First Video, Czech Gang Bang, Czech Garden Party, Czech Gay Amateurs, Czech Gay Casting, Czech Gay Couples, Czech Gay Fantasy, Czech Gay Massage, Czech Gay Solarium, Czech Harem, Czech Home Orgy, Czech Jacker, Czech Lesbians, Czech Massage, Czech Mega Swingers, Czech Orgasm, Czech Parties, Czech Pawn Shop, Czech Pool, Czech Sauna, Czech Snooper, Czech Solarium, Czech Spy, Czech Streets, Czech Students, Czech Supermodels, Czech Tantra, Czech Taxi, Czech Wife Swap, Dirty Sarah, Extreme Streets, Fuck Me Sensei, Gay Horror Porn, Ghost Porn, Glamino Girls, Horror Porn, Life Porn Stories, Love Asmr, Mike Big Dick, Monster Cock Gang, Movie Porn, Perverse Family, Perverse Family Live, Power Fetish, R51.com, Redneck John, SPY 26, Selfie Fetish, Therapy ASMR, Unreal Porn, Unusual People, X Virtual
 sceneByURL:
   - action: scrapeXPath
     url:
       - annalovesshemale.com/
+      - clubbdsm.com/
       - creativeporn.com/
       - czechamateurs.com/
       - czechbangbus.com/
@@ -11,6 +12,7 @@ sceneByURL:
       - czechcabins.com/
       - czechcasting.com/
       - czechcouples.com/
+      - czechdellais.com/
       - czechestrogenolit.com/
       - czechexperiment.com/
       - czechfantasy.com/
@@ -25,6 +27,7 @@ sceneByURL:
       - czechgaysolarium.com/
       - czechharem.com/
       - czechhomeorgy.com/
+      - czechjacker.com/
       - czechlesbians.com/
       - czechmassage.com/
       - czechmegaswingers.com/
@@ -37,18 +40,31 @@ sceneByURL:
       - czechsolarium.com/
       - czechspy.com/
       - czechstreets.com/
+      - czechstudents.com/
       - czechsupermodels.com/
+      - czechtantra.com/
       - czechtaxi.com/
       - czechwifeswap.com/
+      - dirtysarah.com/
+      - extremestreets.com/
+      - fuckmesensei.com/
       - gayhorrorporn.com/
+      - ghost-porn.com/
+      - glaminogirls.com/
       - horrorporn.com/
       - lifepornstories.com/
+      - loveasmr.com/
+      - mikebigdick.com/
       - monstercockgang.com/
       - movieporn.com/
       - perversefamily.com/
+      - perversefamilylive.com/
       - powerfetish.com/
       - r51.com/
       - redneckjohn.com/
+      - selfiefetish.com/
+      - spy26.com/
+      - therapyasmr.com/
       - unusualpeople.com/
       - unrealporn.com/
       - xvirtual.com/
@@ -77,9 +93,10 @@ xPathScrapers:
         selector: //h1/span[@class="visually-hidden"]
         postProcess:
           - javascript: |
-              var part = /(\d+)\s*-\s*PART\s*(\d+)/i.exec(value);
+              // anchored to the end: "SPY 26 4:" and "R51.com 3:" have a number in the site name
+              var part = /(\d+)\s*-\s*PART\s*(\d+)\s*:?\s*$/i.exec(value);
               if (part) return part[1] + "-" + part[2];
-              var episode = /(\d+)/.exec(value);
+              var episode = /(\d+)\s*:?\s*$/.exec(value);
               return episode ? episode[1] : "";
       Details:
         selector: //div[contains(@class,"read-more ")]/div/p/text() | //div[@class="desc-text"]/p

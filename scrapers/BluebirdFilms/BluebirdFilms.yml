@@ -1,0 +1,30 @@
+# requires: py_common
+name: Bluebird Films
+# scrapes: 1st Strike, AMA Video, Acid Rain, Amateur District, American Hardcore, Anarchy, Antigua Pictures, Black Market, Bluebird Films, Bluebird Films AI, Candy Shop, Cezar Capone, Combat Zone, DVSX, Defiant Films, Demolition, Devastation Films, European Angels, Fatt Entertainment, Filly Films, Fitz, Grindhouse, Heatwave, Heatwave Raw, Homemade, Horizon, Juicy, Lethal Hardcore, Mach2, Maximus, Mayhem, Metro, Michael Stefano Prod., Multimedia Pictures, Nectar, Nerdpass, Nicholas Steele Prod., Notorious, Pink Kitty, Platinum X, Powersville, Provocative, Python, Rain, Rapture, Roy Karch, Samurai Studios, Sin City, Sudden Impact, Temptation, Third World Media, Trashy, Tug Zone, Venom, Wildlife, Woodman Entertainment
+
+sceneByURL:
+  - action: script
+    url:
+      - bluebirdfilms.com/scene/
+    script:
+      - python
+      - BluebirdFilms.py
+      - scene-by-url
+
+groupByURL:
+  - action: script
+    url:
+      - bluebirdfilms.com/movie/
+    script:
+      - python
+      - BluebirdFilms.py
+      - group-by-url
+
+performerByURL:
+  - action: script
+    url:
+      - bluebirdfilms.com/performer/
+    script:
+      - python
+      - BluebirdFilms.py
+      - performer-by-url

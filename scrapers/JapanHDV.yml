@@ -20,22 +20,20 @@ performerByURL:
 xPathScrapers:
   sceneSearch:
     common:
-      $videos: //a[@class="video-thumb-prev"]
+      $videos: //li[@class="card"]
     scene:
-      Title: $videos/@title
-      URLs: $videos/@href
-      Image: $videos/img[@class="pure-img padding"]/@src
+      Title: $videos/h3/a
+      URLs: $videos/h3/a/@href
+      Image: $videos/a[@class="thumb"]/img/@src
       Details:
-        selector: $videos/img[@class="pure-img padding"]/@src
+        selector: $videos/a[@class="thumb"]/img/@src
         postProcess:
           - replace:
               - regex: .*/content/videos/(.+?)/(.+?)/.+\.jpg
                 with: japanhdv_${1}_${2}_hd.mp4
   sceneScraper:
-    common:
-      $movieinfo: //div[@class="pure-u-1-5 hidden-sm hidden-xs"]/div[@class="video-info"]
     scene:
-      Title: $movieinfo/p[starts-with(strong,"Title")]/text()
+      Title: //div[@class="scene-head"]/h1
       # Create studio code in the form Title_of_Movie_sceneX
       Code:
         selector: //video/@poster
@@ -43,7 +41,7 @@ xPathScrapers:
           - replace:
               - regex: .*/content/videos/(.+)/(.*)/.*
                 with: ${1}_${2}
-      Details: //div[contains(@class, "video-description")]
+      Details: //div[@class="desc"]
       # The "Added" line is only shown to members
       Date:
         selector: //p[contains(strong,"Added")]/text() | //script[@type="application/ld+json"][contains(., '"uploadDate"')]
@@ -52,71 +50,50 @@ xPathScrapers:
               - regex: .+"uploadDate":"([^T"]+).+
                 with: $1
           - parseDate: January 2, 2006
+      # The chips also link the series
       Performers:
-        Name: $movieinfo/p[starts-with(strong,"Actress")]/a
-        URLs: $movieinfo/p[starts-with(strong,"Actress")]/a/@href
+        Name: //div[@class="scene-head"]/ul[@class="chips"]/li/a[contains(@href,"/model/")]
+        URLs: //div[@class="scene-head"]/ul[@class="chips"]/li/a[contains(@href,"/model/")]/@href
       Tags:
-        Name: $movieinfo/p[starts-with(strong,"Categories")]/a
-      Image:
-        selector: //video/@poster
-        postProcess: &imagePostProcess
-          - replace:
-              - regex: ^//
-                with: "https://"
-              # Get the original version of the image
-              - regex: \d+x\d+/50
-                with: 0x0/100
+        Name: //p[@class="tags"]/a
+      # The image cache only serves the sizes the site itself uses, anything else is a placeholder
+      Image: //video/@poster
       Studio:
         Name:
           fixed: Japan HDV
+      URLs: //meta[@property="og:url"]/@content
   performerScraper:
+    common:
+      $profile: //dl[@class="profile"]/dt
     performer:
-      Name: //div[@class="video-info"]//h2
-      Aliases: //div[contains(strong,"Japanese Name")]/following-sibling::div[1]
-      Birthdate:
-        selector: //div[contains(strong,"Birth date")]/following-sibling::div[1]
-        postProcess:
-          - parseDate: January 2, 2006
-      Ethnicity:
-        selector: //div[contains(strong,"Ethnicity")]/following-sibling::div[1]
-        postProcess:
-          - map:
-              Japanese: Asian
-      Country:
-        selector: //div[contains(strong,"Ethnicity")]/following-sibling::div[1]
-        postProcess:
-          - map:
-              Japanese: Japan
+      Name: //div[@class="mhead"]/h1
+      Aliases: $profile[.="Japanese name"]/following-sibling::dd[1]
       Height:
-        selector: //div[contains(strong,"Height")]/following-sibling::div[1]
+        selector: $profile[.="Height"]/following-sibling::dd[1]
         postProcess:
           - replace:
-              - regex: (\d+)cm.+
+              - regex: (\d+) ?cm.*
                 with: $1
-              - regex: ^cm.* # no values
-                with:
+      Weight:
+        selector: $profile[.="Weight"]/following-sibling::dd[1]
+        postProcess:
+          - replace:
+              - regex: (\d+) ?kg.*
+                with: $1
       Measurements:
-        selector: //div[contains(strong,"Body") or contains(strong,"Breasts Cup")]/following-sibling::div[1]
+        selector: $profile[.="Measurements" or .="Cup"]/following-sibling::dd[1]
         concat: "-"
         postProcess:
           - replace:
-              - regex: 'B(\d+)-W(\d+)-H(\d+)-(\D+)'
-                with: "$1$4-$2-$3"
-              - regex: "N/A"
+              - regex: ^B(\d+) W(\d+) H(\d+)-?(\D*)$
+                with: $1$4-$2-$3
+              - regex: ^\D*$
                 with:
-              - regex: '^\D.+'
-                with:
-      Images:
-        selector: //div[@class="thumb"]/img/@src
-        postProcess: *imagePostProcess
+      Images: //div[@class="pic"]/img/@src
       Gender:
-        fixed: "Female"
-      Details: //div[@id="model"]//p
-      HairColor:
-        selector: //div[contains(strong,"Hair color")]/following-sibling::div[1]
-        postProcess:
-          - map:
-              N/A: ""
+        fixed: Female
+      Details: //div[@class="bio"]/p
+      HairColor: $profile[.="Hair"]/following-sibling::dd[1]
 
 driver:
   cookies:

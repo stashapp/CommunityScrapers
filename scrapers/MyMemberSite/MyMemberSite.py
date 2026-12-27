@@ -47,12 +47,18 @@ def _fetch_page(scrape_url: str) -> str | None:
 
 def _details(html: str) -> str:
     soup = BeautifulSoup(html, "html.parser")
-    lines = soup.find_all(
+    for br in soup.find_all("br"):
+        br.replace_with("\n")
+    blocks = soup.find_all(
         ["p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre"]
     )
+    # the page lays paragraphs out with a gap between them, list items without
     text = (
-        "\n".join(line.get_text().strip() for line in lines)
-        if lines
+        "".join(
+            ("\n" if block.name == "li" else "\n\n") + block.get_text().strip()
+            for block in blocks
+        )
+        if blocks
         else soup.get_text()
     )
     return re.sub(r"\n{3,}", "\n\n", text).strip()

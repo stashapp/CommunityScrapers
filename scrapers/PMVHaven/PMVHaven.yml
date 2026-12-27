@@ -30,7 +30,6 @@ jsonScrapers:
   sceneScraper:
     scene:
       Title: data.title
-      Code: data._id
       Date:
         selector: data.uploadDate
         postProcess:
@@ -81,7 +80,6 @@ jsonScrapers:
   sceneSearchScraper:
     scene:
       Title: videos.#.title
-      Code: videos.#._id
       Date:
         selector: videos.#.uploadDate
         postProcess:

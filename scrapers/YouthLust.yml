@@ -1,0 +1,28 @@
+name: YouthLust
+sceneByURL:
+  - action: scrapeXPath
+    url:
+      - youthlust.club/products/
+    scraper: sceneScraper
+xPathScrapers:
+  sceneScraper:
+    common:
+      $product: //script[@id="ProductJson-product-template"][contains(., '"published_at"')]
+    scene:
+      Title: //h1[@itemprop="name"]
+      Details: //div[@itemprop="description"]
+      Date:
+        selector: $product
+        postProcess:
+          - javascript: |
+              return (JSON.parse(value).published_at || "").slice(0, 10);
+          - parseDate: 2006-01-02
+      Image:
+        selector: //meta[@property="og:image:secure_url"]/@content
+        postProcess:
+          - replace:
+              - regex: _\d+x\d+(\.\w+)
+                with: $1
+      Studio:
+        Name: //meta[@property="og:site_name"]/@content
+      URLs: //link[@rel="canonical"]/@href

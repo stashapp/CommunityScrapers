@@ -24,7 +24,6 @@ Scraper has been tested on 2026-11-12
 | All in the Step-Family    | https://allinthestepfamily.com/220-261005-aitsfs3e16-stepmom-wont-stop-fucking-my-friends                                                |
 | Allinsinxxx               | https://allinsinxxx.com/251-hotwife-sadieandrews69-visits-vegas-sex-club                                                                 |
 | Allmiya                   | https://mymember.site/allmiya/186-ass                                                                                                    |
-| AltPorn4U                 | https://vault.altporn4u.com/215-sesion-privada                                                                                           |
 | AlterEgoRey               | https://alteregorey.com/177-the-christmas-gift-special-2025-fatima                                                                       |
 | Altered Nexus             | https://alterednexus.com/22-tormented-and-mummified-at-black-thorn-teaser                                                                |
 | Alterpic and FetishClinic | https://alterpic.com/570-examination                                                                                                     |
@@ -115,7 +114,6 @@ Scraper has been tested on 2026-11-12
 | Cerise Lynx               | https://ceriselynx.com/334-hush                                                                                                          |
 | Chains and Pain           | https://mymember.site/chains-and-pain/30-naked-wet-and-shivering                                                                         |
 | Charlee X Chaste          | https://charleexchaste.com/133-sex-dick-with-king-noire-and-bishop-black-1st-released-dvp                                                |
-| Cheating Wife Emily Sky   | https://mymember.site/cheating-wife-emily-sky/378-married-milf-swallows-cum-on-camera-for-her-husband-waiting-at-home                    |
 | Cherry Creem              | https://mymember.site/creem/84-for-you                                                                                                   |
 | Cherryl Colle             | https://mymember.site/cherrylcolle/1293-playing-with-my-ass                                                                              |
 | ChetaTv                   | https://mymember.site/chetatv/92-big-titty-distraction-ft-theb3anstalk                                                                   |
@@ -188,7 +186,6 @@ Scraper has been tested on 2026-11-12
 | Exclusive Emma L          | https://mymember.site/exclusive-emma-l/221-pumpkin-carving                                                                               |
 | ExclusivelyGiannina       | https://mymember.site/exclusivelygiannina/15-thirst-quencher                                                                             |
 | Extreme Smother Queenz    | https://mymember.site/extremesmotherqueenz/268-mz-inkredible-buried-alive                                                                |
-| FBombVR                   | https://fbombvr.com/191-willing-to-share                                                                                                 |
 | FFEPlus                   | https://mymember.site/ffeplus/411-275-juicy-vs-roshan-1                                                                                  |
 | FaeandCheta               | https://mymember.site/faeandcheta/54-tiny-but-recoil                                                                                     |
 | Fanbangs                  | https://fanbangs.com/70-aubry-babcock-lilibet-saunders-wild-fanbang-threesome                                                            |
@@ -210,9 +207,7 @@ Scraper has been tested on 2026-11-12
 | ForbiddenFocusFilms       | https://mymember.site/forbiddenfocusfilms/88-quick-bj-in-the-backseat                                                                    |
 | ForeignAffairsXXX.com     | https://foreignaffairsxxx.com/101-tina-freelance-bar-milf-picked-up-and-fucked-in-all-3-holes                                            |
 | Foreignbarbietv           | https://mymember.site/foreignbarbietv/168-tease-denial-edging-joi-session                                                                |
-| Foxberry                  | https://foxberry-x.com/400-fucked-from-behind                                                                                            |
 | Foxglove Productions      | https://mymember.site/foxglove-productions/625-ra05-pump-crazy                                                                           |
-| Freaky T                  | https://mymember.site/freaky-t/27-chloe-amour-meets-freaky-t-f                                                                           |
 | FrenchGoddess             | https://mymember.site/frenchgoddess/48-new-latex-dress-lubrication                                                                       |
 | Fresitaswitch             | https://mymember.site/fresitabratprincess/36-claiming-stepmommy                                                                          |
 | Friskybusiness            | https://mymember.site/friskybussiness/10467-2025-new-cumpilation                                                                         |

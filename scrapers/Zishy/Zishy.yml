@@ -1,0 +1,55 @@
+# requires: py_common
+name: Zishy
+# Everything goes through the script: the site lists performers in lowercase
+# and the script restores their names' case from the album title
+
+sceneByURL:
+  - action: script
+    url:
+      - zishy.com/albums
+      - zishy.com/videos
+    script:
+      - python
+      - Zishy.py
+      - scene-by-url
+
+galleryByURL:
+  - action: script
+    url:
+      - zishy.com/albums
+    script:
+      - python
+      - Zishy.py
+      - gallery-by-url
+
+# Downloaded zips are named like 700882454-agos-firenze-waking-up-es-hard.zip;
+# the leading number is not the album ID, so search the site by the slug instead
+galleryByFragment:
+  action: script
+  script:
+    - python
+    - Zishy.py
+    - gallery-by-fragment
+
+# Scene files are named like vonnie_bean_finale.mp4: the performer plus a word
+# that often has nothing to do with the album title. The script searches for the
+# performer's albums that have a video and only picks one when the choice is
+# clear; otherwise use the search in the scrape dialog to pick from the list
+sceneByFragment:
+  action: script
+  script:
+    - python
+    - Zishy.py
+    - scene-by-fragment
+sceneByName:
+  action: script
+  script:
+    - python
+    - Zishy.py
+    - scene-by-name
+sceneByQueryFragment:
+  action: script
+  script:
+    - python
+    - Zishy.py
+    - scene-by-query-fragment

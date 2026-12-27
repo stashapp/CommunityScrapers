@@ -23,7 +23,8 @@ jsonScrapers:
       Details: sets.0.description
       Date: sets.0.added_nice
       Image:
-        selector: sets.0.preview_formatted.thumb.1920-1080.0.[fileuri,signature].@tostr
+        # sizes vary per set (1920-1080, 2145-1208, 3840-2160...) and the largest is listed last
+        selector: sets.0.preview_formatted.thumb.@values|@reverse.0.0.[fileuri,signature].@tostr
         postProcess:
           - replace:
               - regex: ^\["(.*)","(.*)"\]$

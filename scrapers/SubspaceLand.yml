@@ -7,28 +7,25 @@ sceneByURL:
 xPathScrapers:
   sceneScraper:
     scene:
-      Title:
-        selector: //h1/text()
+      # scoped to the player so the age gate's own h1 is never taken for a title
+      Title: //div[@id="movie_player"]//h1
       Date:
-        selector: //p[@class="date"]/text()
+        selector: //p[@class="date"]
         postProcess:
           - replace:
               - regex: Released on (.*)
                 with: $1
           - parseDate: 02 Jan 2006
       Performers:
-        Name:
-          selector: //h2[@class="ml20"]/a/@title
+        Name: //h2[@class="ml20"]/a/@title
       Tags:
-        Name:
-          selector: //div[@id="tagsInColums"]//li/a/text()
+        Name: //div[@id="tagsInColums"]//li/a
       Studio:
-        Name:
-          selector: //div[@id="header"]/a/@title
+        Name: //div[@id="header"]/a/@title
       Image:
         selector: //div[@class="setEntertaiment"]/a/img/@src
         postProcess:
           - replace:
-              - regex: ^
-                with: https://www.subspaceland.com
-# Last Updated July 06, 2021
+              # also unwraps a Wayback Machine snapshot to the live image
+              - regex: ^(/web/\d+\w*/https?://[^/]+)?/
+                with: https://www.subspaceland.com/
