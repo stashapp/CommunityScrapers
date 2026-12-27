@@ -23,6 +23,15 @@ sceneByURL:
         - regex: '(https:\/\/.+\/posts\/)(\d+)(?:(\?.+)|(\#.+)|(\/.+))?'
           with: "$1$2.json"
 
+sceneByFragment:
+  action: scrapeJson
+  scraper: postScraper
+  queryURL: "{filename}"
+  queryURLReplace:
+    filename:
+      - regex: '(.*)(\..*)'
+        with: "https://danbooru.donmai.us/posts/$1"
+
 imageByURL:
   - action: scrapeJson
     url: *urls
@@ -33,20 +42,14 @@ imageByURL:
         - regex: '(https:\/\/.+\/posts\/)(\d+)(?:(\?.+)|(\#.+)|(\/.+))?'
           with: "$1$2.json"
 
-sceneByFragment: &fragmentScraper
+imageByFragment:
   action: scrapeJson
-  queryURL: "{filename}{checksum}"
-  queryURLReplace:
-    filename:
-      - regex: "^danbooru_(\\d+)_.*$"
-        with: "https://danbooru.donmai.us/posts/$1.json#"
-      - regex: "^[^#]*$"
-        with: ""
-    checksum:
-      - regex: "^(.+)$"
-        with: "https://danbooru.donmai.us/posts.json?md5=$1"
   scraper: postScraper
-imageByFragment: *fragmentScraper
+  queryURL: "{checksum}"
+  queryURLReplace:
+    checksum:
+      - regex: '^'
+        with: "https://danbooru.donmai.us/posts.json?md5="
 
 jsonScrapers:
   postScraper:
@@ -55,8 +58,8 @@ jsonScrapers:
         selector: created_at
         postProcess:
           - replace:
-              - regex: "T.+"
-                with: ""
+            - regex: "T.+"
+              with: ""
           - parseDate: 2006-01-02
       Performers: &performers
         Name:
@@ -69,19 +72,26 @@ jsonScrapers:
           selector: tag_string_general
           split: " "
       URLs: &source
-        selector: "[id,source]"
+        selector: "{id,source}.@values.@flatten"
+        concat: ','
         postProcess:
-          - replace:
-              - regex: ^(\d+)$
-                with: https://danbooru.donmai.us/posts/$1
+        - replace:
+          - regex: '^'
+            with: "https://danbooru.donmai.us/posts/"
+        split:  ','
+      Code: &code
+        selector: id
+      Photographer: &photographer
+        selector: uploader_id
     scene:
       Date: *date
       Performers: *performers
       Studio: *artist
       Tags: *tag_string
       URLs: *source
+      Code: *code
+      Director: *photographer
 
-# TODO: take these credentials from scraper settings once Stash supports them, see https://github.com/stashapp/stash/issues/4433
 driver:
   headers:
     # see https://danbooru.donmai.us/wiki_pages/help:api
@@ -91,3 +101,5 @@ driver:
     #  Value: "Basic ="
     - Key: "User-Agent"
       Value: "stashapp/stash scraper"
+
+# Last Updated April 19, 2025
