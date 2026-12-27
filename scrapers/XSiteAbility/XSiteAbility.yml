@@ -105,13 +105,13 @@ xPathScrapers:
     common:
       $description: //div[@class="album-details"]/div/p[@style="border:0px solid red;"]
       $region: (//div[@class="album-details"]/div/p[@style="border:0px solid red;"] | //div[@class="album-details"]/div/p[@style="border:0px solid red;"]/following-sibling::*)
-      $text: "descendant::text()[translate(normalize-space(), ' ', '')]"
-      $top: "ancestor-or-self::node()[preceding-sibling::node()[translate(normalize-space(), ' ', '')]][1]"
-      $before: "ancestor-or-self::node()[preceding-sibling::node()[translate(normalize-space(), ' ', '')]][1]/preceding-sibling::node()[translate(normalize-space(), ' ', '')][1]"
-      $trailing: "[not(following-sibling::node()[translate(normalize-space(), ' ', '')])]"
-      $gap1: "[not(following-sibling::node()[1][translate(normalize-space(), ' ', '')])]"
-      $gap2: "[not(following-sibling::node()[2][translate(normalize-space(), ' ', '')])]"
-      $gap3: "[not(following-sibling::node()[3][translate(normalize-space(), ' ', '')])]"
+      $text: descendant::text()[normalize-space()]
+      $top: ancestor-or-self::node()[preceding-sibling::node()[normalize-space()]][1]
+      $before: ancestor-or-self::node()[preceding-sibling::node()[normalize-space()]][1]/preceding-sibling::node()[normalize-space()][1]
+      $trailing: "[not(following-sibling::node()[normalize-space()])]"
+      $gap1: "[not(following-sibling::node()[1][normalize-space()])]"
+      $gap2: "[not(following-sibling::node()[2][normalize-space()])]"
+      $gap3: "[not(following-sibling::node()[3][normalize-space()])]"
       # dates are written "November 27th, 2026", or month first as "12/17/26", "12-4-26" or "07.10.2020"
       $date: (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(st|nd|rd|th)?, \d{4}|\b\d{1,2}[./-]\d{1,2}[./-](\d{4}|\d{2})
     scene:
