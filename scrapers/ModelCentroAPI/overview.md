@@ -40,7 +40,6 @@ Scraper has been tested on 2026-12-16
 | Erospiration             | https://erospiration.com/scene/9814764           |
 | Erotic Cecelia           | https://eroticcecelia.com/scene/9647452          |
 | Euro Slut                | https://euroslut.club/scene/9930295              |
-| Facial Casting           | https://facialcasting.com/scene/9929847          |
 | Fall In Lovia            | https://fallinlovia.com/scene/6679430            |
 | Francesco Malcom         | https://francescomalcom.com/product/474879       |
 | Get Your Knees Dirty     | https://getyourkneesdirty.com/scene/9922235      |
@@ -88,7 +87,6 @@ Scraper has been tested on 2026-12-16
 | Nikko Jordan             | https://nikkojordan.com/scene/8306715            |
 | Niks Indian              | https://niksindian.com/scene/9930879             |
 | WonderShemale            | https://old.wondershemale.com/scene/7578060      |
-| One Dom Productions      | https://onedomproductions.com/scene/9833792      |
 | oopsmodels               | https://oopsmodels.com/scene/9770964             |
 | Open Legs                | https://openlegsxxx.com/scene/8607797            |
 | PastelGoddess            | https://pastelgoddess.com/scene/9911967          |
@@ -98,7 +96,6 @@ Scraper has been tested on 2026-12-16
 | PennyBarber              | https://pennybarber.com/scene/8556885            |
 | Perv Milf and Teens      | https://pervsmilfsnteens.com/scene/9750656       |
 | Platinum Puzzy           | https://platinumpuzzy.net/scene/9761128          |
-| Porntugal                | https://porntugal.com/scene/6969684              |
 | POVProfessor             | https://povprofessor.com/scene/9730664           |
 | Henessy                  | https://psychohenessy.com/scene/6932570          |
 | Molly Pills              | https://puremolly.com/scene/9924031              |
@@ -113,7 +110,6 @@ Scraper has been tested on 2026-12-16
 | City Girlz               | https://sallydangeloxxx.com/scene/9903711        |
 | Samantha 38G             | https://sam38g.com/scene/9913715                 |
 | Samanta Lily             | https://samantalily.xxx/scene/9931003            |
-| Santalatina              | https://santalatina.com/scene/7584632            |
 | Sexy Nina Rivera         | https://sexyninarivera.com/scene/9893219         |
 | Shalina Devine           | https://shalinadevine.com/scene/9844884          |
 | Orgasmic Shooting Star   | https://shootingstar4u.me/scene/9918383          |

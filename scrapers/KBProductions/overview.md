@@ -33,6 +33,7 @@ Scraper has been tested on 2026-10-02
 | DripDrip              | https://dripdropprod.net/scenes/thick-latina-babe-jasmine-flower-bbw-busty-bexx-suck-his-nipples-and-fuck-the-shit-out-of-him     |
 | Edward James          | https://edwardjames.com/videos/big-cock-workout-part-1                                                                            |
 | Exposed Emos          | https://www.emonetwork.com/videos/bi-terror-ted-wanks-out-a-creamy-load?scene_code=ee0095_terrorted                               |
+| Facial Casting        | https://facialcasting.com/videos/black-angel                                                                                      |
 | Facials Forever       | https://tour.facialsforever.com/scenes/bunny-bae-4                                                                                |
 | FantasyPOV            | https://fantasypov.com/videos/spying-on-my-stepsister                                                                             |
 | FreakMob Hardcore     | https://freakmobhardcore.com/videos/big-booty-twerking-hardcore-whore                                                             |
