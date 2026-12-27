@@ -1,5 +1,5 @@
 name: XSiteAbility
-# scrapes: 4Tomiko, AJ Marion, Ami Mercury, Annis Bondage, Anton Productions, Ass Legs Thighs and Ties, Bedroom Bondage by Lorelei, Bondage Agency, Bondage by MCH, Bondage Crossdresser, Bondage Down South, Bound Guys, Bound In The Midwest, Brendas Bound, Captive Chrissy Marie, Captured Crimefighters, Carissa Dumond, Caroline Pierce, Catherine Sterling, Chrissina Lovegag, Christina Carter Bondage, Christina Sapphire, Chromebound, Cinched & Secured, Club Sinful, College Captures, Coyote Bondage, Cuff Key Bondage, Darla Crane, Desperate Pleasures XXX, DG Bondage, DID Town, DizDat, DP Stone Fetish, Erica Ross Bound, Escape Videos, Fayth On Fire, Gia Love, Gina Rae Michaels, Girl Next Door Bondage, Goldie Blair, GTS Zone, Hosed N Helpless, Hot Fatty Girl, Hunter's Lair, Ivan Boulder, Izzabella Robbins, Jackie Bound, Jenn Steele XXX, Joyce Alexander, Knot Right Ties, Lady O Clips, Lauren Kiley, League Of Amazing Women, Leggy Bondage, Lew Rubens, Lisa Harlotte, Love Bondagettes, Lovely Hell, Lynn Winters, Maidens In Mayhem, Milf Gigi Bondage, Miss Victoria Ransom, Miss Whitney Morgan, Mistress Luna Black, My Pretty Feet 8, Naughty Nina, Nyxons Bondage Files, Office Perils, Old School Bondage, Rope Marked, Rope-Bondage, Roxie Rae Fetish, Salena Kent, Sandra Silvers, Sasha Star XXX, Serene Isley's Bound Beauties, Sexi Raven Rae, South Bound Erotica, Stella Liberty, Super Becca, Sydney Screams, Texas Tied, That Miss Quin 24, The Knotty Diary, Tied in Heels, Toon-Man, Tucson Tied, Vesta's Bondage Divas, WMW Fetish Fun, Woof Bound, Zonah Bellum
+# scrapes: 4Tomiko, AJ Marion, Ami Mercury, Annis Bondage, Anton Productions, Ass Legs Thighs and Ties, Bedroom Bondage by Lorelei, Bondage Agency, Bondage Crossdresser, Bondage Down South, Bondage by MCH, Bound Guys, Bound In The Midwest, Brendas Bound, Captive Chrissy Marie, Captured Crimefighters, Carissa Dumond, Caroline Pierce, Catherine Sterling, Chrissina Lovegag, Christina Carter Bondage, Christina Sapphire, Chromebound, Cinched & Secured, Club Sinful, College Captures, Coyote Bondage, Cuff Key Bondage, DG Bondage, DID Town, DP Stone Fetish, Darla Crane, Desperate Pleasures XXX, DizDat, Erica Ross Bound, Escape Videos, Fayth On Fire, GTS Zone, Gia Love, Gina Rae Michaels, Girl Next Door Bondage, Goldie Blair, Hosed N Helpless, Hot Fatty Girl, Hunter's Lair, Ivan Boulder, Izzabella Robbins, Jackie Bound, Jenn Steele XXX, Joyce Alexander, Knot Right Ties, Lady O Clips, Lauren Kiley, League Of Amazing Women, Leggy Bondage, Lew Rubens, Lisa Harlotte, Love Bondagettes, Lovely Hell, Lynn Winters, Maidens In Mayhem, Milf Gigi Bondage, Miss Victoria Ransom, Miss Whitney Morgan, Mistress Luna Black, My Pretty Feet 8, Naughty Nina, Nyxons Bondage Files, Office Perils, Old School Bondage, Rope Marked, Rope-Bondage, Roxie Rae Fetish, Salena Kent, Sandra Silvers, Sasha Star XXX, Serene Isley's Bound Beauties, Sexi Raven Rae, South Bound Erotica, Stella Liberty, Super Becca, Sydney Screams, Texas Tied, That Miss Quin 24, The Knotty Diary, Tied in Heels, Toon-Man, Tucson Tied, Vesta's Bondage Divas, WMW Fetish Fun, Woof Bound, Zonah Bellum
 
 sceneByURL:
   - action: scrapeXPath
@@ -104,32 +104,82 @@ xPathScrapers:
   sceneScraper:
     common:
       $description: //div[@class="album-details"]/div/p[@style="border:0px solid red;"]
+      $region: (//div[@class="album-details"]/div/p[@style="border:0px solid red;"] | //div[@class="album-details"]/div/p[@style="border:0px solid red;"]/following-sibling::*)
+      $text: "descendant::text()[translate(normalize-space(), ' ', '')]"
+      $top: "ancestor-or-self::node()[preceding-sibling::node()[translate(normalize-space(), ' ', '')]][1]"
+      $before: "ancestor-or-self::node()[preceding-sibling::node()[translate(normalize-space(), ' ', '')]][1]/preceding-sibling::node()[translate(normalize-space(), ' ', '')][1]"
+      $trailing: "[not(following-sibling::node()[translate(normalize-space(), ' ', '')])]"
+      $gap1: "[not(following-sibling::node()[1][translate(normalize-space(), ' ', '')])]"
+      $gap2: "[not(following-sibling::node()[2][translate(normalize-space(), ' ', '')])]"
+      $gap3: "[not(following-sibling::node()[3][translate(normalize-space(), ' ', '')])]"
       # dates are written "November 27th, 2026", or month first as "12/17/26", "12-4-26" or "07.10.2020"
       $date: (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(st|nd|rd|th)?, \d{4}|\b\d{1,2}[./-]\d{1,2}[./-](\d{4}|\d{2})
     scene:
       Title:
         selector: //div[@class="span12"]/h3
         postProcess:
-          # some sites escape quotes in titles, e.g. Jolie\'s Strappado
           - replace:
+              # some sites escape quotes in titles, e.g. Jolie\'s Strappado
               - regex: '\\([''"\\])'
                 with: "$1"
-      Details:
-        # The description is either inside the marker paragraph or in the elements after it.
-        # Stash drops <br> inside an element, gluing the lines together, so split elements with <br>
-        # into their largest parts without one.
-        # (a single path, since Stash's XPath library returns the parts of a union one after another, not in page order)
-        selector: >-
-          ($description | $description/following-sibling::*)/descendant-or-self::node()[not(self::br)][not(.//br)]
-          [parent::*[.//br or p[@style="border:0px solid red;"]]]
-        concat: "\n\n"
-        postProcess:
-          # paragraphs containing only &nbsp; become empty values
-          - replace:
-              - regex: '\n{3,}'
-                with: "\n\n"
-              - regex: '^\s+|\s+$'
+              - regex: '\s+(?:New\s+)?\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})$'
                 with: ""
+      # TODO: remove this line-break workaround once stashapp/stash#591 is fixed
+      Details:
+        selector: >-
+          $region/$text[count(ancestor-or-self::p) > count($top/ancestor::p)
+          or count($before/descendant-or-self::p) > 0
+          or count($top/preceding-sibling::node()[1][self::p] | $top/preceding-sibling::node()[2][self::p]$gap1
+          | $top/preceding-sibling::node()[3][self::p]$gap1$gap2 | $top/preceding-sibling::node()[4][self::p]$gap1$gap2$gap3) > 0
+          or count(ancestor-or-self::node()/preceding-sibling::br) - count($top/ancestor-or-self::node()/preceding-sibling::br) >= 2
+          or count($top/preceding-sibling::node()[1][self::br] | $top/preceding-sibling::node()[2][self::br]$gap1
+          | $top/preceding-sibling::node()[3][self::br]$gap1$gap2 | $top/preceding-sibling::node()[4][self::br]$gap1$gap2$gap3) >= 2
+          or count($before/br$trailing | $before/*$trailing/br$trailing | $before/*$trailing/*$trailing/br$trailing) >= 2
+          or (count(ancestor-or-self::node()/preceding-sibling::br) - count($top/ancestor-or-self::node()/preceding-sibling::br) >= 1
+          or count($before/br$trailing | $before/*$trailing/br$trailing | $before/*$trailing/*$trailing/br$trailing) >= 1)
+          and count($top/preceding-sibling::node()[1][self::br] | $top/preceding-sibling::node()[2][self::br]$gap1
+          | $top/preceding-sibling::node()[3][self::br]$gap1$gap2 | $top/preceding-sibling::node()[4][self::br]$gap1$gap2$gap3) >= 1
+          or count(ancestor-or-self::node()/preceding-sibling::br) - count($top/ancestor-or-self::node()/preceding-sibling::br) >= 1
+          and count($before/br$trailing | $before/*$trailing/br$trailing | $before/*$trailing/*$trailing/br$trailing) >= 1]
+          | $description/@style
+          | $region/$text[count(ancestor-or-self::node()/preceding-sibling::br) - count($top/ancestor-or-self::node()/preceding-sibling::br) >= 1
+          or count($top/preceding-sibling::node()[1][self::br] | $top/preceding-sibling::node()[2][self::br]$gap1
+          | $top/preceding-sibling::node()[3][self::br]$gap1$gap2 | $top/preceding-sibling::node()[4][self::br]$gap1$gap2$gap3) >= 1
+          or count($before/br$trailing | $before/*$trailing/br$trailing | $before/*$trailing/*$trailing/br$trailing) >= 1
+          or count(ancestor-or-self::div) > count($top/ancestor::div)
+          or count(ancestor-or-self::h2) > count($top/ancestor::h2)
+          or count(ancestor-or-self::h3) > count($top/ancestor::h3)
+          or count($before/descendant-or-self::div | $before/descendant-or-self::h2 | $before/descendant-or-self::h3) > 0
+          or count(ancestor-or-self::node()/preceding-sibling::hr) - count($top/ancestor-or-self::node()/preceding-sibling::hr) >= 1
+          or count($top/preceding-sibling::node()[1][self::hr] | $top/preceding-sibling::node()[2][self::hr]$gap1
+          | $top/preceding-sibling::node()[3][self::hr]$gap1$gap2 | $top/preceding-sibling::node()[4][self::hr]$gap1$gap2$gap3) >= 1]
+          | //div[@class="album-details"]/@class
+          | $region/$text
+          | //meta[@name="twitter:card"]/@name
+          | $region
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const nodes = value.split("\n");
+              const cut = (marker) => nodes.splice(0, nodes.indexOf(marker) + 1).slice(0, -1);
+              const lists = [cut("border:0px solid red;"), cut("album-details"), cut("twitter:card")];
+              const full = nodes.join("\u0001");
+              const separators = ["\n\n", "\n"];
+              const merge = (position, taken) => {
+                const gap = full.slice(position).match(/^[\s\u0001]*/)[0];
+                const start = position + gap.length;
+                if (start >= full.length) return "";
+                for (let i = 0; i < lists.length; i++) {
+                  const text = lists[i][taken[i]];
+                  if (text === undefined || !full.startsWith(text, start)) continue;
+                  const rest = merge(start + text.length, taken.map((n, j) => (j === i ? n + 1 : n)));
+                  if (rest === null) continue;
+                  const separator = separators[i] || (gap.includes("\u0001") ? "\n\n" : gap);
+                  return (position ? separator : "") + text + rest;
+                }
+                return null;
+              };
+              return merge(0, [0, 0, 0]) || nodes.filter(Boolean).join("\n\n");
       Date:
         # Some sites put the date at the end of the title ("... New 12/17/26"), on the first line of the
         # description ("November 27th, 2026") or in a "Date of Production: 03/24/2010" line
@@ -141,50 +191,52 @@ xPathScrapers:
           | $description[contains(., "Date of Production:")]
           | $description/following-sibling::*[contains(., "Date of Production:")]
         postProcess:
-          - replace:
-              # keep the first date as "month/day/year"
-              - regex: '(?s)^.*?(?:(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})(?:st|nd|rd|th)?, (\d{4})|\b(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})).*$'
-                with: "${1}${4}/${2}${5}/${3}${6}"
-              - regex: '/(\d{2})$'
-                with: "/20$1"
-              - regex: '^January/'
-                with: '1/'
-              - regex: '^February/'
-                with: '2/'
-              - regex: '^March/'
-                with: '3/'
-              - regex: '^April/'
-                with: '4/'
-              - regex: '^May/'
-                with: '5/'
-              - regex: '^June/'
-                with: '6/'
-              - regex: '^July/'
-                with: '7/'
-              - regex: '^August/'
-                with: '8/'
-              - regex: '^September/'
-                with: '9/'
-              - regex: '^October/'
-                with: '10/'
-              - regex: '^November/'
-                with: '11/'
-              - regex: '^December/'
-                with: '12/'
-          - parseDate: 1/2/2006
+          # keep the first date as "month/day/year"
+          - javascript: |
+              const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+              const m = value.match(new RegExp(`(${months.join("|")}) (\\d{1,2})(?:st|nd|rd|th)?, (\\d{4})|\\b(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4}|\\d{2})`));
+              if (!m) return "";
+              const [month, day, year] = m[1] ? [months.indexOf(m[1]) + 1, m[2], m[3]] : [m[4], m[5], m[6]];
+              const pad = (n) => ("0" + n).slice(-2);
+              return `${year.length === 2 ? "20" + year : year}-${pad(month)}-${pad(day)}`;
       Image:
-        selector: //meta[@name="twitter:image"]/@content
+        selector: >-
+          //meta[@name="twitter:image"]/@content
+          | //a[contains(@href, "/previews/photos/")]/@href
+          | //a[starts-with(@href, "http")][contains(@href, "/x-new/")]/@href
+        concat: "\n"
         postProcess:
-          - replace:
-              - regex: " "
-                with: "%20"
+          - javascript: |
+              const parts = value.split("\n");
+              const thumbnail = parts.find((p) => /^https?:\/\/[^/]+\/x\/users\//.test(p));
+              const sample = parts.find((p) => p.startsWith("/x/users/") && !p.startsWith("/x/users/annisbondage/"));
+              const site = parts.map((p) => p.match(/^https?:\/\/[^/]+(?=\/x-new\/)/)).find(Boolean);
+              const image = sample && site ? site[0] + sample : thumbnail;
+              return image ? image.replace(/ /g, "%20") : "";
+      URLs:
+        selector: >-
+          //a[starts-with(@href, "https://bsky.app/intent/compose")]/@href
+          | //a[starts-with(@href, "http")][contains(@href, "/x-new/")]/@href
+          | //a[contains(@href, "set=") or contains(@href, "setID=")]/@href
+        concat: "\n"
+        postProcess:
+          - javascript: |
+              const parts = value.split("\n");
+              const share = parts.find((p) => p.startsWith("https://bsky.app/"));
+              const shared = share && decodeURIComponent(share.replace(/\+/g, " ")).match(/https?:\/\/\S+\/x-new\/new-set\.php\?\S+/);
+              if (shared) return shared[0];
+              const site = parts.map((p) => p.match(/^(https?:\/\/([^/]+))\/x-new\/([^/?]+)\//)).find(Boolean);
+              const id = parts.map((p) => p.match(/[?&]set(?:ID)?=(\d+)/i)).find(Boolean);
+              if (!site || !id) return "";
+              const user = site[2].endsWith("xsiteability.com") ? `&user=${site[3]}` : "";
+              return `${site[1]}/x-new/new-set.php?setid=${id[1]}${user}`;
       Studio:
         Name:
           # images are served from https://xsiteability.com/x/users/<site>/
           selector: //meta[@name="twitter:image"]/@content
           postProcess:
             - replace:
-                - regex: '^.*/x/users/([^/]+)/.*$'
+                - regex: "^.*/x/users/([^/]+)/.*$"
                   with: "$1"
             - map:
                 4tomiko: "4Tomiko"
