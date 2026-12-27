@@ -2,7 +2,8 @@ name: BondageJunkies
 sceneByURL:
   - action: scrapeXPath
     url:
-      - bondagejunkies.com/updates
+      # per-update pages (bondagejunkies.com/2000) and update searches (bondagejunkies.com/updates?s=2000)
+      - bondagejunkies.com/
     scraper: sceneScraper
 
 xPathScrapers:
@@ -42,7 +43,8 @@ xPathScrapers:
           fixed: Bondage Junkies
       Image:
         # the first image can be the "new" badge, and the stills on the page are 320x180
-        selector: //div[@id="wide-content"]//img[contains(@src, "/images/preview/")]/@src
+        # per-update pages also have a "more like this" section with other updates' previews
+        selector: //div[@id="wide-content"]//img[contains(@src, "/images/preview/")][not(ancestor::a[@class="morelike-card"])]/@src
         postProcess:
           - replace:
               - regex: -(sm|lg)-\d+\.jpg$
@@ -50,12 +52,10 @@ xPathScrapers:
               - regex: ^
                 with: https://bondagejunkies.com
       URLs:
-        # there are no per-update pages, the site links to an update by searching for its number
-        # a search can return several updates, so only the first one's links are taken
         selector: >-
           //p[@class="byliner"][not(preceding::p[@class="byliner"])]/text()[1] |
           //div[@id="wide-content"]//a[@class="updatebtn"][contains(@href, "clips4sale.com")][count(preceding::p[@class="byliner"])=1]/@href
         postProcess:
           - replace:
               - regex: ^#(\d+).*
-                with: https://bondagejunkies.com/updates?s=$1
+                with: https://bondagejunkies.com/$1
