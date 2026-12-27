@@ -1,5 +1,6 @@
 import base64
 import io
+import json
 import re
 import sys
 from email.utils import parsedate_to_datetime
@@ -15,15 +16,13 @@ import requests
 from lxml import html
 from PIL import Image
 
-HEADERS = {"User-Agent": "Mozilla/5.0"}
-
 
 def clean(text: str) -> str:
     return re.sub(r"\s+", " ", text.replace("\xa0", " ")).strip()
 
 
 def get(url: str) -> requests.Response:
-    response = requests.get(url, headers=HEADERS, timeout=30)
+    response = requests.get(url, timeout=30)
     response.raise_for_status()
     return response
 
@@ -38,11 +37,11 @@ def upload_date(image_urls: list[str]) -> str | None:
     dates = []
     for image_url in image_urls:
         try:
-            response = requests.head(image_url, headers=HEADERS, timeout=30, allow_redirects=True)
+            response = requests.head(image_url, timeout=30, allow_redirects=True)
             response.raise_for_status()
             if modified := response.headers.get("Last-Modified"):
                 dates.append(parsedate_to_datetime(modified))
-        except Exception as e:
+        except (requests.RequestException, ValueError, TypeError) as e:
             log.warning(f"Could not get a date from {image_url}: {e}")
     return min(dates).strftime("%Y-%m-%d") if dates else None
 
@@ -53,7 +52,9 @@ def stitch_cover(strip_urls: list[str]) -> str | None:
     download them and join them into one image
     """
     try:
-        strips = [Image.open(io.BytesIO(get(u).content)).convert("RGB") for u in strip_urls]
+        strips = [
+            Image.open(io.BytesIO(get(u).content)).convert("RGB") for u in strip_urls
+        ]
         width = max(s.width for s in strips)
         cover = Image.new("RGB", (width, sum(s.height for s in strips)))
         y = 0
@@ -63,7 +64,7 @@ def stitch_cover(strip_urls: list[str]) -> str | None:
         buffer = io.BytesIO()
         cover.save(buffer, "JPEG", quality=92)
         return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()
-    except Exception as e:
+    except (requests.RequestException, OSError, ValueError) as e:
         log.warning(f"Could not stitch the cover image: {e}")
         return None
 
@@ -72,40 +73,53 @@ def scene_from_url(url: str) -> ScrapedScene:
     tree = html.fromstring(get(url).content)
 
     page_title = clean(" ".join(tree.xpath("//title/text()")))
-    session = (m.group(1) if (m := re.search(r"Session\s+(\d+)", page_title)) else None)
+    session = m.group(1) if (m := re.search(r"Session\s+(\d+)", page_title)) else None
 
     info = tree.xpath('//td[contains(@class, "updateTxt")]')
     info = info[0] if info else None
 
-    scene: ScrapedScene = {"urls": [url], "studio": {"name": "Brutal Tops"}}
+    scene: ScrapedScene = {
+        "urls": [f"http://www.brutaltops.com/fhg{session}.php" if session else url],
+        "studio": {"name": "Brutal Tops", "parent": {"name": "CMNM.net"}},
+    }
 
     title = ""
     if info is not None:
         texts = [t for t in info.xpath(".//text()") if t.strip()]
         title = clean(texts[0]).strip('"') if texts else ""
     if session:
-        scene["code"] = f"Session {session}"
+        scene["code"] = session
     if title or session:
         scene["title"] = title or f"Session {session}"
 
     if info is not None:
         paragraphs = [
             clean(t)
-            for t in info.xpath('.//span[contains(@style, "text-align: justify")]//text()')
+            for t in info.xpath(
+                './/span[contains(@style, "text-align: justify")]//text()'
+            )
         ]
         if details := "\n\n".join(p for p in paragraphs if p):
             scene["details"] = details
 
-        tags = clean(" : ".join(info.xpath('.//span[contains(@style, "#F00")]//text()[normalize-space()]')))
+        tags = clean(
+            " : ".join(
+                info.xpath(
+                    './/span[contains(@style, "#F00")]//text()[normalize-space()]'
+                )
+            )
+        )
         if tag_names := [t.strip() for t in tags.split(":") if t.strip()]:
             scene["tags"] = [{"name": t} for t in tag_names]
 
-    tops = tree.xpath('//td[contains(@class, "titleTxt")][span[contains(., "TOP")]]/span[last()]/text()')
+    tops = tree.xpath(
+        '//td[contains(@class, "titleTxt")][span[contains(., "TOP")]]/span[last()]/text()'
+    )
     if tops:
-        names = re.sub(r"^\s*TOPS?:\s*", "", clean(tops[-1]), flags=re.I)
+        names = re.sub(r"^\s*TOPS?:\s*", "", clean(tops[-1]), flags=re.IGNORECASE)
         scene["performers"] = [
             {"name": n.strip()}
-            for n in re.split(r"\s+(?:&|and)\s+", names, flags=re.I)
+            for n in re.split(r"\s+(?:&|and)\s+", names, flags=re.IGNORECASE)
             if n.strip()
         ]
 
@@ -131,13 +145,10 @@ def scene_from_url(url: str) -> ScrapedScene:
 
 if __name__ == "__main__":
     op, args = scraper_args()
-    result = None
     match op, args:
         case "scene-by-url", {"url": url} if url:
             result = scene_from_url(url)
         case _:
             log.error(f"Not implemented: {op}")
             sys.exit(1)
-    import json
-
     print(json.dumps(result))
