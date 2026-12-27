@@ -1,5 +1,23 @@
 name: e621
 # fork of danbooru
+sceneByFragment:
+  action: scrapeJson
+  scraper: postScraper
+  queryURL: "{filename}"
+  queryURLReplace:
+    filename:
+      - regex: '(.*)(\..*)'
+        with: "https://e621.net/posts.json?md5=$1&mode=extended"
+
+imageByFragment:
+  action: scrapeJson
+  scraper: postScraper
+  queryURL: "{checksum}"
+  queryURLReplace:
+    checksum:
+      - regex: '^'
+        with: "https://e621.net/posts.json?mode=extended&md5="
+
 sceneByURL:
   - action: scrapeJson
     url: &urls
@@ -23,6 +41,18 @@ imageByURL:
         - regex: .+/posts/(\d+).*
           with: https://e621.net/posts/$1.json?mode=extended
 
+galleryByURL:
+  - action: scrapeJson
+    url:
+      - https://e621.net/pools/
+      - https://e926.net/pools/
+    scraper: poolScraper
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: '(https:\/\/.+\/pools)\/(\d+)(?:(\?.+)|(\#.+)|(\/.+))?'
+          with: "$1.json?search[id]=$2&mode=extended"
+
 jsonScrapers:
   postScraper:
     image:
@@ -38,9 +68,58 @@ jsonScrapers:
       Studio: &artist
         Name: tags.artist.#(!="avoid_posting")#|#(!="conditional_dnp")#|#(!%"*_warning")#|#(!="unknown_artist")#|#(!="unknown_artist_signature")#|#(!="anonymous_artist")#|#(!="third-party_edit")#|0
       Tags: &tags_general
-        Name: tags.general
-      URLs: &source sources
-      Details: &description description
+        Name: 
+          selector: "{tags.general,tags.copyright,tags.species,tags.meta,tags.lore}.@values.@flatten"
+      URLs: &source
+        selector: "{id,sources}.@values.@flatten"
+        concat: ','
+        postProcess:
+        - replace:
+          - regex: '^'
+            with: "https://e621.net/posts/"
+        split:  ','
+      Details: &description
+        selector: description
+        postProcess:
+        - replace:
+          - regex: "h[1-6]\\."
+            with: "$1"
+        - replace:
+          - regex: "\"([^\"]+)\":(https?://\\S+)"
+            with: "$1 ($2)"
+          - regex: "\"([^\"]+)\":\\[(https?://[^\\]]+)\\]"
+            with: "$1 ($2)"
+          
+          - regex: "\\[\\[(https?://[^\\]|]+)\\|([^\\]]+)\\]\\]"
+            with: "$2 ($1)"
+          
+          - regex: "\\[\\[(https?://[^\\]]+)\\]\\]"
+            with: "$1"
+          
+          - regex: "\\[(https?://[^\\]]+)\\]"
+            with: "$1"
+        - replace:
+          - regex: "\\[\\[([^\\]|]+)\\|([^\\]]+)\\]\\]"
+            with: "$2"
+      
+          - regex: "\\[\\[([^\\]]+)\\]\\]"
+            with: "$1"
+      
+          - regex: "\\{\\{([^}]+)\\}\\}"
+            with: "$1"
+        - replace:
+          - regex: '\[(?:/?)[^\]]+\]'
+            with: ""
+        - replace:
+          - regex: "\\n{3,}"
+            with: "\n\n"
+      
+          - regex: "[ \\t]+\\n"
+            with: "\n"
+      Code: &code
+        selector: id
+      Photographer: &photographer
+        selector: uploader_name
     scene:
       Date: *date
       Performers: *character
@@ -48,6 +127,37 @@ jsonScrapers:
       Tags: *tags_general
       URLs: *source
       Details: *description
+      Code: *code
+      Director: *photographer
+      
+  poolScraper:
+    gallery:
+      Code:
+        selector: 0.id
+      Title:
+        selector: 0.name
+        postProcess:
+          - replace:
+            - regex: '_'
+              with: " "
+      Date:
+        selector: 0.created_at
+        postProcess:
+          - replace:
+            - regex: "T.+"
+              with: ""
+          - parseDate: 2006-01-02
+      Details:
+        selector: 0.description
+        postProcess:
+          - replace:
+            - regex: 'h\d\.'
+              with: ""
+          - replace:
+            - regex: '\[(.*?)\]'
+              with: ""
+      Photographer:
+        selector: 0.creator_name
 
 # TODO: take these credentials from scraper settings once Stash supports them, see https://github.com/stashapp/stash/issues/4433
 driver:
