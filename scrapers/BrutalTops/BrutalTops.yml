@@ -1,0 +1,11 @@
+name: Brutal Tops
+# requires: py_common
+sceneByURL:
+  - action: script
+    url:
+      - brutaltops.com/fhg
+    script:
+      - python3
+      - BrutalTops.py
+      - scene-by-url
+# Last Updated December 23, 2026
