@@ -21,7 +21,7 @@ sceneByURL:
     queryURLReplace:
       url:
         - regex: '(https:\/\/.+\/posts\/)(\d+)(?:(\?.+)|(\#.+)|(\/.+))?'
-          with: "$1$2.json"
+          with: "$1$2.json?only=id,created_at,source,tag_string_character,tag_string_artist,tag_string_general,uploader[name]"
 
 imageByURL:
   - action: scrapeJson
@@ -31,7 +31,7 @@ imageByURL:
     queryURLReplace:
       url:
         - regex: '(https:\/\/.+\/posts\/)(\d+)(?:(\?.+)|(\#.+)|(\/.+))?'
-          with: "$1$2.json"
+          with: "$1$2.json?only=id,created_at,source,tag_string_character,tag_string_artist,tag_string_general,uploader[name]"
 
 sceneByFragment: &fragmentScraper
   action: scrapeJson
@@ -39,12 +39,12 @@ sceneByFragment: &fragmentScraper
   queryURLReplace:
     filename:
       - regex: "^danbooru_(\\d+)_.*$"
-        with: "https://danbooru.donmai.us/posts/$1.json#"
+        with: "https://danbooru.donmai.us/posts/$1.json?only=id,created_at,source,tag_string_character,tag_string_artist,tag_string_general,uploader[name]#"
       - regex: "^[^#]*$"
         with: ""
     checksum:
       - regex: "^(.+)$"
-        with: "https://danbooru.donmai.us/posts.json?md5=$1"
+        with: "https://danbooru.donmai.us/posts.json?md5=$1&only=id,created_at,source,tag_string_character,tag_string_artist,tag_string_general,uploader[name]"
   scraper: postScraper
 imageByFragment: *fragmentScraper
 
@@ -74,10 +74,8 @@ jsonScrapers:
           - replace:
               - regex: ^(\d+)$
                 with: https://danbooru.donmai.us/posts/$1
-      Code: &code
-        selector: id
-      Photographer: &photographer
-        selector: uploader_id
+      Code: &code id
+      Photographer: &uploader uploader.name
     scene:
       Date: *date
       Performers: *performers
@@ -85,7 +83,7 @@ jsonScrapers:
       Tags: *tag_string
       URLs: *source
       Code: *code
-      Director: *photographer
+      Director: *uploader
 
 # TODO: take these credentials from scraper settings once Stash supports them, see https://github.com/stashapp/stash/issues/4433
 driver:
