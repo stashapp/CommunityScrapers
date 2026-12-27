@@ -4,7 +4,8 @@ import os
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from typing import Any
 
 from py_common import log
@@ -39,7 +40,10 @@ CREATOR_URL_RE = re.compile(
 SHA256_RE = re.compile(r"(?<![0-9a-f])([0-9a-f]{64})(?![0-9a-f])", re.IGNORECASE)
 MENTION_RE = re.compile(r"(?<![\w@])@([A-Za-z0-9_.-]{3,})")
 
-NETWORKS = {"onlyfans": ("OnlyFans", "https://onlyfans.com"), "fansly": ("Fansly", "https://fansly.com")}
+NETWORKS = {
+    "onlyfans": ("OnlyFans", "https://onlyfans.com"),
+    "fansly": ("Fansly", "https://fansly.com"),
+}
 GENDERS: dict[str, Gender] = {
     "woman": "FEMALE",
     "man": "MALE",
@@ -49,7 +53,9 @@ GENDERS: dict[str, Gender] = {
 }
 
 session = requests.Session()
-session.headers.update({"User-Agent": "stash-scraper/1.0", "Accept": "application/json"})
+session.headers.update(
+    {"User-Agent": "stash-scraper/1.0", "Accept": "application/json"}
+)
 
 
 def get(path: str, **kwargs: Any) -> requests.Response:
@@ -57,7 +63,18 @@ def get(path: str, **kwargs: Any) -> requests.Response:
         res = session.get(f"{API}/{path}", timeout=20, **kwargs)
         if res.status_code != 429:
             return res
-        wait = min(float(res.headers.get("Retry-After") or 2**attempt), 30)
+        retry_after = res.headers.get("Retry-After") or ""
+        try:
+            wait = (
+                float(retry_after)
+                if retry_after.isdigit()
+                else (
+                    parsedate_to_datetime(retry_after) - datetime.now(UTC)
+                ).total_seconds()
+            )
+        except (TypeError, ValueError):
+            wait = 2**attempt
+        wait = min(max(wait, 1), 30)
         log.debug(f"Rate limited, retrying {path} in {wait}s")
         time.sleep(wait)
     return res
@@ -82,7 +99,9 @@ def creator_page_url(service: str, creator_id: str) -> str:
     return f"{SITE}/creators/{service}/{creator_id}"
 
 
-def post_urls(service: str, creator_id: str, kind: str, post_id: str, username: str) -> list[str]:
+def post_urls(
+    service: str, creator_id: str, kind: str, post_id: str, username: str
+) -> list[str]:
     urls = [f"{SITE}/creators/{service}/{creator_id}/{kind}/{post_id}"]
     if kind == "post":
         match service:
@@ -104,11 +123,14 @@ def to_studio(service: str, username: str) -> ScrapedStudio:
 
 def to_performer(service: str, creator_id: str, profile: dict) -> ScrapedPerformer:
     username = profile["name"]
+    display_name = (profile.get("displayName") or "").strip() or username
     performer: ScrapedPerformer = {
-        "name": username,
+        "name": display_name,
         "urls": [creator_url(service, username), creator_page_url(service, creator_id)],
         "image": f"{IMG}/creator/{service}/{creator_id}/avatar.webp",
     }
+    if display_name != username:
+        performer["aliases"] = username
     if gender := GENDERS.get(profile.get("gender") or ""):
         performer["gender"] = gender
     if tags := [
@@ -120,14 +142,18 @@ def to_performer(service: str, creator_id: str, profile: dict) -> ScrapedPerform
     return performer
 
 
-def mentioned_performers(service: str, text: str, exclude: str) -> list[ScrapedPerformer]:
+def mentioned_performers(
+    service: str, text: str, exclude: str
+) -> list[ScrapedPerformer]:
     seen = {exclude.lower()}
     performers = []
     for handle in MENTION_RE.findall(text):
         handle = handle.rstrip(".")
         if handle.lower() not in seen:
             seen.add(handle.lower())
-            performers.append(ScrapedPerformer(name=handle, urls=[creator_url(service, handle)]))
+            performers.append(
+                ScrapedPerformer(name=handle, urls=[creator_url(service, handle)])
+            )
     return performers
 
 
@@ -153,12 +179,20 @@ def tag_name(tag: Any) -> str | None:
     match tag:
         case str():
             return tag
-        case {"name": str() as name} | {"label": str() as name} | {"slug": str() as name}:
+        case (
+            {"name": str() as name} | {"label": str() as name} | {"slug": str() as name}
+        ):
             return name
     return None
 
 
-def to_scraped_scene(service: str, creator_id: str, kind: str, post_id: str, target_sha: str | None = None) -> ScrapedScene | None:
+def to_scraped_scene(
+    service: str,
+    creator_id: str,
+    kind: str,
+    post_id: str,
+    target_sha: str | None = None,
+) -> ScrapedScene | None:
     if not (post := api(f"{service}/user/{creator_id}/{kind}/{post_id}")):
         return None
     profile = api(f"{service}/user/{creator_id}/profile") or {}
@@ -166,14 +200,22 @@ def to_scraped_scene(service: str, creator_id: str, kind: str, post_id: str, tar
 
     caption = post.get("caption") or ""
     date = (
-        datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+        datetime.fromtimestamp(ts, tz=UTC).strftime("%Y-%m-%d")
         if (ts := dig(post, ("published", "added")))
         else None
     )
-    title = (post.get("title") or "").strip() or title_from_caption(caption) or f"{username} - {date or post_id}"
+    title = (
+        (post.get("title") or "").strip()
+        or title_from_caption(caption)
+        or f"{username} - {date or post_id}"
+    )
 
     unlocked = [a for a in post.get("attachments") or [] if not a.get("locked")]
-    target = next((a for a in unlocked if a.get("sha256") == target_sha), None) if target_sha else None
+    target = (
+        next((a for a in unlocked if a.get("sha256") == target_sha), None)
+        if target_sha
+        else None
+    )
     if target and len(unlocked) > 1:
         title += f" ({unlocked.index(target) + 1}/{len(unlocked)})"
 
@@ -182,13 +224,18 @@ def to_scraped_scene(service: str, creator_id: str, kind: str, post_id: str, tar
         "details": caption,
         "urls": post_urls(service, creator_id, kind, post_id, username),
         "studio": to_studio(service, username),
-        "performers": [to_performer(service, creator_id, profile), *mentioned_performers(service, caption, username)],
+        "performers": [
+            to_performer(service, creator_id, profile),
+            *mentioned_performers(service, caption, username),
+        ],
     }
     if date:
         scene["date"] = date
     if kind == "post":  # DM ids are cum.st-internal UUIDs, not platform post ids
         scene["code"] = post_id
-    if tags := [ScrapedTag(name=n) for t in post.get("tags") or [] if (n := tag_name(t))]:
+    if tags := [
+        ScrapedTag(name=n) for t in post.get("tags") or [] if (n := tag_name(t))
+    ]:
         scene["tags"] = tags
     if image := attachment_image(target or (unlocked[0] if unlocked else {})):
         scene["image"] = image
@@ -200,27 +247,17 @@ def performer_by_name(name: str) -> list[PerformerSearchResult]:
     if not res.ok:
         log.error(f"API error {res.status_code} searching creators for {name}")
         return []
-    results: list[PerformerSearchResult] = []
-    for creator in res.json().get("creators") or []:
-        service = creator.get("service")
-        creator_id = creator.get("id")
-        creator_name = creator.get("name") or creator.get("displayName")
-        if service in NETWORKS and creator_id and creator_name:
-            result: dict[str, Any] = {
-                "name": creator_name,
-                "urls": [creator_page_url(service, str(creator_id))],
-                "image": f"{IMG}/creator/{service}/{creator_id}/avatar.webp",
-            }
-            if gender := GENDERS.get(creator.get("gender") or ""):
-                result["gender"] = gender
-            if tags := [
-                ScrapedTag(name=tag.replace("-", " ").replace("_", " "))
-                for tag in creator.get("creatorTags") or []
-                if isinstance(tag, str) and tag
-            ]:
-                result["tags"] = tags
-            results.append(result)  # type: ignore[arg-type]
-    return results
+    return [
+        PerformerSearchResult(
+            name=(creator.get("displayName") or "").strip() or username,
+            urls=[creator_page_url(service, str(creator_id))],
+            disambiguation=f"{username} ({NETWORKS[service][0]})",
+        )
+        for creator in res.json().get("creators") or []
+        if (service := creator.get("service")) in NETWORKS
+        and (creator_id := creator.get("id"))
+        and (username := creator.get("name"))
+    ]
 
 
 def performer_from_url(url: str) -> ScrapedPerformer | None:
@@ -254,7 +291,13 @@ def from_hash(sha: str) -> ScrapedScene | None:
         log.info(f"No cum.st match for sha256 {sha}")
         return None
     hit = matches[0]
-    return to_scraped_scene(hit["service"], hit["creatorId"], hit.get("kind", "post"), hit["ownerId"], target_sha=sha)
+    return to_scraped_scene(
+        hit["service"],
+        hit["creatorId"],
+        hit.get("kind", "post"),
+        hit["ownerId"],
+        target_sha=sha,
+    )
 
 
 def sha256_of(path: str) -> str:
