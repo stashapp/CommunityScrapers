@@ -55,6 +55,19 @@ def scrape_file(path):
         scene["performers"] = [{"name": artist}]
         scene["studio"] = {"name": artist}
 
+    tag_source = metadata_insensitive.get("keywords") or metadata_insensitive.get("genre")
+    if tag_source:
+        tags = []
+        seen = set()
+        for part in tag_source.replace(";", ",").split(","):
+            name = part.strip()
+            key = name.lower()
+            if name and key not in seen:
+                seen.add(key)
+                tags.append({"name": name})
+        if tags:
+            scene["tags"] = tags
+
     return scene
 
 
