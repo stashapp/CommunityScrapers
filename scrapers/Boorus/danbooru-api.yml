@@ -74,12 +74,18 @@ jsonScrapers:
           - replace:
               - regex: ^(\d+)$
                 with: https://danbooru.donmai.us/posts/$1
+      Code: &code
+        selector: id
+      Photographer: &photographer
+        selector: uploader_id
     scene:
       Date: *date
       Performers: *performers
       Studio: *artist
       Tags: *tag_string
       URLs: *source
+      Code: *code
+      Director: *photographer
 
 # TODO: take these credentials from scraper settings once Stash supports them, see https://github.com/stashapp/stash/issues/4433
 driver:
