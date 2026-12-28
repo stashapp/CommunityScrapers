@@ -156,7 +156,7 @@ def video_scene(video_id: str) -> ScrapedScene | None:
     scene["performers"] = to_performers(video.get("participated_models", []))
     gallery_title = gallery.get("title_en") or gallery.get("title")
     if (scene_title := video.get("title_en") or video.get("title")) and gallery_title:
-        scene["title"] = f"{gallery_title}: {scene_title}"
+        scene["title"] = f"{gallery_title} - {scene_title}"
     if main := next((t for t in video.get("thumbnails", []) if t.get("is_main")), None):
         scene["image"] = (
             f"{IMAGE_URL}/images_videothumbnails/backup/{main.get('file_name', '')}"
