@@ -11,7 +11,12 @@ xPathScrapers:
       Details: //div[@class="description"]/p
       Performers:
         Name: //div[@class="actors"]//a[contains(@class,"actor")]//p[@class="name"]
-      Image: //meta[@property="og:image"]/@content
+      Image:
+        selector: //div[@class="poster"]//img/@data-src
+        postProcess:
+          - replace:
+              - regex: _1_[0-9_]*rs_[0-9a-f]+
+                with: ""
       Studio:
         Name:
           fixed: LifeSelector
