@@ -95,13 +95,17 @@ xPathScrapers:
   sceneScraper:
     scene:
       Title: //h1
-      Details: //p[contains(@class, "my-text")]
+      Details:
+        selector: //p[contains(@class, "my-text")]
+        postProcess:
+          - javascript: |
+              return value.replace(/([\p{Ll}\d)][.!?…]["”]?)(?=\p{Lu})/gu, "$1 ");
       URLs: &url //link[@rel="alternate" and @hreflang="en"]/@href
       Date: &date
         selector: //script[@type="application/ld+json"]/text()
         postProcess:
           - replace:
-              - regex: .*"datePublished"\s*:\s*"([^"]+)".*
+              - regex: .*"(?:datePublished|uploadDate)"\s*:\s*"(\d{4}-\d{2}-\d{2})[^"]*".*
                 with: $1
       Image:
         # contentUrl is the ~40MB mp4, thumbnailUrl is the cover
