@@ -127,17 +127,14 @@ def shoot_scene(gallery: dict[str, Any], url: str) -> ScrapedScene:
     return scene
 
 
-def chapter_date(gallery_id: str, chapter_id: Any) -> str | None:
-    "Trailers are released in their own chapter, days before the rest of the shoot"
+def find_chapter(gallery_id: str, chapter_id: Any) -> dict[str, Any] | None:
+    """
+    Chapters carry each video's own description and release date: trailers come out
+    days before the rest of the shoot, and compilation shoots like the Advent Calendar
+    only have a generic description on the gallery itself
+    """
     chapters = api(f"galleries/{gallery_id}/chapters") or []
-    return next(
-        (
-            to_date(c.get("available_since"))
-            for c in chapters
-            if str(c.get("id")) == str(chapter_id)
-        ),
-        None,
-    )
+    return next((c for c in chapters if str(c.get("id")) == str(chapter_id)), None)
 
 
 def video_scene(video_id: str) -> ScrapedScene | None:
@@ -161,8 +158,11 @@ def video_scene(video_id: str) -> ScrapedScene | None:
         scene["image"] = (
             f"{IMAGE_URL}/images_videothumbnails/backup/{main.get('file_name', '')}"
         )
-    if date := chapter_date(gallery_id, video.get("gallery_chapter_id")):
-        scene["date"] = date
+    if chapter := find_chapter(gallery_id, video.get("gallery_chapter_id")):
+        if date := to_date(chapter.get("available_since")):
+            scene["date"] = date
+        if details := clean_text(chapter.get("description_en")):
+            scene["details"] = details
     if (duration := video.get("duration")) and str(duration).isdigit():
         scene["duration"] = int(duration)
     return scene
