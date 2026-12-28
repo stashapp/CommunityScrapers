@@ -1,7 +1,6 @@
+import base64
 import json
-import re
 import sys
-from pathlib import Path
 
 try:
     from py_common import log
@@ -13,19 +12,9 @@ except ModuleNotFoundError:
     )
     sys.exit()
 
-MAX_TITLE_LENGTH = 25
+import requests  # installed by py_common.graphql if it was missing
 
-
-def scene_screenshot(scene_id):
-    query = """
-    query FindScene($id: ID!) {
-        findScene(id: $id) {
-            paths { screenshot }
-        }
-    }
-    """
-    result = graphql.callGraphQL(query, {"id": str(scene_id)}) or {}
-    return ((result.get("findScene") or {}).get("paths") or {}).get("screenshot")
+CONNECTION_HELP = "⚠ Can't connect to Stash: check url and api_key in py_common/config.ini"
 
 
 def find_performers(name):
@@ -52,21 +41,32 @@ def performer_scenes(performer_id):
     query FindScenes($filter: FindFilterType, $scene_filter: SceneFilterType) {
         findScenes(filter: $filter, scene_filter: $scene_filter) {
             scenes {
-                id
-                title
-                files { path }
                 paths { screenshot }
             }
         }
     }
     """
     variables = {
-        "filter": {"page": 1, "per_page": 20, "sort": "id", "direction": "DESC"},
+        "filter": {"page": 1, "per_page": -1, "sort": "id", "direction": "DESC"},
         "scene_filter": {
             "performers": {"value": [str(performer_id)], "modifier": "INCLUDES_ALL"}
         },
     }
     return (graphql.callGraphQL(query, variables) or {}).get("findScenes")
+
+
+def download_image(session, url):
+    # Return the image itself instead of its URL: Stash downloads image URLs without
+    # credentials when saving, which fails when it is password protected
+    try:
+        response = session.get(url, timeout=30)
+        response.raise_for_status()
+    except requests.RequestException as e:
+        log.warning(f"Could not download {url}: {e}")
+        return None
+
+    content_type = response.headers["Content-Type"]
+    return f"data:{content_type};base64,{base64.b64encode(response.content).decode()}"
 
 
 def announce_result_to_stash(result):
@@ -105,63 +105,51 @@ if performer_name is None:
 else:
     performer_name = str(performer_name)
 
-regex_obj_parse_name_with_scene = re.compile(
-    r"(.*?) - Scene (\d+)\. (.*)", re.IGNORECASE | re.MULTILINE)
-
-parsed_name = regex_obj_parse_name_with_scene.search(performer_name)
-
-
-if parsed_name:
-    # scene id already available, get scene directly
-    performer_name = parsed_name.group(1)
-    scene_id = parsed_name.group(2)
-    log.debug(f"Using scene {scene_id} to get performer image")
-    screenshot = scene_screenshot(scene_id)
-    performer = {'Name': performer_name,
-                 'Image': screenshot,
-                 'Images': [screenshot]}
-    announce_result_to_stash(performer)
-else:
-    # search for scenes with the performer
-
-    # first find the id of the performer
+# first find the id of the performer
+try:
     performers_data = find_performers(performer_name)
-    performer_data = None
-    if performers_data is None or performers_data['count'] < 1:
-        announce_result_to_stash(None)
-    elif performers_data['count'] > 1:
+except requests.RequestException as e:
+    log.error(f"Could not connect to Stash: {e}")
+    performers_data = None
+
+if performers_data is None and 'query' in sys.argv:
+    announce_result_to_stash([{'Name': CONNECTION_HELP}])
+
+performer_data = None
+if performers_data is None or performers_data['count'] < 1:
+    announce_result_to_stash(None)
+elif performers_data['count'] > 1:
+    for performers_data_element in performers_data['performers']:
+        if str(performers_data_element['name']).lower().strip() == performer_name.lower().strip():
+            performer_data = performers_data_element
+            break
+    if performer_data is None:
+        # No match found by looking into the names, let's loop again and match with the aliases
         for performers_data_element in performers_data['performers']:
-            if str(performers_data_element['name']).lower().strip() == performer_name.lower().strip():
+            if performer_name.lower().strip() in str(performers_data_element['alias_list']).lower().strip():
                 performer_data = performers_data_element
                 break
-        if performer_data is None:
-            # No match found by looking into the names, let's loop again and match with the aliases
-            for performers_data_element in performers_data['performers']:
-                if performer_name.lower().strip() in str(performers_data_element['alias_list']).lower().strip():
-                    performer_data = performers_data_element
-                    break
-    else:
-        performer_data = performers_data['performers'][0]
+else:
+    performer_data = performers_data['performers'][0]
 
-    if performer_data is None or 'id' not in performer_data or int(performer_data['id']) < 0:
-        announce_result_to_stash(None)
+if performer_data is None or 'id' not in performer_data or int(performer_data['id']) < 0:
+    announce_result_to_stash(None)
 
-    # get all scenes with the performer
-    scenes_data = performer_scenes(performer_data['id'])
+if 'query' in sys.argv:
+    # only one result: picking it fetches the images of all scenes below
+    announce_result_to_stash([{'Name': performer_data['name']}])
 
-    image_candidates = []
+# get all scenes with the performer
+scenes_data = performer_scenes(performer_data['id']) or {'scenes': []}
+
+images = []
+with requests.Session() as session:
+    session.headers['ApiKey'] = graphql.config.api_key
     for scene in scenes_data['scenes']:
         if 'paths' in scene and 'screenshot' in scene['paths'] and len(scene['paths']['screenshot']) > 0:
-            if 'query' in sys.argv:
-                scene_title = scene.get("title")
-                if not scene_title and scene["files"]:
-                    scene_title = Path(scene["files"][0]["path"]).name
-                scene_title = scene_title or ""
-                image_candidates.append(
-                    {
-                        'Name': f'{performer_name} - Scene {scene["id"]}. {scene_title[0:MAX_TITLE_LENGTH]}',
-                        'Image': scene['paths']['screenshot'],
-                        'Images': [scene['paths']['screenshot']]
-                    }
-                )
-    announce_result_to_stash(image_candidates)
+            image = download_image(session, scene['paths']['screenshot'])
+            if image:
+                images.append(image)
+
+log.debug(f"Found {len(images)} scene covers for {performer_data['name']}")
+announce_result_to_stash({'Name': performer_data['name'], 'Images': images} if images else None)
