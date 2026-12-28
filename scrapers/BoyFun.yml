@@ -29,7 +29,7 @@ xPathScrapers:
         selector: //div[@class="tour-detail-description-body"]
         postProcess:
           - javascript: |
-              return value.replace(/([\p{Ll}\d)][.!?…]["”]?)(?=\p{Lu})/gu, "$1\n\n");
+              return value.replace(/([\p{Ll}\d)][.!?…]["”]?)(?=\p{Lu})/gu, "$1 ");
       Tags:
         Name: //p[contains(@class, "tour-detail-attributes")]/a
       Performers:
