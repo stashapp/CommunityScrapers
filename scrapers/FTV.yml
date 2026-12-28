@@ -29,8 +29,8 @@ xPathScrapers:
           - replace:
               # MagazinePortrait images are named tourup so we
               # can't blindly replace 'touru'
-              - regex: touru\.
-                with: episode.
+              - regex: /[^/]*touru(p?)(-\d+)?\.jpg$
+                with: /episode$1.jpg
       Studio:
         Name:
           selector: //title
