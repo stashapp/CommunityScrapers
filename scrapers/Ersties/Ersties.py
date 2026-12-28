@@ -137,6 +137,12 @@ def find_chapter(gallery_id: str, chapter_id: Any) -> dict[str, Any] | None:
     return next((c for c in chapters if str(c.get("id")) == str(chapter_id)), None)
 
 
+def is_cast_list(title: str, models: list[dict[str, Any]]) -> bool:
+    "Compilation shoots like the Advent Calendar title each video after its cast"
+    names = {m.get("name_en") for m in models}
+    return bool(names) and set(re.split(r", | & ", title)) == names
+
+
 def video_scene(video_id: str) -> ScrapedScene | None:
     if not (video := api(f"videos/{video_id}")):
         return None
@@ -150,19 +156,23 @@ def video_scene(video_id: str) -> ScrapedScene | None:
     scene = shoot_scene(gallery, url)
     scene["code"] = str(video.get("id", ""))
     scene["tags"] = [{"name": t.get("name_en", "")} for t in video.get("tags", [])]
-    scene["performers"] = to_performers(video.get("participated_models", []))
+    models = video.get("participated_models", [])
+    scene["performers"] = to_performers(models)
+    chapter = find_chapter(gallery_id, video.get("gallery_chapter_id")) or {}
+    scene_title = video.get("title_en") or video.get("title")
+    if scene_title and is_cast_list(scene_title, models):
+        scene_title = chapter.get("name_en") or scene_title
     gallery_title = gallery.get("title_en") or gallery.get("title")
-    if (scene_title := video.get("title_en") or video.get("title")) and gallery_title:
+    if scene_title and gallery_title:
         scene["title"] = f"{gallery_title} - {scene_title}"
     if main := next((t for t in video.get("thumbnails", []) if t.get("is_main")), None):
         scene["image"] = (
             f"{IMAGE_URL}/images_videothumbnails/backup/{main.get('file_name', '')}"
         )
-    if chapter := find_chapter(gallery_id, video.get("gallery_chapter_id")):
-        if date := to_date(chapter.get("available_since")):
-            scene["date"] = date
-        if details := clean_text(chapter.get("description_en")):
-            scene["details"] = details
+    if date := to_date(chapter.get("available_since")):
+        scene["date"] = date
+    if details := clean_text(chapter.get("description_en")):
+        scene["details"] = details
     if (duration := video.get("duration")) and str(duration).isdigit():
         scene["duration"] = int(duration)
     return scene
