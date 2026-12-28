@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess as sp
 import sys
 from datetime import datetime
@@ -54,22 +55,14 @@ def scrape_file(path):
     if artist := metadata_insensitive.get("artist"):
         scene["performers"] = [{"name": artist}]
         scene["studio"] = {"name": artist}
-    
-    if keywords := metadata_insensitive.get("keywords"):
-        scene["tags"] = [{"name": tag} for tag in str(keywords).split(",")]
 
-    tag_source = metadata_insensitive.get("keywords") or metadata_insensitive.get("genre")
-    if tag_source:
-        tags = []
-        seen = set()
-        for part in tag_source.replace(";", ",").split(","):
-            name = part.strip()
-            key = name.lower()
-            if name and key not in seen:
-                seen.add(key)
-                tags.append({"name": name})
-        if tags:
-            scene["tags"] = tags
+    tags: dict[str, str] = {}
+    for field in ("keywords", "genre"):
+        for part in re.split(r"[,;]", metadata_insensitive.get(field, "")):
+            if name := part.strip():
+                tags.setdefault(name.lower(), name)
+    if tags:
+        scene["tags"] = [{"name": name} for name in tags.values()]
 
     return scene
 
