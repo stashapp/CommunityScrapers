@@ -1,8 +1,8 @@
 # requires: py_common
 name: "Vixen Media Group"
-sceneByURL:
+galleryByURL:
   - action: script
-    url:
+    url: &urls
       - blacked.com/videos
       - blackedraw.com/videos
       - deeper.com/videos
@@ -12,6 +12,19 @@ sceneByURL:
       - tushyraw.com/videos
       - vixen.com/videos
       - wifey.com/videos
+    script:
+      - python
+      - vixenNetwork.py
+      - gallery-by-url
+galleryByFragment:
+  action: script
+  script:
+    - python
+    - vixenNetwork.py
+    - gallery-by-fragment
+sceneByURL:
+  - action: script
+    url: *urls
     script:
       - python
       - vixenNetwork.py

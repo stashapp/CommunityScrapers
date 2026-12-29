@@ -2,15 +2,18 @@ import difflib
 import json
 import re
 import sys
-from typing import Any
+from collections.abc import Callable
+from typing import Any, TypeVar
 from urllib.parse import urlparse
 
 from py_common import log
 from py_common.config import get_config
 from py_common.graphql import callGraphQL
 from py_common.proxy import stash_requests
-from py_common.types import ScrapedScene
+from py_common.types import ScrapedGallery, ScrapedScene
 from py_common.util import dig, is_own_url, scraper_args
+
+T = TypeVar("T")
 
 config = get_config(
     default="""
@@ -154,7 +157,25 @@ def to_scene(video: dict[str, Any], site: str, image: str | None) -> ScrapedScen
     return scene
 
 
-def scene_from_url(url: str, scene_id: str | None = None) -> ScrapedScene | None:
+def to_gallery(scene: ScrapedScene) -> ScrapedGallery:
+    gallery: ScrapedGallery = {
+        "title": scene["title"],
+        "code": scene["code"],
+        "urls": scene["urls"],
+        "studio": scene["studio"],
+    }
+    if details := scene.get("details"):
+        gallery["details"] = details
+    if date := scene.get("date"):
+        gallery["date"] = date
+    if performers := scene.get("performers"):
+        gallery["performers"] = performers
+    if tags := scene.get("tags"):
+        gallery["tags"] = tags
+    return gallery
+
+
+def fetch_video(url: str) -> tuple[str, dict[str, Any]] | None:
     if not (parsed := site_and_slug(url)):
         log.error(f"Not a Vixen Media Group scene URL: {url}")
         return None
@@ -166,6 +187,21 @@ def scene_from_url(url: str, scene_id: str | None = None) -> ScrapedScene | None
     ):
         log.error(f"No scene found for {url}")
         return None
+    return site, video
+
+
+def gallery_from_url(url: str) -> ScrapedGallery | None:
+    # Photo sets have no pages of their own: they're listed on their scene's page
+    if not (fetched := fetch_video(url)):
+        return None
+    site, video = fetched
+    return to_gallery(to_scene(video, site, None))
+
+
+def scene_from_url(url: str, scene_id: str | None = None) -> ScrapedScene | None:
+    if not (fetched := fetch_video(url)):
+        return None
+    site, video = fetched
     image = largest_image(dig(video, "images", "poster"))
     scene = to_scene(video, site, image and upgrade_image(image))
     if scene_id and config.scrape_markers:
@@ -207,10 +243,12 @@ def scene_search(query: str) -> list[ScrapedScene]:
     ]
 
 
-def scene_from_fragment(fragment: dict[str, Any]) -> ScrapedScene | None:
+def from_fragment(
+    fragment: dict[str, Any], scrape: Callable[[str], T | None]
+) -> T | None:
     for url in fragment.get("urls") or []:
-        if is_own_url(url) and (scene := scene_from_url(url, fragment.get("id"))):
-            return scene
+        if is_own_url(url) and (result := scrape(url)):
+            return result
     if not (title := fragment.get("title")):
         log.error("Need a scene URL or title to scrape this fragment")
         return None
@@ -222,7 +260,7 @@ def scene_from_fragment(fragment: dict[str, Any]) -> ScrapedScene | None:
 
     best = max(scene_search(f"${title}"), key=similarity, default=None)
     if best and similarity(best) >= config.minimum_similarity:
-        return scene_from_url(best["urls"][0], fragment.get("id"))
+        return scrape(best["urls"][0])
     log.error(f"No scene matching '{title}'")
     return None
 
@@ -280,7 +318,13 @@ if __name__ == "__main__":
         case "scene-by-name", {"name": name} if name:
             result = scene_search(name)
         case "scene-by-fragment" | "scene-by-query-fragment", args:
-            result = scene_from_fragment(args)
+            result = from_fragment(
+                args, lambda url: scene_from_url(url, args.get("id"))
+            )
+        case "gallery-by-url", {"url": url} if url:
+            result = gallery_from_url(url)
+        case "gallery-by-fragment", args:
+            result = from_fragment(args, gallery_from_url)
         case _:
             log.error(f"Operation: {op}, arguments: {json.dumps(args)}")
             sys.exit(1)
