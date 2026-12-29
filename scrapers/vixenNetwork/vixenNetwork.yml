@@ -16,6 +16,21 @@ galleryByURL:
       - python
       - vixenNetwork.py
       - gallery-by-url
+  - action: script
+    url:
+      - blacked.com/pictureset
+      - blackedraw.com/pictureset
+      - deeper.com/pictureset
+      - milfy.com/pictureset
+      - slayed.com/pictureset
+      - tushy.com/pictureset
+      - tushyraw.com/pictureset
+      - vixen.com/pictureset
+      - wifey.com/pictureset
+    script:
+      - python
+      - vixenNetwork.py
+      - gallery-by-url
 galleryByFragment:
   action: script
   script:

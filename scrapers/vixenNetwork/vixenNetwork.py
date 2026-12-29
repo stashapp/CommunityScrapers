@@ -107,7 +107,12 @@ def call_api(site: str, query: str, variables: dict[str, Any], referer: str) -> 
 def site_and_slug(url: str) -> tuple[str, str] | None:
     host = (urlparse(url).hostname or "").split(".")
     path = urlparse(url).path.rstrip("/").split("/")
-    if len(host) > 1 and host[-2] in SITES and len(path) > 2 and path[-2] == "videos":
+    if (
+        len(host) > 1
+        and host[-2] in SITES
+        and len(path) > 2
+        and path[-2] in ("videos", "pictureset")
+    ):
         return host[-2], path[-1]
     return None
 
@@ -191,11 +196,16 @@ def fetch_video(url: str) -> tuple[str, dict[str, Any]] | None:
 
 
 def gallery_from_url(url: str) -> ScrapedGallery | None:
-    # Photo sets have no pages of their own: they're listed on their scene's page
+    # A photo set shares its scene's slug, and its own page is members-only
     if not (fetched := fetch_video(url)):
         return None
     site, video = fetched
-    return to_gallery(to_scene(video, site, None))
+    gallery = to_gallery(to_scene(video, site, None))
+    gallery["urls"] = [
+        f"https://members.{site}.com/pictureset/{video['slug']}",
+        *gallery["urls"],
+    ]
+    return gallery
 
 
 def scene_from_url(url: str, scene_id: str | None = None) -> ScrapedScene | None:
