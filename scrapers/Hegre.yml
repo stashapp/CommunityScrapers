@@ -55,11 +55,11 @@ xPathScrapers:
     scene:
       Title: //a[@class='open-in-content-overlay']/@title
       Date:
-        selector: //a[@class='open-in-content-overlay']//div[@class='details']/span[last()]/text()
-        postProcess:
+        selector: //a[@class='open-in-content-overlay']//div[@class='details']/span[last()]
+        postProcess: &searchDate
           - replace:
-              - regex: (st|nd|rd|th)
-                with: ""
+              - regex: (\d)(st|nd|rd|th)
+                with: $1
           - parseDate: Jan 2, 2006
       URLs:
         selector: //a[@class='open-in-content-overlay']/@href
@@ -75,6 +75,19 @@ xPathScrapers:
     scene:
       Title: //meta[@property="og:title"]/@content
       URLs: //link[@hreflang="x-default"]/@href
+      Date:
+        selector: //link[@hreflang="x-default"]/@href
+        postProcess:
+          - replace:
+              - regex: ^.*/([^/?#]+).*$
+                with: $1
+              - regex: "-"
+                with: "+"
+              - regex: ^(.+)$
+                with: https://www.hegre.com/?q=$1&types=Film&locale=en
+          - subScraper: &searchResultDate
+              selector: //div[@id="search-results-wrapper"]/div[contains(@class,"item")]/a[translate(substring-after(substring-after(@href, "/"), "/"), "-", "+") = substring-before(substring-after(//link[@hreflang="en"]/@href, "?q="), "&")]/div[@class="details"]/span[last()]
+              postProcess: *searchDate
       Details:
         selector: |
           //div[contains(@class,"film-subtitle")]/text()
@@ -90,11 +103,11 @@ xPathScrapers:
       Performers:
         Name: $actor/@title
         URLs:
-          selector: $actor//a/@href
+          selector: $actor/@href
           postProcess:
             - replace:
                 - regex: ^
-                  with: https://hegre.com
+                  with: https://www.hegre.com
 
   galleryScraper:
     common:
@@ -102,9 +115,16 @@ xPathScrapers:
     gallery:
       Title: //div[@class="record-toolbar clearfix"]//h1
       Date:
-        selector: //span[@class="date"]/text()
+        selector: //link[@hreflang="x-default"]/@href
         postProcess:
-          - parseDate: January 2, 2006
+          - replace:
+              - regex: ^.*/([^/?#]+).*$
+                with: $1
+              - regex: "-"
+                with: "+"
+              - regex: ^(.+)$
+                with: https://www.hegre.com/?q=$1&types=Gallery&locale=en
+          - subScraper: *searchResultDate
       Studio:
         Name:
           fixed: Hegre
@@ -113,11 +133,11 @@ xPathScrapers:
       Performers:
         Name: $actor/@title
         URLs:
-          selector: $actor//a/@href
+          selector: $actor/@href
           postProcess:
             - replace:
                 - regex: ^
-                  with: https://hegre.com
+                  with: https://www.hegre.com
 
   performerSearch:
     performer:
@@ -132,7 +152,7 @@ xPathScrapers:
   performerScraper:
     # Not much, but better than nothing, since most of the performers just have forenames
     performer:
-      Name: //span[@class="label"][contains(text(),"Name")]/following-sibling::span/text()
+      Name: //span[@class="label"][contains(text(),"Name")]/following-sibling::span
       Gender:
         fixed: Female
       Birthdate:
@@ -142,20 +162,20 @@ xPathScrapers:
               - regex: ^
                 with: "01 "
           - parseDate: 02 January, 2006
-      Country: //span[@class="label"][contains(text(),"Country")]/following-sibling::span/text()
+      Country: //span[@class="label"][contains(text(),"Country")]/following-sibling::span
       Height:
-        selector: //span[@class="label"][contains(text(),"Height")]/following-sibling::span/text()
+        selector: //span[@class="label"][contains(text(),"Height")]/following-sibling::span
         postProcess:
           - replace:
               - regex: cm
                 with: ""
       Weight:
-        selector: //span[@class="label"][contains(text(),"Weight")]/following-sibling::span/text()
+        selector: //span[@class="label"][contains(text(),"Weight")]/following-sibling::span
         postProcess:
           - replace:
               - regex: kg
                 with: ""
-      Image:
+      Images:
         selector: //div[@class="details"]//img/@src
         # Newer models allow for 1440x
         postProcess:
@@ -165,5 +185,3 @@ xPathScrapers:
       Details:
         selector: //div[@class="description translated-text"]//child::text()
         concat: "\n\n"
-      Tags:
-        Name: //div[contains(@class,"details")]//div[contains(@class,"current-tags")]//a[contains(@class,"tag")]/text()
