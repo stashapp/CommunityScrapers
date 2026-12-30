@@ -3,10 +3,13 @@ name: SexMex
 sceneByURL: &byUrl
   - action: scrapeXPath
     url:
-      - exposedlatinas.com/tour/updates
       - sexmex.xxx/tour/updates
-      - transqueens.com/tour/updates
     scraper: sexmex
+  - action: scrapeXPath
+    url:
+      - exposedlatinas.com/tour/updates
+      - transqueens.com/tour/updates
+    scraper: legacy
 sceneByName:
   action: scrapeXPath
   queryURL: "https://sexmex.xxx/tour/search.php?query={}"
@@ -37,7 +40,8 @@ xPathScrapers:
       Image: $scene//img/@src
   sexmex:
     common:
-      $jsonld: //script[@type="application/ld+json" and contains(., "uploadDate") and contains(., "contentUrl")]
+      $jsonld: //script[@type="application/ld+json" and contains(., "uploadDate")]
+      $scenePage: //div[@class="panel-body"]
     scene:
       Title:
         &title # ExposedLatinas and TransQueens still use the old layout so we keep both selectors
@@ -49,7 +53,7 @@ xPathScrapers:
               - regex: \s*\..*
                 with: ""
       URLs: &url
-        selector: //link[@rel="canonical"]/@href | //base[not(//link[@rel="canonical"])]/@href | //option[@selected][not(//link[@rel="canonical"])]/@value
+        selector: //link[@rel="canonical"][$scenePage]/@href | //base[not(//link[@rel="canonical"])][$scenePage]/@href | //option[@selected][not(//link[@rel="canonical"])][$scenePage]/@value
         concat: "/"
         postProcess:
           - replace:
@@ -57,12 +61,7 @@ xPathScrapers:
                 with: tour
               - regex: \?.*$
                 with: ""
-      Code: &code
-        selector: $jsonld
-        postProcess:
-          - replace:
-              - regex: .*"contentUrl":"[^"]*/trailers/([^."]+)\.mp4".*
-                with: $1
+      Code: &code //button[@data-scene]/@data-scene
       Date: &date
         selector: $jsonld
         postProcess:
@@ -73,11 +72,19 @@ xPathScrapers:
       Details: &details //div[@class="panel-body"]/p[not(@class)]
       Tags: &tags
         Name:
-          selector: //meta[@name="keywords"]/@content
+          selector: //meta[@name="keywords"][$scenePage][@content != "Transqueens, The best transsexual porn"]/@content | //div[@class="panel-body"]/p[@class="cptn-model"]/a
+          concat: "|"
           postProcess:
-            - replace:
-                - regex: ", "
-                  with: ","
+            - javascript: |
+                const parts = value.split("|");
+                const norm = (s) =>
+                  s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+Id\s+\d+$/i, "").trim().toLowerCase();
+                const performers = new Set(parts.map(norm));
+                return parts[0]
+                  .split(",")
+                  .map((t) => t.trim())
+                  .filter((t) => t && !t.endsWith("...") && !performers.has(norm(t)))
+                  .join(",");
           split: ","
       Performers: &performers
         Name:
@@ -89,19 +96,62 @@ xPathScrapers:
                 }
       Studio: &studio
         Name:
-          selector: //base/@href
+          selector: //base[$scenePage]/@href
           postProcess:
             - map:
                 https://exposedlatinas.com/tour/: Exposed Latinas
                 https://sexmex.xxx/tour/: Sex Mex
                 https://transqueens.com/tour/: Trans Queens
-      Image: //video[@id="vid1"]/@poster
+      Image: &image //video[@id="vid1"]/@poster
 
     gallery:
       Title: *title
       URLs: *url
       Code: *code
       Date: *date
+      Details: *details
+      Tags: *tags
+      Performers: *performers
+      Studio: *studio
+
+  legacy:
+    common:
+      $scenePage: //div[@class="panel-body"]
+    scene:
+      Title: *title
+      URLs: *url
+      Code: &legacyCode
+        selector: //video[@id="vid1"]/source/@src
+        postProcess:
+          - replace:
+              - regex: ^.*/trailers/([^/.]+)\.mp4.*$
+                with: $1
+      Date: &legacyDate
+        selector: //link[@rel="canonical"][$scenePage]/@href | //base[not(//link[@rel="canonical"])][$scenePage]/@href | //option[@selected][not(//link[@rel="canonical"])][$scenePage]/@value
+        concat: "/"
+        postProcess:
+          - replace:
+              - regex: tour/+tour
+                with: tour
+              - regex: \?.*$
+                with: ""
+              - regex: ^(https?://[^/]+/tour/)updates/([^/]+)\.html$
+                with: ${1}search.php?query=${2}-her
+          - subScraper:
+              selector: //div[@data-setid][concat("search.php?query=", substring-before(substring-after(.//a[contains(@href, "/updates/")]/@href, "/updates/"), ".html"), "-her") = //li[contains(@class, "active")]/a/@href or concat("search.php?query=", substring-before(substring-after(.//a[contains(@href, "/updates/")]/@href, "/updates/"), ".html"), "-her&lang=0") = substring-after(//link[@rel="canonical"]/@href, "/tour/")]//p[contains(@class, "scene-date")]
+              postProcess:
+                - parseDate: 01/02/2006
+      Details: *details
+      Tags: *tags
+      Performers: *performers
+      Studio: *studio
+      Image: *image
+
+    gallery:
+      Title: *title
+      URLs: *url
+      Code: *legacyCode
+      Date: *legacyDate
       Details: *details
       Tags: *tags
       Performers: *performers
