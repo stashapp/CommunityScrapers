@@ -1,0 +1,18 @@
+name: Wank It Now
+# requires: py_common, KBProductions
+sceneByURL:
+  - action: script
+    url:
+      - wankitnow.com/videos
+    script:
+      - python
+      - WankItNow.py
+      - scene-by-url
+performerByURL:
+  - action: script
+    url:
+      - wankitnow.com/models
+    script:
+      - python
+      - WankItNow.py
+      - performer-by-url

@@ -1,0 +1,20 @@
+name: PurgatoryX
+# requires: py_common, KBProductions
+# scrapes: Heaven, Hell, PurgatoryX
+sceneByURL:
+  - action: script
+    url:
+      - purgatoryx.com/episodes
+      - purgatoryx.com/view
+    script:
+      - python
+      - PurgatoryX.py
+      - scene-by-url
+performerByURL:
+  - action: script
+    url:
+      - purgatoryx.com/models
+    script:
+      - python
+      - PurgatoryX.py
+      - performer-by-url

@@ -43,7 +43,6 @@ Scraper has been tested on 2026-10-02
 | GoGo World Porn       | https://gogoworldporn.com/videos/milf-timeout-yums-court                                                                          |
 | Got Filled            | https://www.gotfilled.com/videos/alyssia-elizabeth-share-the-cock                                                                 |
 | HardWerk              | https://hardwerk.com/films/session-derek-kage-victor-ray-bella-blu-summer-col-yhivi                                               |
-| Hoby Buchanon         | https://hobybuchanon.com/updates/harley-king-is-a-new-and-improved-slut                                                           |
 | Homo Emo              | https://www.emonetwork.com/videos/caught-with-a-tasty-big-one?scene_code=he0234_joshbensan_prestonandrews                         |
 | Homo Scene            | https://www.emonetwork.com/videos/preston-loves-to-show-off-his-wanking-technique?scene_code=hs0006_prestonandrews                |
 | Inked POV             | https://inkedpov.com/scenes/pool-side-hook-up-with-brenna                                                                         |
@@ -63,7 +62,6 @@ Scraper has been tested on 2026-10-02
 | LucidFlix             | https://lucidflix.com/episodes/primal-episode-1-cheetah                                                                           |
 | Luke CooperX          | https://lukecooperx.com/videos/hot-fucking-natural-amateur-in-car                                                                 |
 | Macho Factory         | https://machofactory.com/scenes/a-greedy-neighbor-seduces-viktor-rom-and-he-gives-him-his-well-deserved-big-cock                  |
-| MadBros               | https://madbrosx.com/video/colombian-slut-smashed-hard-in-a-parking-lot-for-scratching-my-friends-car                             |
 | MariskaX              | https://tour.mariskax.com/view/33259/fucking-the-tourists-in-the-bar                                                              |
 | Mean Feet Fetish      | https://meanfeetfetish.com/videos/annoyed-giantess-eats-you                                                                       |
 | Milflicious           | https://milflicious.com/videos/working-out-my-stepmom-london-rivers-pussy-after-the-gym                                           |
@@ -72,7 +70,6 @@ Scraper has been tested on 2026-10-02
 | Nikki Zee             | https://nikkizee.com/scenes/strap-battle-2026-blake-jones-vs-nikki-zee                                                            |
 | Nylon Perv            | https://nylonperv.com/videos/sweet-latina-doll-face-fucked-and-facialed                                                           |
 | Nympho                | https://tour.nympho.com/scenes/all-fucks-given-with-aubry-and-ali                                                                 |
-| NYSeed                | https://www.nyseedxxx.com/video/in-the-heights-hounds--p-3                                                                        |
 | Pascals Sub Sluts     | https://www.pascalssubsluts.com/videos/sandra-flame-returns#5081                                                                  |
 | PassionPOV            | https://passionpov.com/videos/lemonades-freckled-fantasy                                                                          |
 | Pervect               | https://pervect.com/scenes/pervectly-filthy-anal-sluts                                                                            |
@@ -89,7 +86,6 @@ Scraper has been tested on 2026-10-02
 | Sexy Modern Bull      | https://sexymodernbull.com/videos/curves-to-die-for                                                                               |
 | She's Brand New       | https://tour.shesbrandnew.com/scenes/8740/xmas-classic-series-special-delivery                                                    |
 | SheHerGirls           | https://shehergirls.com/videos/flower-delivery-takes-a-wicked-turn                                                                |
-| Suck This Dick        | https://hobybuchanon.com/suck-this-dick/marley-madden-sloppy-deepthroat-blowjob-3                                                 |
 | Swallowed             | https://tour.swallowed.com/scenes/iris-wants-her-mouth-filled                                                                     |
 | Teach Twinks          | https://www.gaylifenetwork.com/videos/interview-with-bisexual-nate-kennedy?scene_code=ttint040_natekennedy                        |
 | The ArtemiXXX         | https://theartemixxx.com/videos/sophia-takes-it-all-ft-sophia-isabella                                                            |
@@ -104,14 +100,11 @@ Scraper has been tested on 2026-10-02
 | TWM Porn Vault        | https://tour.topwebmodels.com/scenes/twm-porn-vault-jenaveve-jolie-1                                                              |
 | Upskirt Jerk          | https://upskirtjerk.com/videos/ready-and-naughty                                                                                  |
 | VRHush                | https://www.vrhush.com/scenes/the-right-tool-70584                                                                                |
-| Wank It Now           | https://wankitnow.com/videos/freaky-fun                                                                                           |
 | Xful                  | https://xful.com/videos/asian-slut                                                                                                |
 | XXX Tryout            | https://xxxtryout.com/videos/isis-love-and-monique                                                                                |
 | Yes Girlz             | https://yesgirlz.com/scenes/pink-lingerie-pussy-play-and-fuck-fest                                                                |
 | Yummy Couple          | https://yummycouple.com/videos/gym-hottie-wants-all-your-cum                                                                      |
 | Z-Filmz               | https://z-filmz-originals.com/videos/morea-black-gets-cum-on-her-glasses                                                          |
-| Heaven                | https://tour.purgatoryx.com/episodes/genie-wishes-e1                                                                              |
-| Hell                  | https://tour.purgatoryx.com/episodes/kinky-in-law                                                                                 |
 | Beddable Boys         | https://beddableboys.com/videos/tory-mason-jacks-off-in-a-tent?scene_code=bb188_torymason                                         |
 | Best Bareback         | https://bestbareback.com/videos/hot-young-perfect-couple?scene_code=bbb_george_phil01                                             |
 | InMelanin             | https://inmelanin.com/videos/real-love-naomi-foxxx-and-peter-fitzwell                                                             |

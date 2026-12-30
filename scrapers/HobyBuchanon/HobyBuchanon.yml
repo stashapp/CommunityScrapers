@@ -1,0 +1,26 @@
+name: Hoby Buchanon
+# requires: py_common, KBProductions
+# scrapes: Hoby Buchanon, Suck This Dick
+sceneByURL:
+  - action: script
+    url:
+      - hobybuchanon.com/behind-the-scenes
+      - hobybuchanon.com/suck-this-dick
+      - hobybuchanon.com/updates
+      - suckthisdick.com/videos
+    script:
+      - python
+      - HobyBuchanon.py
+      - scene-by-url
+performerByURL:
+  - action: script
+    url:
+      # /models redirects to /hobyshotties
+      - hobybuchanon.com/models
+      - hobybuchanon.com/hobyshotties
+      - suckthisdick.com/models
+      - suckthisdick.com/performers
+    script:
+      - python
+      - HobyBuchanon.py
+      - performer-by-url

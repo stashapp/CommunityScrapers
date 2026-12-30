@@ -4,7 +4,7 @@ import sys
 import urllib.parse
 from pathlib import PureWindowsPath
 
-from KBProductions.KBProductions import (
+from KBProductions.scrape import (
     clean_url,
     fetch_page_props,
     scrape_performer,

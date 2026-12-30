@@ -4,7 +4,6 @@ import re
 import sys
 import urllib.parse
 from html.parser import HTMLParser
-from unicodedata import normalize
 
 from py_common import log
 from py_common.deps import ensure_requirements
@@ -91,7 +90,6 @@ studio_map = {
     "lucidflix.com": "LucidFlix",
     "lukecooperx.com": "Luke CooperX",
     "machofactory.com": "Macho Factory",
-    "madbros-stream.b-cdn.net": "MadBros",
     "mariskax.com": "MariskaX",
     "meanfeetfetish.com": "Mean Feet Fetish",
     "milflicious.com": "Milflicious",
@@ -122,6 +120,7 @@ studio_map = {
     "shesbrandnew.com": "She's Brand New",
     "shehergirls.com": "SheHerGirls",
     "sidechick.com": "SIDECHICK",
+    "stdhbn.paysite.com": "Suck This Dick",
     "suckthisdick.com": "Suck This Dick",
     "swallowed.com": "Swallowed",
     "teachtwinks.com": "Teach Twinks",
@@ -147,7 +146,6 @@ studio_map = {
     "yesgirlz.com": "Yes Girlz",
     "yummycouple.com": "Yummy Couple",
     "z-filmz-originals.com": "Z-Filmz",
-    "api.nyseedxxx.com": "NYSeed",
 }
 
 # Sub-brands whose `site_domain` doesn't resolve: their scenes and models
@@ -168,6 +166,8 @@ NO_SITE_OF_THEIR_OWN = {
     "premium-nickmarxx.com",
     "seska.paysite.com",
     "slutwife.labelladx.com",
+    "stdhbn.paysite.com",
+    "suckthisdick.com",
     "toughlove.toughlovex.com",
     "topwebmodels-interviews.com",
     "twm-porn-vault.com",
@@ -209,7 +209,6 @@ def tour_url(url: str) -> str:
         "mariskax",
         "poundedpetite",
         "povperv",
-        "purgatoryx",
         "seska",
         "swallowed",
         "shesbrandnew",
@@ -228,12 +227,6 @@ def follow_legacy_redirect(url: str) -> str:
     if re.match(r"https?://[^/]*baretwinks\.com/bare-twinks-watch/", url):
         return requests.head(url, allow_redirects=True).url
     return url
-
-
-def fix_url(url: str) -> str:
-    url = url.replace("suckthisdick.com", "hobybuchanon.com")
-    url = url.replace("api.nyseedxxx.com", "nyseedxxx.com")
-    return tour_url(url)
 
 
 PARAGRAPH, LINE = "\f", "\v"
@@ -282,7 +275,7 @@ def strip_tags(markup: str, page_url: str) -> str:
     # Some sites escape their markup, which would otherwise come out as visible tags
     s.feed(html.unescape(markup).replace("\r\n", "\n"))
     s.close()
-    return normalize("NFKD", s.get_data()).strip()
+    return s.get_data().strip()
 
 
 def fetch_page_props(url: str) -> dict | None:
@@ -316,7 +309,11 @@ def site_url(site: str, page_url: str) -> str:
 
 
 def make_performer_url(slug: str, site: str, page_url: str) -> str:
-    paths = {"jamie-young.com": "girls", "pascalssubsluts.com": "sluts"}
+    paths = {
+        "jamie-young.com": "girls",
+        "pascalssubsluts.com": "sluts",
+        "stdhbn.paysite.com": "performers",
+    }
     path = paths.get(site, "models")
     return f"{site_url(site, page_url)}/{path}/{slug}"
 
@@ -327,8 +324,6 @@ def get_studio(site: str, page_url: str) -> ScrapedStudio:
         "name": name,
         "urls": [site_url(site, page_url)],
     }
-    if name == "Suck This Dick":
-        studio["parent"] = get_studio("hobybuchanon.com", page_url)
     return studio
 
 
@@ -545,19 +540,11 @@ def to_scraped_scene_from_content(raw_scene: dict, page_url: str) -> ScrapedScen
         ]
     if tags := raw_scene.get("tags"):
         # add fixed tag "Virtual Reality" for VR studios
-        if site in ("vrhush.com") and "Virtual Reality" not in tags:
+        if site == "vrhush.com" and "Virtual Reality" not in tags:
             tags.append("Virtual Reality")
         scene["tags"] = [{"name": x} for x in tags]
 
     scene["studio"] = get_studio(site, page_url)
-    # PurgatoryX splits its catalogue into "Heaven" and "Hell" series, tagged
-    # as such; StashDB models them as child studios of PurgatoryX
-    if site == "purgatoryx.com" and (
-        series := next(
-            (t for t in raw_scene.get("tags", []) if t in ("Heaven", "Hell")), None
-        )
-    ):
-        scene["studio"] = {"name": series, "parent": get_studio(site, page_url)}
 
     # trailer seems to give the best quality image (2024/08/28)
     # trailer_screencap is what's shown on most sites
@@ -593,63 +580,24 @@ def to_scraped_scene_from_content(raw_scene: dict, page_url: str) -> ScrapedScen
     return scene
 
 
-def to_scraped_scene_from_video(raw_scene: dict, page_url: str) -> ScrapedScene:
-    # A different format is in the wild that uses the "video" element in the JSON provided in the script
-    # This format uses a different structure than the "content" element that most sites employ.
-    # Currently only NYSeed and MadBros use this format, and their performer sub-objects
-    # already differ (NYSeed has username/gender, MadBros doesn't), so this section may be
-    # under rapid revision as more sites become known
-    site = urllib.parse.urlparse(raw_scene["thumbnail"]["url"]).netloc
-    scene: ScrapedScene = {}
-
-    if title := (raw_scene.get("title") or "").strip():
-        scene["title"] = title
-    if date := raw_scene.get("createdAt"):
-        scene["date"] = date[:10].replace("/", "-")
-    if details := strip_tags(raw_scene.get("description") or "", page_url):
-        scene["details"] = details
-    if scene_id := dig(raw_scene, ("id", "_id")):
-        scene["code"] = str(scene_id)
-    if duration := to_seconds(raw_scene.get("duration")) or to_seconds(
-        dig(raw_scene, "video", "duration")
-    ):
-        scene["duration"] = duration
-    if models := raw_scene.get("performers"):
-        scene["performers"] = [
-            ScrapedPerformer(name=x["name"], image=x["avatar"]) for x in models
-        ]
-    if tags := raw_scene.get("categories"):
-        scene["tags"] = [{"name": x["name"]} for x in tags]
-
-    studio = get_studio(site, page_url)
-    # The thumbnail CDN host used to identify the studio isn't a real, browsable
-    # site URL - use the domain the scene was actually requested from instead
-    studio["urls"] = [f"https://{urllib.parse.urlparse(page_url).netloc}"]
-    scene["studio"] = studio
-    scene["image"] = raw_scene["thumbnail"]["url"]
-
-    return scene
-
-
 def scrape_scene(url: str) -> ScrapedScene | None:
     if not (props := fetch_page_props(url)):
         return None
 
-    scene: ScrapedScene = {}
-    if content := props.get("content"):
-        # Members-only parts of a shoot are public only in the trailer page's
-        # related_scenes, so they're addressed as <trailer url>#<content id>
-        if (part := urllib.parse.urlparse(url).fragment) and part != str(content["id"]):
-            content = next(
-                (x for x in content.get("related_scenes", []) if str(x["id"]) == part),
-                None,
-            )
-            if not content:
-                log.error(f"No related scene with id {part} on this page")
-                return None
-        scene = to_scraped_scene_from_content(content, url)
-    if video := props.get("video"):
-        scene = to_scraped_scene_from_video(video, url)
+    if not (content := props.get("content")):
+        log.error("No scene content in page props")
+        return None
+    # Members-only parts of a shoot are public only in the trailer page's
+    # related_scenes, so they're addressed as <trailer url>#<content id>
+    if (part := urllib.parse.urlparse(url).fragment) and part != str(content["id"]):
+        content = next(
+            (x for x in content.get("related_scenes", []) if str(x["id"]) == part),
+            None,
+        )
+        if not content:
+            log.error(f"No related scene with id {part} on this page")
+            return None
+    scene = to_scraped_scene_from_content(content, url)
     scene["urls"] = [url]
 
     # some sites nest the playlist under "data", others (PurgatoryX) put it at the top level
@@ -670,20 +618,27 @@ def scrape_performer(url: str) -> ScrapedPerformer | None:
     return to_scraped_performer(raw_performer, url)
 
 
+def scene_from_url(url: str) -> ScrapedScene | None:
+    if scene := scrape_scene(tour_url(clean_url(follow_legacy_redirect(url)))):
+        return replace_all(replace_all(scene, "url", tour_url), "urls", tour_url)
+
+
+def performer_from_url(url: str) -> ScrapedPerformer | None:
+    if performer := scrape_performer(tour_url(clean_url(url))):
+        return replace_all(replace_all(performer, "url", tour_url), "urls", tour_url)
+
+
 if __name__ == "__main__":
     op, args = scraper_args()
 
     result = None
     match op, args:
         case "scene-by-url", {"url": url} if url:
-            result = scrape_scene(tour_url(clean_url(follow_legacy_redirect(url))))
+            result = scene_from_url(url)
         case "performer-by-url", {"url": url} if url:
-            result = scrape_performer(tour_url(clean_url(url)))
+            result = performer_from_url(url)
         case _:
             log.error(f"Invalid operation: {op}")
             sys.exit(1)
 
-    if result:
-        result = replace_all(result, "url", fix_url)
-        result = replace_all(result, "urls", fix_url)
     print(json.dumps(result))

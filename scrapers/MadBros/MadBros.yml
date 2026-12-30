@@ -1,0 +1,10 @@
+name: MadBros
+# requires: py_common
+sceneByURL:
+  - action: script
+    url:
+      - madbrosx.com/video
+    script:
+      - python
+      - MadBros.py
+      - scene-by-url
