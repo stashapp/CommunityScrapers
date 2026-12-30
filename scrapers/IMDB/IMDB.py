@@ -1,12 +1,9 @@
 import json
 import re
 import sys
-import time
-import urllib.parse
-from html import unescape
 
-from py_common import log, proxy
-from py_common.deps import ensure_requirements
+from py_common import log
+from py_common.proxy import stash_requests
 from py_common.types import (
     PerformerSearchResult,
     ScrapedGroup,
@@ -15,119 +12,116 @@ from py_common.types import (
 )
 from py_common.util import dig, scraper_args
 
-ensure_requirements("lxml")
-from lxml import html
-
-scraper = proxy.StashRequests()
-
+API_URL = "https://caching.graphql.imdb.com/"
 BASE_URL = "https://www.imdb.com"
 
-# Without a stated language IMDB localises titles by the requesting IP
-COOKIES = {"lc-main": "en_US"}
+HEADERS = {
+    # The API answers 403 without the client name the site's own frontend sends
+    "x-imdb-client-name": "imdb-web-next-localized",
+    # Without a stated locale IMDB localises titles and release dates by the requesting IP
+    "x-imdb-user-country": "US",
+    "x-imdb-user-language": "en-US",
+}
+
+TITLE_QUERY = """
+query Title($id: ID!) {
+  title(id: $id) {
+    id
+    titleText { text }
+    originalTitleText { text }
+    releaseDate { year month day }
+    plot { plotText { plainText } }
+    primaryImage { url }
+    genres { genres { text } }
+    interests(first: 20) { edges { node { primaryText { text } } } }
+    companyCredits(first: 1, filter: { categories: ["production"] }) {
+      edges { node { company { companyText { text } } } }
+    }
+    directors: credits(first: 10, filter: { categories: ["director"] }) {
+      edges { node { name { nameText { text } } } }
+    }
+    cast: credits(first: 50, filter: { categories: ["actor", "actress"] }) {
+      edges { node { name { id nameText { text } } } }
+    }
+    runtime { seconds }
+    ratingsSummary { aggregateRating }
+  }
+}
+"""
+
+NAME_QUERY = """
+query Name($id: ID!) {
+  name(id: $id) {
+    id
+    nameText { text }
+    birthDate { dateComponents { year month day } }
+    deathDate { dateComponents { year month day } }
+    birthLocation { text }
+    primaryProfessions { category { id } }
+    bio { text { plainText } }
+    primaryImage { url }
+    height { measurement { value unit } }
+    nickNames { displayableProperty { value { plainText } } }
+    akas(first: 50) { edges { node { text } } }
+    externalLinks(first: 20, filter: { categories: ["official"] }) {
+      edges { node { url } }
+    }
+  }
+}
+"""
+
+NAME_SEARCH_QUERY = """
+query NameSearch($name: String!) {
+  advancedNameSearch(
+    first: 25
+    constraints: {
+      nameTextConstraint: { searchTerm: $name }
+      explicitContentConstraint: { explicitContentFilter: INCLUDE_ADULT }
+    }
+  ) {
+    edges {
+      node {
+        name {
+          id
+          nameText { text }
+          primaryProfessions { category { text } }
+          knownForV2(limit: 1) {
+            credits { title { titleText { text } releaseYear { year } } }
+          }
+        }
+      }
+    }
+  }
+}
+"""
 
 
-def is_waf_challenged(res) -> bool:
-    # IMDB fronts with AWS WAF: non-browser clients get HTTP 202 with an
-    # empty body and an x-amzn-waf-action: challenge header.
-    if res.status_code == 202:
-        return True
-    if any(k.lower() == "x-amzn-waf-action" for k in res.headers):
-        return True
-    # FlareSolverr cannot report status or headers: it hands back the interstitial
-    # as a 200, so only the body tells it apart from a real (Next.js) page
-    return "__NEXT_DATA__" not in res.text
-
-
-def send(request, url: str, **kwargs):
+def query(gql: str, **variables) -> dict:
     try:
-        return request(url, **kwargs)
-    except Exception as e:  # noqa: BLE001 - py_common.proxy raises nothing more specific
-        log.debug(f"Request failed for {url}: {e}")
-        return None
-
-
-def get_tree(url: str) -> html.HtmlElement | None:
-    # Plain request first: py_common's cookie cache replays the
-    # aws-waf-token cookie + user agent from a previous FlareSolverr
-    # solve, so most requests never need the browser
-    res = send(scraper.get, url, timeout=15, cookies=COOKIES)
-    if res is None or is_waf_challenged(res):
-        log.info(f"AWS WAF challenge on {url}, solving via FlareSolverr")
-        res = send(
-            proxy.flaresolverr_req, url, proxy=proxy.PROXY_URL, cookies=COOKIES, wait=5
+        res = stash_requests.post(
+            API_URL,
+            json={"query": gql, "variables": variables},
+            headers=HEADERS,
+            timeout=15,
         )
-        if res is not None and is_waf_challenged(res):
-            # byparr hands back the interstitial it loaded, but its browser did earn the
-            # aws-waf-token, which py_common replays on the next plain request
-            res = send(scraper.get, url, timeout=15, cookies=COOKIES)
-    if res is None or is_waf_challenged(res):
-        log.error(f"AWS WAF challenge unsolved for {url}")
-        return None
-    if res.status_code >= 400:
-        log.error(f"HTTP {res.status_code} fetching {url}")
-        return None
-    return html.fromstring(res.text)
+    except Exception as e:  # noqa: BLE001 - py_common.proxy raises nothing more specific
+        log.error(f"Request to IMDB failed: {e}")
+        return {}
+    if res.status_code != 200:
+        log.error(f"HTTP {res.status_code} from IMDB: {res.text[:500]}")
+        return {}
+    body = res.json()
+    if errors := body.get("errors"):
+        log.error(f"IMDB query errors: {json.dumps(errors)}")
+    return body.get("data") or {}
 
 
-def next_data_props(tree) -> dict:
-    if scripts := tree.xpath('//script[@id="__NEXT_DATA__"]/text()'):
-        try:
-            return json.loads(scripts[0])["props"]["pageProps"]
-        except (json.JSONDecodeError, KeyError, TypeError) as e:
-            log.warning(f"Could not parse __NEXT_DATA__: {e}")
-    return {}
-
-
-def json_ld(tree) -> dict:
-    if scripts := tree.xpath('//script[@type="application/ld+json"]/text()'):
-        try:
-            return json.loads(scripts[0])
-        except json.JSONDecodeError as e:
-            log.warning(f"Could not parse JSON-LD: {e}")
-    return {}
-
-
-def xpath_text(tree, expr: str) -> str | None:
-    for node in tree.xpath(expr):
-        text = node if isinstance(node, str) else node.text_content()
-        text = text.strip()
-        if text:
-            return text
-    return None
-
-
-def xpath_texts(tree, expr: str) -> list[str]:
-    texts = []
-    for node in tree.xpath(expr):
-        text = node if isinstance(node, str) else node.text_content()
-        text = text.strip()
-        if text:
-            texts.append(text)
-    return texts
-
-
-DATE_FORMATS = (
-    ("%B %d, %Y", "%Y-%m-%d"),
-    ("%B %Y", "%Y-%m"),
-    ("%Y", "%Y"),
-)
-
-
-def parse_date(text: str) -> str | None:
-    # e.g. "December 25, 2003 (United States)", "December 2003" or just "2003"
-    text = re.sub(r"\s*\(.+$", "", text).strip()
-    for in_format, out_format in DATE_FORMATS:
-        try:
-            return time.strftime(out_format, time.strptime(text, in_format))
-        except ValueError:
-            continue
-    log.warning(f"Could not parse date: {text}")
-    return None
+def nodes(connection) -> list[dict]:
+    return [edge["node"] for edge in dig(connection, "edges") or [] if edge.get("node")]
 
 
 def date_from_components(components) -> str | None:
-    # __NEXT_DATA__ dateComponents: {"day": 27, "month": 11, "year": 1985},
-    # with day and month left null when unknown
+    # Day and month are left null when unknown
     match dig(components, "year"), dig(components, "month"), dig(components, "day"):
         case int(year), int(month), int(day):
             return f"{year:04d}-{month:02d}-{day:02d}"
@@ -139,33 +133,10 @@ def date_from_components(components) -> str | None:
             return None
 
 
-def og_image(tree) -> str | None:
-    image = xpath_text(tree, '//meta[@property="og:image"]/@content')
-    # Placeholder images are the IMDB logo, e.g. .../imdb_logo.png
-    if image and re.search(r"/imdb[^/]*\.png", image):
-        return None
-    return image
-
-
-def og_url(tree, fallback: str) -> str:
-    return xpath_text(tree, '//meta[@property="og:url"]/@content') or fallback
-
-
-def parse_height(text: str) -> str | None:
-    # e.g. "5′ 8″ (1.73 m)" -> centimeters
-    if m := re.search(r"([\d.]+)\s*m", text):
-        return str(round(float(m.group(1)) * 100))
-    digits = re.sub(r"\D", "", text)
-    return digits or None
-
-
-def parse_duration(text: str) -> str | None:
-    # e.g. "2h 22m" or ISO-8601 "PT2H22M" -> "2:22:00"
-    hours = re.search(r"(\d+)[hH]", text)
-    minutes = re.search(r"(\d+)[mM](?![a-zA-Z])", text)
-    if not hours and not minutes:
-        return None
-    return f"{hours.group(1) if hours else '00'}:{minutes.group(1).zfill(2) if minutes else '00'}:00"
+def format_duration(seconds: int) -> str:
+    minutes, seconds = divmod(seconds, 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}:{minutes:02d}:{seconds:02d}"
 
 
 # IMDB writes birthplaces as e.g. "Toronto, Ontario, Canada"; stash's country
@@ -256,286 +227,207 @@ def country_from_location(location: str) -> str | None:
     return COUNTRY_CODES.get(country.lower(), country)
 
 
-def performer_from_url(url: str) -> ScrapedPerformer | None:
-    if (tree := get_tree(url)) is None:
-        return None
-    props = next_data_props(tree)
-    atf = props.get("aboveTheFold") or {}
-    main = props.get("mainColumnData") or {}
+def name_url(name_id: str) -> str:
+    return f"{BASE_URL}/name/{name_id}/"
 
-    name = dig(atf, "nameText", "text") or xpath_text(
-        tree, '//*[@data-testid="hero__primary-text"]'
-    )
-    if not name:
-        log.error(f"Could not find performer name at {url}")
-        return None
+
+def title_url(title_id: str) -> str:
+    return f"{BASE_URL}/title/{title_id}/"
+
+
+def to_scraped_performer(name: dict) -> ScrapedPerformer:
     performer: ScrapedPerformer = {
-        "name": name,
-        "urls": [url],
+        "name": name["nameText"]["text"],
+        "urls": [name_url(name["id"])],
     }
 
-    birthdate = date_from_components(dig(main, "birthDate", "dateComponents"))
-    if not birthdate:
-        raw = xpath_text(tree, '(//li[@data-testid="nm_pd_bl"]//li)[1]')
-        birthdate = parse_date(raw) if raw else None
-    if birthdate:
+    if birthdate := date_from_components(dig(name, "birthDate", "dateComponents")):
         performer["birthdate"] = birthdate
 
-    if death_date := date_from_components(dig(main, "deathDate", "dateComponents")):
+    if death_date := date_from_components(dig(name, "deathDate", "dateComponents")):
         performer["death_date"] = death_date
 
     # actress/actor credit category is the only gender signal IMDB exposes
     professions = [
-        dig(p, "category", "id") for p in atf.get("primaryProfessions") or []
+        dig(p, "category", "id") for p in name.get("primaryProfessions") or []
     ]
     if "actress" in professions:
         performer["gender"] = "FEMALE"
     elif "actor" in professions:
         performer["gender"] = "MALE"
 
-    if (birth_location := dig(main, "birthLocation", "text")) and (
+    if (birth_location := dig(name, "birthLocation", "text")) and (
         country := country_from_location(birth_location)
     ):
         performer["country"] = country
 
-    if bio := dig(atf, "bio", "text", "plainText"):
+    if bio := dig(name, "bio", "text", "plainText"):
         performer["details"] = bio
 
-    image = dig(atf, "primaryImage", "url") or og_image(tree)
-    if image:
+    if image := dig(name, "primaryImage", "url"):
         performer["images"] = [image]
 
-    external_links = [
-        dig(edge, "node", "url")
-        for edge in dig(main, "personalDetailsExternalLinks", "edges") or []
-    ]
-    external_links = [link for link in external_links if link] or tree.xpath(
-        '//li[@data-testid="details-officialsites"]//a[@target="_blank"]/@href'
+    performer["urls"].extend(
+        url for link in nodes(name.get("externalLinks")) if (url := link.get("url"))
     )
-    performer["urls"].extend(external_links)
 
     alias_texts = [
         dig(nick, "displayableProperty", "value", "plainText")
-        for nick in main.get("nickNames") or []
-    ]
-    alias_texts += [
-        dig(edge, "node", "displayableProperty", "value", "plainText")
-        or dig(edge, "node", "text")
-        for edge in dig(main, "akas", "edges") or []
-    ]
-    alias_texts = [a for a in alias_texts if a] or xpath_texts(
-        tree,
-        '//li[@data-testid="nm_pd_ans"]//li'
-        ' | //span[contains(text(), "Nicknames")]/following-sibling::*//li/span',
-    )
-    aliases = sorted(
-        {a.strip() for text in alias_texts for a in text.split(",") if a.strip()}
-    )
-    if aliases:
+        for nick in name.get("nickNames") or []
+    ] + [aka.get("text") for aka in nodes(name.get("akas"))]
+    if aliases := sorted(
+        {
+            a.strip()
+            for text in alias_texts
+            if text
+            for a in text.split(",")
+            if a.strip()
+        }
+    ):
         performer["aliases"] = ", ".join(aliases)
 
-    height = dig(
-        main, "height", "displayableProperty", "value", "plainText"
-    ) or xpath_text(tree, '//li[@data-testid="nm_pd_he"]//li')
-    if height and (parsed := parse_height(height)):
-        performer["height"] = parsed
+    match dig(name, "height", "measurement"):
+        case {"value": int(cm) | float(cm), "unit": "CENTIMETER"}:
+            performer["height"] = str(round(cm))
 
     return performer
 
 
-def to_search_result(item: dict) -> PerformerSearchResult:
+def performer_from_url(url: str) -> ScrapedPerformer | None:
+    if not (name_id := re.search(r"nm\d+", url)):
+        log.error(f"No IMDB name id in {url}")
+        return None
+    if not (name := dig(query(NAME_QUERY, id=name_id.group()), "name")) or not dig(
+        name, "nameText", "text"
+    ):
+        log.error(f"Could not find performer {name_id.group()}")
+        return None
+    return to_scraped_performer(name)
+
+
+def to_search_result(name: dict) -> PerformerSearchResult:
     result: PerformerSearchResult = {
-        "name": item["nameText"],
-        "url": f"{BASE_URL}/name/{item['nameId']}/",
+        "name": name["nameText"]["text"],
+        "urls": [name_url(name["id"])],
     }
     # Same hints IMDB shows under each search result, e.g. "Actor, The French Connection (1971)"
-    known_for = dig(item, "knownFor", "titleText")
-    if known_for and (year := dig(item, "knownFor", "yearRange", "year")):
+    credit = dig(name, "knownForV2", "credits", 0, "title", default={})
+    known_for = dig(credit, "titleText", "text")
+    if known_for and (year := dig(credit, "releaseYear", "year")):
         known_for = f"{known_for} ({year})"
-    profession = next(iter(item.get("primaryProfessions") or []), None)
+    profession = dig(name, "primaryProfessions", 0, "category", "text")
     if hints := [hint for hint in (profession, known_for) if hint]:
         result["disambiguation"] = ", ".join(hints)
     return result
 
 
-def performer_by_name(name: str) -> list[PerformerSearchResult]:
-    query = urllib.parse.quote(name)
-    # IMDB leaves adult performers out of name searches unless asked
-    search_url = f"{BASE_URL}/search/name/?name={query}&adult=include"
-    if (tree := get_tree(search_url)) is None:
-        return []
-
-    # The search page is client-side rendered: the server HTML carries the
-    # results only in the embedded __NEXT_DATA__ JSON.
-    props = next_data_props(tree)
-    items = dig(props, "searchResults", "nameResults", "nameListItems")
-    if items is not None:
-        return [
-            to_search_result(item)
-            for item in items
-            if item.get("nameId") and item.get("nameText")
-        ]
-
-    # Fallback: result anchors, present when the DOM was rendered by a browser
-    results: list[PerformerSearchResult] = []
-    for anchor in tree.xpath("//a[./h3]"):
-        href = anchor.get("href", "")
-        if "/name/" not in href:
-            continue
-        # Remove result index, like '1. Performer Performerson'
-        result_name = re.sub(r"^\d+\.\s+", "", anchor.text_content().strip())
-        if not href.startswith("http"):
-            href = f"{BASE_URL}{href}"
-        # Strip query parameters used for tracking
-        href = re.sub(r"\?.+$", "", href)
-        results.append({"name": result_name, "url": href})
-    return results
+def performer_by_name(search: str) -> list[PerformerSearchResult]:
+    data = query(NAME_SEARCH_QUERY, name=search)
+    return [
+        to_search_result(name)
+        for node in nodes(dig(data, "advancedNameSearch"))
+        if (name := node.get("name"))
+        and name.get("id")
+        and dig(name, "nameText", "text")
+    ]
 
 
-def ld_names(value) -> list[str]:
-    # JSON-LD person lists: [{"name": "..."}, ...] or a single object
-    if isinstance(value, dict):
-        value = [value]
-    if not isinstance(value, list):
-        return []
-    return [unescape(v["name"]) for v in value if isinstance(v, dict) and v.get("name")]
-
-
-def title_common(tree, url: str) -> dict:
-    # Fields shared between the scene and group scrapers
-    ld = json_ld(tree)
-    props = next_data_props(tree)
-    atf = props.get("aboveTheFoldData") or props.get("aboveTheFold") or {}
-    common = {}
-
-    # JSON-LD's "name" is the original-language title; prefer the localized
-    # display title from __NEXT_DATA__ (e.g. "Amélie", not "Le Fabuleux
-    # Destin d'Amélie Poulain")
-    title = (
-        dig(atf, "titleText", "text")
-        or xpath_text(tree, "//section//h1")
-        or (unescape(ld["name"]) if ld.get("name") else None)
-    )
-    if title:
-        common["title"] = title
-    common["url"] = og_url(tree, url)
-
-    date = ld.get("datePublished")
-    if not date:
-        raw = xpath_text(
-            tree, "//li[@data-testid='title-details-releasedate']/div/ul/li/a/text()"
-        )
-        date = parse_date(raw) if raw else None
-    if date:
-        common["date"] = date
-
-    details = xpath_text(tree, '//span[@data-testid="plot-xl"]') or (
-        unescape(ld["description"]) if ld.get("description") else None
-    )
-    if details:
-        common["details"] = details
-
-    image = ld.get("image") or og_image(tree)
-    if image and not re.search(r"/imdb[^/]*\.png", image):
-        common["image"] = image
-
-    if studio := xpath_text(
-        tree, '(//li[@data-testid="title-details-companies"]/div//a)[1]'
+def fetch_title(url: str) -> dict | None:
+    if not (title_id := re.search(r"tt\d+", url)):
+        log.error(f"No IMDB title id in {url}")
+        return None
+    # Unknown ids still answer 200, with every field null
+    if not (title := dig(query(TITLE_QUERY, id=title_id.group()), "title")) or not dig(
+        title, "titleText", "text"
     ):
-        common["studio"] = {"name": studio}
+        log.error(f"Could not find title {title_id.group()}")
+        return None
+    return title
 
-    if directors := ld_names(ld.get("director")):
-        common["director"] = ", ".join(directors)
 
-    tags = xpath_texts(
-        tree,
-        '//div[@data-testid="interests"]//a | //div[@data-testid="genres"]/a/span',
+def tag_names(title: dict) -> list[str]:
+    tags = [dig(i, "primaryText", "text") for i in nodes(title.get("interests"))]
+    tags += [g.get("text") for g in dig(title, "genres", "genres") or []]
+    unique_tags: dict[str, str] = {}
+    for tag in tags:
+        if tag:
+            unique_tags.setdefault(tag.lower(), tag)
+    return list(unique_tags.values())
+
+
+def director_names(title: dict) -> list[str]:
+    return [
+        director
+        for credit in nodes(title.get("directors"))
+        if (director := dig(credit, "name", "nameText", "text"))
+    ]
+
+
+def studio_name(title: dict) -> str | None:
+    return next(
+        (
+            studio
+            for credit in nodes(title.get("companyCredits"))
+            if (studio := dig(credit, "company", "companyText", "text"))
+        ),
+        None,
     )
-    genres = [unescape(g) for g in ld.get("genre") or []]
-    unique_tags = {}
-    for tag in tags + genres:
-        unique_tags.setdefault(tag.lower(), tag)
-    common["tags"] = list(unique_tags.values())
-
-    common["ld"] = ld
-    common["atf"] = atf
-    return common
 
 
-def title_page(url: str) -> tuple[html.HtmlElement, dict] | None:
-    if (tree := get_tree(url)) is None:
-        return None
-    if "title" not in (common := title_common(tree, url)):
-        log.error(f"Could not find a title at {url}")
-        return None
-    return tree, common
-
-
-def scene_from_url(url: str) -> ScrapedScene | None:
-    if not (page := title_page(url)):
-        return None
-    tree, common = page
-
+def to_scraped_scene(title: dict) -> ScrapedScene:
+    name = title["titleText"]["text"]
+    url = title_url(title["id"])
     scene: ScrapedScene = {
-        "title": common["title"],
-        "urls": [common["url"]],
-        "groups": [{"name": common["title"], "urls": [common["url"]]}],
+        "title": name,
+        "code": title["id"],
+        "urls": [url],
+        "groups": [{"name": name, "urls": [url]}],
     }
-    if code := re.search(r"/title/(tt\d+)", common["url"]):
-        scene["code"] = code.group(1)
-    for key in ("date", "details", "image", "studio", "director"):
-        if key in common:
-            scene[key] = common[key]
-    if common["tags"]:
-        scene["tags"] = [{"name": tag} for tag in common["tags"]]
-
-    performers = xpath_texts(
-        tree, '//a[@data-testid="title-cast-item__actor"]'
-    ) or ld_names(common["ld"].get("actor"))
+    if date := date_from_components(title.get("releaseDate")):
+        scene["date"] = date
+    if details := dig(title, "plot", "plotText", "plainText"):
+        scene["details"] = details
+    if image := dig(title, "primaryImage", "url"):
+        scene["image"] = image
+    if studio := studio_name(title):
+        scene["studio"] = {"name": studio}
+    if directors := director_names(title):
+        scene["director"] = ", ".join(directors)
+    if tags := tag_names(title):
+        scene["tags"] = [{"name": tag} for tag in tags]
+    performers: list[ScrapedPerformer] = [
+        {"name": performer, "urls": [name_url(cast["name"]["id"])]}
+        for cast in nodes(title.get("cast"))
+        if (performer := dig(cast, "name", "nameText", "text"))
+    ]
     if performers:
-        scene["performers"] = [{"name": performer} for performer in performers]
-
+        scene["performers"] = performers
     return scene
 
 
-def group_from_url(url: str) -> ScrapedGroup | None:
-    if not (page := title_page(url)):
-        return None
-    tree, common = page
-    ld = common["ld"]
-
-    group: ScrapedGroup = {"name": common["title"], "urls": [common["url"]]}
-    if "date" in common:
-        group["date"] = common["date"]
-    if "details" in common:
-        group["synopsis"] = common["details"]
-    if "image" in common:
-        group["front_image"] = common["image"]
-    if "studio" in common:
-        group["studio"] = common["studio"]
-    if "director" in common:
-        group["director"] = common["director"]
-    if common["tags"]:
-        group["tags"] = [{"name": tag} for tag in common["tags"]]
-
-    # Original title (e.g. for non-English films) as alias
-    original_title = dig(common["atf"], "originalTitleText", "text") or (
-        unescape(ld["name"]) if ld.get("name") else None
-    )
-    if original_title and original_title != group.get("name"):
+def to_scraped_group(title: dict) -> ScrapedGroup:
+    name = title["titleText"]["text"]
+    group: ScrapedGroup = {"name": name, "urls": [title_url(title["id"])]}
+    if date := date_from_components(title.get("releaseDate")):
+        group["date"] = date
+    if synopsis := dig(title, "plot", "plotText", "plainText"):
+        group["synopsis"] = synopsis
+    if image := dig(title, "primaryImage", "url"):
+        group["front_image"] = image
+    if studio := studio_name(title):
+        group["studio"] = {"name": studio}
+    if directors := director_names(title):
+        group["director"] = ", ".join(directors)
+    if tags := tag_names(title):
+        group["tags"] = [{"name": tag} for tag in tags]
+    if (
+        original_title := dig(title, "originalTitleText", "text")
+    ) and original_title != name:
         group["aliases"] = original_title
-
-    if rating := dig(ld, "aggregateRating", "ratingValue"):
+    if rating := dig(title, "ratingsSummary", "aggregateRating"):
         group["rating"] = str(rating)
-
-    duration = xpath_text(
-        tree,
-        '//li[@data-testid="title-techspec_runtime"]/div'
-        ' | //ul[@data-testid="hero-title-block__metadata"]/li[last()]',
-    ) or ld.get("duration")
-    if duration and (parsed := parse_duration(duration)):
-        group["duration"] = parsed
-
+    if seconds := dig(title, "runtime", "seconds"):
+        group["duration"] = format_duration(seconds)
     return group
 
 
@@ -548,9 +440,9 @@ if __name__ == "__main__":
         case "performer-by-name", {"name": name} if name:
             result = performer_by_name(name)
         case "scene-by-url", {"url": url} if url:
-            result = scene_from_url(url)
+            result = (title := fetch_title(url)) and to_scraped_scene(title)
         case "group-by-url" | "movie-by-url", {"url": url} if url:
-            result = group_from_url(url)
+            result = (title := fetch_title(url)) and to_scraped_group(title)
         case _:
             log.error(f"Operation: {op}, arguments: {json.dumps(args)}")
             sys.exit(1)
