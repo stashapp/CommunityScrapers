@@ -24,7 +24,12 @@ xPathScrapers:
       $scene: //div[@data-setid]
     scene:
       Title: $scene//h3
-      URL: $scene//h3/a/@href
+      URLs:
+        selector: $scene//h3/a/@href
+        postProcess:
+          - replace:
+              - regex: \?.*$
+                with: ""
       Date:
         selector: $scene//p[contains(@class, "scene-date")]
         postProcess:
@@ -43,13 +48,15 @@ xPathScrapers:
                 with: ""
               - regex: \s*\..*
                 with: ""
-      URL: &url
+      URLs: &url
         selector: //link[@rel="canonical"]/@href | //base[not(//link[@rel="canonical"])]/@href | //option[@selected][not(//link[@rel="canonical"])]/@value
         concat: "/"
         postProcess:
           - replace:
               - regex: tour/+tour
                 with: tour
+              - regex: \?.*$
+                with: ""
       Code: &code
         selector: $jsonld
         postProcess:
@@ -92,7 +99,7 @@ xPathScrapers:
 
     gallery:
       Title: *title
-      URL: *url
+      URLs: *url
       Code: *code
       Date: *date
       Details: *details
