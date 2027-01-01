@@ -28,6 +28,7 @@ ARTIST_LINK = re.compile(
 )
 SCENE = '//table[contains(@class, "ppss-scene")]'
 HEADING = './/*[contains(@class, "entryHeading")]'
+BREAK = ""
 BLURB = './/td[@class="blog_wide_new_text" or @class="entryBlurb"]'
 
 session = requests.Session()
@@ -61,10 +62,11 @@ def text(el: html.HtmlElement, xpath: str) -> str | None:
 def blurb(table: html.HtmlElement) -> str | None:
     if not (found := table.xpath(BLURB)):
         return None
+    # lxml rejects NUL and control characters in text, so mark breaks with a private-use one
     for br in found[0].iter("br"):
-        br.tail = "\0" + (br.tail or "")
-    flat = re.sub(r" ?\0 ?", "\0", " ".join(found[0].text_content().split()))
-    flat = re.sub("\0{2,}", "\n\n", flat).replace("\0", "\n").strip()
+        br.tail = BREAK + (br.tail or "")
+    flat = re.sub(f" ?{BREAK} ?", BREAK, " ".join(found[0].text_content().split()))
+    flat = re.sub(f"{BREAK}{{2,}}", "\n\n", flat).replace(BREAK, "\n").strip()
     return utf8_as_cp1252(flat) or None
 
 
