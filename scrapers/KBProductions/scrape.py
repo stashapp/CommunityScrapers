@@ -125,6 +125,7 @@ studio_map = {
     "swallowed.com": "Swallowed",
     "teachtwinks.com": "Teach Twinks",
     "theartemixxx.com": "The ArtemiXXX",
+    "thehabibshow.com": "The Habib Show",
     "topwebmodels.com": "Top Web Models",
     "topwebmodels-interviews.com": "TWM Interviews",
     "twm-porn-vault.com": "TWM Porn Vault",
@@ -224,7 +225,10 @@ def tour_url(url: str) -> str:
 
 # BareTwinks' old tour URLs redirect to the scene's page on the current site
 def follow_legacy_redirect(url: str) -> str:
-    if re.match(r"https?://[^/]*baretwinks\.com/bare-twinks-watch/", url):
+    if re.match(
+        r"https?://[^/]*(?:baretwinks\.com/bare-twinks-watch|thehabibshow\.com/tour)/",
+        url,
+    ):
         return requests.head(url, allow_redirects=True).url
     return url
 

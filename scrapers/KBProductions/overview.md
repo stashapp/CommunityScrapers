@@ -89,6 +89,7 @@ Scraper has been tested on 2026-10-02
 | Swallowed             | https://tour.swallowed.com/scenes/iris-wants-her-mouth-filled                                                                     |
 | Teach Twinks          | https://www.gaylifenetwork.com/videos/interview-with-bisexual-nate-kennedy?scene_code=ttint040_natekennedy                        |
 | The ArtemiXXX         | https://theartemixxx.com/videos/sophia-takes-it-all-ft-sophia-isabella                                                            |
+| The Habib Show        | https://thehabibshow.com/videos/mixed-puerto-rican-ms-natural-gangbanged                                                          |
 | Top Web Models        | https://tour.topwebmodels.com/scenes/twm-porn-vault-abelia                                                                        |
 | ToughLoveX            | https://tour.toughlovex.com/view/149/audrey-noir-toughlove                                                                        |
 | Trashy Never Classy   | https://trashyneverclassy.com/videos/too-hot-for-just-a-bath                                                                      |
