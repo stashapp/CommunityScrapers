@@ -25,8 +25,8 @@ Scraper has been tested on 2026-11-12
 | Allinsinxxx               | https://allinsinxxx.com/251-hotwife-sadieandrews69-visits-vegas-sex-club                                                                 |
 | Allmiya                   | https://mymember.site/allmiya/186-ass                                                                                                    |
 | AlterEgoRey               | https://alteregorey.com/177-the-christmas-gift-special-2025-fatima                                                                       |
-| Altered Nexus             | https://alterednexus.com/22-tormented-and-mummified-at-black-thorn-teaser                                                                |
 | Alterpic and FetishClinic | https://alterpic.com/570-examination                                                                                                     |
+| AltPorn4U                 | https://altporn4u.com/215-sesion-privada                                                                                                 |
 | Amarawolf                 | https://mymember.site/amarawolf/21-my-new-hair-style                                                                                     |
 | AmazonAmanda              | https://amazonamanda.com/234-amazonamanda-goddess-giabelly-flops-and-chest-sitting                                                       |
 | AmberSterling_04          | https://mymember.site/ambersterling04/19-locked-in-latex                                                                                 |
@@ -107,7 +107,7 @@ Scraper has been tested on 2026-11-12
 | CandidVR                  | https://mymember.site/candidvr/1020-be-a-pebble-in-foikas-shoe-pip-04                                                                    |
 | Candy Glitter             | https://candyglittercult.com/283-pornfed-goonbot                                                                                         |
 | CandyXS                   | https://mymember.site/candyxs/466-ger-joi-green-latex-obsession-edge-cum-for-me                                                          |
-| CassieJo                  | https://cassiejoxo.com/71-10-minute-bj-tape-wcumshot                                                                                     |
+| CassieJo                  | https://mymember.site/cassiejo/88-santa-squirt-dildo-tape                                                                                |
 | CastCraze                 | https://mymember.site/castcraze/31-slc-day-0-application                                                                                 |
 | Casters Worldwide         | https://castersworldwide.com/172-nora-safs-sats-application                                                                              |
 | Celestial Honey Nyx       | https://celestialhoneynyx.com/463-time-to-beat-that-dick                                                                                 |
@@ -238,7 +238,6 @@ Scraper has been tested on 2026-11-12
 | Goddesssonia              | https://mymember.site/goddesssonia/18-adore-me                                                                                           |
 | Goldenfeet                | https://goldenfeet.sex/2064-masturbation-and-golden-shower                                                                               |
 | Goldiandbear              | https://goldiandbear.com/66-bear-laundry-day                                                                                             |
-| Goonbotworld              | https://goonbotworld.com/24-goonbot-purpose-pump                                                                                         |
 | GothGirlXXX               | https://gothgirlxxx.com/18-gothic-goddess-first-mmf                                                                                      |
 | Grace's Cuck              | https://mymember.site/graces-cuck/19-photo-shoot                                                                                         |
 | Great British Feet        | https://greatbritishfeet.com/1339-edging-challenge-fail-ignore-feet-sniffing-featuring-smelly-socks                                      |
@@ -284,7 +283,6 @@ Scraper has been tested on 2026-11-12
 | Isobelx                   | https://mymember.site/isobelx/41-using-my-wand                                                                                           |
 | Italoon Balloon Girls     | https://mymember.site/italoonwebstore/1306-stacey07                                                                                      |
 | Itgetsspicy1              | https://mymember.site/itgetsspicy1/40-kitty-k-spicy-part-3                                                                               |
-| JAOffRecord               | https://jaoffrecord.com/26-cum-compilation-1                                                                                             |
 | JP Catalog                | https://jpcatalog.com/17-natural-lighting-brian-kelly                                                                                    |
 | JackTheSpeck              | https://jackthespeck.com/184-uninvited-company                                                                                           |
 | Jadyn-Elizabeth           | https://jadynelizabeth.com/30-sorry-ive-been-busy                                                                                        |
@@ -331,7 +329,7 @@ Scraper has been tested on 2026-11-12
 | Lady Anjas Foot Empire    | https://undermysoles.com/158-footporn-fr-fufotzen-teil-6                                                                                 |
 | Lady Asmondena            | https://lady-asmondena.com/587-nipple-play-13                                                                                            |
 | Lady Sublime              | https://ladysublime.com/637-550lb-ssbbw-struggles-into-shapewear                                                                         |
-| LadyXBugs                 | https://ladyxbugs.com/28-horny-girlfriend-gets-fucked-on-a-cruise-ship                                                                   |
+| LadyXBugs                 | https://ladyxbugs.com/62-lexa-watches-me-fuck-alice-in-the-basement                                                                      |
 | Ladybellakush             | https://ladybellakush.com/240-the-naughty-dream                                                                                          |
 | Las Vegas Amateurs        | https://mymember.site/las-vegas-amateurs/1014-alyssa-hall-pov-hand-job-cum-on-tits                                                       |
 | Latex Desire              | https://mymember.site/latex-desire/569-fist-till-cum-part-ii                                                                             |
@@ -348,7 +346,6 @@ Scraper has been tested on 2026-11-12
 | Laurashow                 | https://mymember.site/laurashow/14-20220128175359165                                                                                     |
 | LaurenJoy                 | https://mymember.site/laurenjoy/38-pt1-scotland-8-guy-creampie-train-one-at-at-a-time-they-fill-me-up                                    |
 | Laxfanat Pierced Latex    | https://mymember.site/laxfanat-pierced-latex/58-pierced-latex-lady-in-transparent-micro-skirt-and-stockings-adventures-in-public-part-3  |
-| Lena and William          | https://mymember.site/lenaandwilliam/107-painting-my-lips-with-my-favorite-color-of-lipstick                                             |
 | LetsEatCakeXx             | https://letseatcakexx.com/1158-gayvn-orgy-2025                                                                                           |
 | LewdAnimeEmpire           | https://mymember.site/lewdanimeempire/119-blonde-getting-wrecked-by-a-monster-cock                                                       |
 | Lexuncut                  | https://mymember.site/xxxwithlex/19-shower-play                                                                                          |
@@ -373,7 +370,6 @@ Scraper has been tested on 2026-11-12
 | Lumoscuria Vault          | https://lumoscuriavault.com/41-the-matchmaker-1-yuna-and-debbie-full-scene                                                               |
 | Luna Evans                | https://lunaevans.com/76-luna-evans-solo-white-tank-top-shorts-and-sock-masturbation                                                     |
 | Luna Whitethorn           | https://mymember.site/luna-whitethorn/169-relev-ritual-suede-soles                                                                       |
-| LunaLiV.TV                | https://mymember.site/lunalivtv/31-rejoinsmoi-sous-la-douche                                                                             |
 | LuneDeSoledad             | https://mymember.site/lunedesoledad/21-striptease-clip-1                                                                                 |
 | Madam Malevolent          | https://madammalevolent.com/59-pink-is-your-music                                                                                        |
 | Madame Ava L'affaire      | https://mymember.site/madame-ava-laffaire/48-hardcore-double-strapon-until-they-both-cum                                                 |
@@ -405,7 +401,6 @@ Scraper has been tested on 2026-11-12
 | Miss Kataleya             | https://misskataleya.com/970-                                                                                                            |
 | Miss Lizzy Rose           | https://mymember.site/miss-lizzyrose/181-sunset-dreams                                                                                   |
 | Miss Lupe                 | https://misslupe.com/261-sexy-stocking-tryon                                                                                             |
-| Miss Magenta's Dungeon    | https://mymember.site/miss-magentas-dungeon/33-baby-boys-birthday                                                                        |
 | Miss Maskerade            | https://mymember.site/missmaskerade/268-solo-rider-nun-drone-01                                                                          |
 | Miss Temperley's Emporium | https://mymember.site/miss-temperleys-emporium/53-after-a-day-at-the-beach-doing-a-photo-shoot-i-come-back-to-my-room-to-fuck-myself     |
 | Miss belle.Miranda        | https://mymember.site/miss-bellemiranda/53-nylonfe-die-deinen-schwanz-wichsen                                                            |
@@ -449,9 +444,7 @@ Scraper has been tested on 2026-11-12
 | Nastila Studio            | https://nastila.net/962-hot-sit-to-pops-with-bubble-butt                                                                                 |
 | Nathalie Rothe            | https://mymember.site/nathalie-rothe/95-free-for-fans-on-the-mic-with-mike-interview                                                     |
 | NaughtyGirlsCanada        | https://mymember.site/naughtygirlscanada/39-episode-05-liz-firefly                                                                       |
-| NaughtyJOI                | https://naughtyjoi.com/355-stevie-moon-undresses-on-her-terms                                                                            |
 | Naughtycplnsa             | https://mymember.site/naughtycplnsa/19-new-set                                                                                           |
-| Nerds of Porn - Parodies  | https://nerdsofporn.com/119-skeet-fucker-load-edition                                                                                    |
 | Nica Nordic               | https://mymember.site/nica-nordic/53-mein-devoter-sklave-darf-heute-wieder-leiden                                                        |
 | Nicole Murkovski          | https://nicole-murkovski.com/159-redhead-nicole-murkovski-anal-fucks-the-tattooed-gardener-on-the-kitchen-counter                        |
 | NikkiNevada               | https://mymember.site/nikkinevada/61-sexy-red-seethru-dress-masturbation-dildo-sucking-and-fucking                                       |
@@ -466,7 +459,6 @@ Scraper has been tested on 2026-11-12
 | Officialblondegabie       | https://officialblondegabie.com/331-fucking-your-favourite-villain                                                                       |
 | Olivia Castro             | https://myoliviacastro.com/25-olivia-hotel                                                                                               |
 | One Lucky Guy             | https://oneluckyguy.net/177-one-lucky-guy-with-phoenix-angel                                                                             |
-| OnlyChelseaBuns           | https://mymember.site/onlychelseabuns/17-a-leprechauns-lust-the-capture                                                                  |
 | OuiLoveToes               | https://mymember.site/ouilovetoes/45-sabrina-cash-the-indebted-woman-foot-worship-footjob                                                |
 | Our Erotic Life           | https://oureroticlife.com/211-ooey-gooey-massage-for-rami                                                                                |
 | Partywithme               | https://mymember.site/partywithme/205-non-pop-clown                                                                                      |
@@ -486,12 +478,11 @@ Scraper has been tested on 2026-11-12
 | Pretty Shestick           | https://prettyshestick.com/261-sashsa-does-her-first-solo                                                                                |
 | Primesuperstar            | https://primesuperstar.com/29-officelust-s1-season-finale                                                                                |
 | Princess Bubbleguts       | https://mymember.site/princess-bubbleguts/98-blasting-farts-in-a-lil-skirt                                                               |
-| PrincessLatexRubberDoll   | https://princesslatexrubberdoll.com/32-latex-ball-hooded-and-caged                                                                       |
+| PrincessLatexRubberDoll   | https://princesslatexrubberdoll.com/70-riding-princess-latex-wrapped-in-rubber                                                           |
 | ProjectWAM                | https://mymember.site/projectwam/43-tanya-card-castle-will-she-beat-georgia                                                              |
 | PsiloSirenXXX             | https://psilosirenxxx.com/197-pawg-milf-siren-gets-spanked                                                                               |
 | Publicpervdad             | https://mymember.site/publicpervdad/22-josh-mikaels-double-fisting-gangbang                                                              |
 | Pussy Empowered           | https://mymember.site/pussy-empowered/46-pussy-is-a-compass-audio-meditation                                                             |
-| Pytheia                   | https://mymember.site/pytheia/47-thinking-about-joining-the-community                                                                    |
 | Queandom                  | https://mymember.site/queandom/137-dock-down-xxx                                                                                         |
 | Queen Amy                 | https://mymember.site/amyaiqueen/14-add-a-little-spice                                                                                   |
 | Queen Kelli               | https://queenkelli321.com/127-couldnt-resist                                                                                             |
@@ -511,7 +502,6 @@ Scraper has been tested on 2026-11-12
 | Remi                      | https://mymember.site/remi/19-playing-with-the-pussy                                                                                     |
 | Renee Storm               | https://mymember.site/renee-storm/18-chompette-striptease-hd-video                                                                       |
 | Riggs Films               | https://riggsfilms.vip/43-muscle-barbie-fucking-a-big-cock                                                                               |
-| Riggs World               | https://riggsworld.vip/128-danae-mari-fucking-the-big-dick-repairman                                                                     |
 | Riley Jacobs              | https://rileyjacobs.com/965-resizing-riley                                                                                               |
 | Rileydeleon               | https://mymember.site/riley-de-leon/21-curry-aftermath                                                                                   |
 | Rochelle Summers          | https://mymember.site/rochelle-summers/190-rs155-the-final-mass-stp                                                                      |
@@ -606,7 +596,6 @@ Scraper has been tested on 2026-11-12
 | Strong Girls Rule         | https://sgr-wrestling.com/524-sgr0425-pussy-punisher-ivy-rain-breaks-juliana                                                             |
 | Strong-Men                | https://strong-men.com/289-two-cumshots-in-one-day                                                                                       |
 | StudioDeManne             | https://mymember.site/studiodemanne/135-breathtaking-in-every-way                                                                        |
-| Sucktastycock             | https://sucktastycock.com/163-180                                                                                                        |
 | Susy Balloons             | https://mymember.site/susyballoons/605-the-big-heart-balloon-b2p                                                                         |
 | Suzie Mackenzie           | https://suziesworld.com/35-your-fun-princess                                                                                             |
 | Suzy Wylde                | https://mymember.site/suzy-wylde/31-gift-sluts-backdoor                                                                                  |
@@ -670,7 +659,6 @@ Scraper has been tested on 2026-11-12
 | Vipvidz                   | https://mymember.site/vipvidz/50-vacuum-cleaner-squirt-milf                                                                              |
 | Voodoo XXX                | https://voodooxxx.com/253-sexy-milf-flipped-and-fucked-in-quickie                                                                        |
 | Voreacious Clips          | https://voreacious-clips.com/137-big-ole-nasty-bare-booty-fart                                                                           |
-| WEONLYUS Magazine         | https://mymember.site/weonlyus-magazine/86-issue-40                                                                                      |
 | WatchGirls.net            | https://watchgirls.net/79-polina-makeup-mk8086                                                                                           |
 | Whatlizannelikes          | https://whatlizannelikes.com/892-00514-condomhood-blowjob-training                                                                       |
 | WhitePleasure             | https://whitepleasure.com/124-pov-ben-is-your-patient                                                                                    |
